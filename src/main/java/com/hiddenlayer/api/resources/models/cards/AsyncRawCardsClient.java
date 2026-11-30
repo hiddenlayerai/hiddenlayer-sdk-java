@@ -155,7 +155,7 @@ public class AsyncRawCardsClient {
                                 .offset(newPageNumber)
                                 .build();
                         future.complete(new BaseHiddenLayerClientHttpResponse<>(
-                                new SyncPagingIterable<ModelCardV3>(true, result, parsedResponse, () -> {
+                                new SyncPagingIterable<ModelCardV3>(!result.isEmpty(), result, parsedResponse, () -> {
                                     try {
                                         return listV3(nextRequest, requestOptions)
                                                 .get()
@@ -344,7 +344,7 @@ public class AsyncRawCardsClient {
                                 .offset(newPageNumber)
                                 .build();
                         future.complete(new BaseHiddenLayerClientHttpResponse<>(
-                                new SyncPagingIterable<ModelCardV4>(true, result, parsedResponse, () -> {
+                                new SyncPagingIterable<ModelCardV4>(!result.isEmpty(), result, parsedResponse, () -> {
                                     try {
                                         return list(nextRequest, requestOptions)
                                                 .get()

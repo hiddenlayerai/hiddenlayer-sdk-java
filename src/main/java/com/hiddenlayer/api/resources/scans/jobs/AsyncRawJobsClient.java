@@ -415,7 +415,7 @@ public class AsyncRawJobsClient {
                                 .build();
                         future.complete(new BaseHiddenLayerClientHttpResponse<>(
                                 new SyncPagingIterable<ScanReportOfRecordV3Summary>(
-                                        true, result, parsedResponse, () -> {
+                                        !result.isEmpty(), result, parsedResponse, () -> {
                                             try {
                                                 return list(nextRequest, requestOptions)
                                                         .get()

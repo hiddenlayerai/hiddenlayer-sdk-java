@@ -144,7 +144,7 @@ public class RawCardsClient {
                         .build();
                 return new BaseHiddenLayerClientHttpResponse<>(
                         new SyncPagingIterable<ModelCardV3>(
-                                true, result, parsedResponse, () -> listV3(nextRequest, requestOptions)
+                                !result.isEmpty(), result, parsedResponse, () -> listV3(nextRequest, requestOptions)
                                         .body()),
                         response);
             }
@@ -303,7 +303,7 @@ public class RawCardsClient {
                         .build();
                 return new BaseHiddenLayerClientHttpResponse<>(
                         new SyncPagingIterable<ModelCardV4>(
-                                true, result, parsedResponse, () -> list(nextRequest, requestOptions)
+                                !result.isEmpty(), result, parsedResponse, () -> list(nextRequest, requestOptions)
                                         .body()),
                         response);
             }

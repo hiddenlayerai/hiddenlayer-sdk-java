@@ -354,7 +354,7 @@ public class RawJobsClient {
                         .build();
                 return new BaseHiddenLayerClientHttpResponse<>(
                         new SyncPagingIterable<ScanReportOfRecordV3Summary>(
-                                true, result, parsedResponse, () -> list(nextRequest, requestOptions)
+                                !result.isEmpty(), result, parsedResponse, () -> list(nextRequest, requestOptions)
                                         .body()),
                         response);
             }

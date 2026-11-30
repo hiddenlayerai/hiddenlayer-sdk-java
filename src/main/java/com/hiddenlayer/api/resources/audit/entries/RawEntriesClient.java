@@ -139,7 +139,7 @@ public class RawEntriesClient {
                         .build();
                 return new BaseHiddenLayerClientHttpResponse<>(
                         new SyncPagingIterable<AuditEntry>(
-                                true, result, parsedResponse, () -> list(nextRequest, requestOptions)
+                                !result.isEmpty(), result, parsedResponse, () -> list(nextRequest, requestOptions)
                                         .body()),
                         response);
             }
