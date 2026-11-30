@@ -4,6 +4,7 @@
 package com.hiddenlayer.api.resources.scans.results;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.hiddenlayer.api.core.BaseHiddenLayerClientHttpResponse;
 import com.hiddenlayer.api.core.ClientOptions;
 import com.hiddenlayer.api.core.HiddenLayerApiException;
@@ -27,6 +28,7 @@ import com.hiddenlayer.api.types.ScanFileResultWithComplianceV3;
 import com.hiddenlayer.api.types.ScanReportSummaryResponseV3;
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import okhttp3.Call;
@@ -204,21 +206,21 @@ public class AsyncRawResultsClient {
         return future;
     }
 
-    public CompletableFuture<BaseHiddenLayerClientHttpResponse<String>> sarif(String scanId) {
+    public CompletableFuture<BaseHiddenLayerClientHttpResponse<Map<String, Object>>> sarif(String scanId) {
         return sarif(scanId, SarifResultsRequest.builder().build());
     }
 
-    public CompletableFuture<BaseHiddenLayerClientHttpResponse<String>> sarif(
+    public CompletableFuture<BaseHiddenLayerClientHttpResponse<Map<String, Object>>> sarif(
             String scanId, RequestOptions requestOptions) {
         return sarif(scanId, SarifResultsRequest.builder().build(), requestOptions);
     }
 
-    public CompletableFuture<BaseHiddenLayerClientHttpResponse<String>> sarif(
+    public CompletableFuture<BaseHiddenLayerClientHttpResponse<Map<String, Object>>> sarif(
             String scanId, SarifResultsRequest request) {
         return sarif(scanId, request, null);
     }
 
-    public CompletableFuture<BaseHiddenLayerClientHttpResponse<String>> sarif(
+    public CompletableFuture<BaseHiddenLayerClientHttpResponse<Map<String, Object>>> sarif(
             String scanId, SarifResultsRequest request, RequestOptions requestOptions) {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
                 .newBuilder()
@@ -256,7 +258,7 @@ public class AsyncRawResultsClient {
                                     requestOptions.getMaxRetries().get()))
                     .build();
         }
-        CompletableFuture<BaseHiddenLayerClientHttpResponse<String>> future = new CompletableFuture<>();
+        CompletableFuture<BaseHiddenLayerClientHttpResponse<Map<String, Object>>> future = new CompletableFuture<>();
         RetryInterceptor.AsyncCall okhttpCall = RetryInterceptor.newAsyncCall(client, okhttpRequest);
         okhttpCall.enqueue(new Callback() {
             @Override
@@ -265,7 +267,9 @@ public class AsyncRawResultsClient {
                     String responseBodyString = responseBody != null ? responseBody.string() : "{}";
                     if (response.isSuccessful()) {
                         future.complete(new BaseHiddenLayerClientHttpResponse<>(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, String.class), response));
+                                ObjectMappers.JSON_MAPPER.readValue(
+                                        responseBodyString, new TypeReference<Map<String, Object>>() {}),
+                                response));
                         return;
                     }
                     try {

@@ -14798,7 +14798,7 @@ An unknown sort field returns 422.
 </dl>
 </details>
 
-<details><summary><code>client.scans.results.sarif(scanId) -> String</code></summary>
+<details><summary><code>client.scans.results.sarif(scanId) -> Map&amp;lt;String, Object&amp;gt;</code></summary>
 <dl>
 <dd>
 
