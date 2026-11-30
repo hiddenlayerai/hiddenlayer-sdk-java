@@ -23,16 +23,22 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
+import java.util.function.UnaryOperator;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 final class ModelScannerTest {
     private static final String UPLOAD_PATH = "/scan/v3/upload";
@@ -238,9 +244,10 @@ final class ModelScannerTest {
     }
 
     @Test
-    void scanFolderWithNoPatternsUploadsEveryFile() throws IOException {
+    void scanFolderLeavesOutTheDefaultsEvenWithAnEmptyIgnoreList() throws IOException {
         write("weights.bin", "0123456789");
         write("nested/tokenizer.bin", "abcdefghij");
+        write("nested/README.md", "0123456789");
         scriptScan(10);
 
         client.modelScanner()
@@ -282,14 +289,117 @@ final class ModelScannerTest {
                 .startsWith("Directory does not exist: "));
     }
 
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("folderPatterns")
+    void scanFolderUploadsTheFilesItsPatternsSelect(
+            String scenario, UnaryOperator<ScanFolderOptions.Builder> patterns, List<String> uploaded)
+            throws IOException {
+        writeModelFolder();
+        scriptScan(10);
+
+        client.modelScanner().scanFolder(patterns.apply(folderOptions()).build());
+
+        assertEquals(uploaded, uploadedFileNames());
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("folderPatterns")
+    void asyncScanFolderUploadsTheFilesItsPatternsSelect(
+            String scenario, UnaryOperator<ScanFolderOptions.Builder> patterns, List<String> uploaded)
+            throws Exception {
+        writeModelFolder();
+        scriptScan(10);
+
+        asyncClient
+                .modelScanner()
+                .scanFolder(patterns.apply(folderOptions()).build())
+                .get(10, TimeUnit.SECONDS);
+
+        assertEquals(uploaded, uploadedFileNames());
+    }
+
+    // Uploads carry only the file's name, so sub/config.json uploads as config.json.
+    static Stream<Arguments> folderPatterns() {
+        return Stream.of(
+                folderPatterns("default ignores", options -> options, "config.json", "model.safetensors"),
+                folderPatterns(
+                        "plain allow pattern",
+                        options -> options.allowFilePatterns(Collections.singletonList("*.safetensors")),
+                        "model.safetensors"),
+                folderPatterns(
+                        "plain ignore pattern, added to the defaults",
+                        options -> options.ignoreFilePatterns(Collections.singletonList("*.json")),
+                        "model.safetensors"),
+                folderPatterns(
+                        "path allow pattern",
+                        options -> options.allowFilePatterns(Collections.singletonList("sub/*.json")),
+                        "config.json"),
+                folderPatterns(
+                        "path ignore pattern",
+                        options -> options.ignoreFilePatterns(Collections.singletonList("sub/*")),
+                        "model.safetensors"),
+                folderPatterns(
+                        "double-star allow pattern",
+                        options -> options.allowFilePatterns(Collections.singletonList("**/*.safetensors")),
+                        "model.safetensors"),
+                folderPatterns(
+                        "double-star ignore pattern",
+                        options -> options.ignoreFilePatterns(Collections.singletonList("**/*.json")),
+                        "model.safetensors"));
+    }
+
+    private static Arguments folderPatterns(
+            String scenario, UnaryOperator<ScanFolderOptions.Builder> patterns, String... uploaded) {
+        return Arguments.of(scenario, patterns, Arrays.asList(uploaded));
+    }
+
+    /** A model, a file of each kind the default ignore patterns leave out, and a subfolder. */
+    private void writeModelFolder() throws IOException {
+        for (String name : Arrays.asList(
+                "model.safetensors",
+                "README.md",
+                "notes.txt",
+                "poetry.lock",
+                ".gitattributes",
+                "sub/config.json",
+                "sub/readme.md")) {
+            write(name, "0123456789");
+        }
+    }
+
+    private ScanFolderOptions.Builder folderOptions() {
+        return ScanFolderOptions.builder().modelName("fraud-detector").path(folder.toString());
+    }
+
     @Test
-    void patternsMatchTheWholePathWithStarsStoppingAtSeparators() {
-        assertTrue(ScanUploads.matchesPattern("models/weights.bin", "models/*.bin"));
-        assertTrue(ScanUploads.matchesPattern("models/nested/weights.bin", "**/*.bin"));
-        assertTrue(ScanUploads.matchesPattern("models/.git/config", "**/.git/**"));
-        assertTrue(ScanUploads.matchesPattern("weights.b1n", "weights.b?n"));
-        assertFalse(ScanUploads.matchesPattern("models/nested/weights.bin", "models/*.bin"));
-        assertFalse(ScanUploads.matchesPattern("models/weightsxbin", "models/*.bin"));
+    void patternWithoutASlashMatchesTheFileNameAnywhereInTheFolder() {
+        assertTrue(matches("*.md", "README.md"));
+        assertTrue(matches("*.md", "docs/guides/readme.md"));
+        assertTrue(matches(".gitattributes", "sub/.gitattributes"));
+        assertTrue(matches("weights.b?n", "models/weights.b1n"));
+        assertFalse(matches("*.md", "README.md.orig"));
+    }
+
+    @Test
+    void patternWithASlashMatchesThePathInsideTheFolderWithStarsStoppingAtSeparators() {
+        assertTrue(matches("models/*.bin", "models/weights.bin"));
+        assertTrue(matches("models/**", "models/nested/weights.bin"));
+        assertFalse(matches("models/*.bin", "models/nested/weights.bin"));
+        assertFalse(matches("models/*.bin", "models/weightsxbin"));
+        assertFalse(matches("models/*.bin", "weights.bin"));
+    }
+
+    @Test
+    void leadingDoubleStarMatchesAnyFolderIncludingTheTopOfTheFolder() {
+        assertTrue(matches("**/*.json", "config.json"));
+        assertTrue(matches("**/*.json", "sub/nested/config.json"));
+        assertTrue(matches("**/.git/**", ".git/config"));
+        assertTrue(matches("**/.git/**", "models/.git/objects/ab/cdef"));
+        assertFalse(matches("**/.git/**", "models/.github/workflows/ci.yml"));
+    }
+
+    private static boolean matches(String pattern, String pathInFolder) {
+        return ScanUploads.filePattern(pattern).test(Paths.get(pathInFolder));
     }
 
     @Test

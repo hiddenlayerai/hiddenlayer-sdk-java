@@ -12,11 +12,17 @@ import java.io.UncheckedIOException;
 import java.net.HttpURLConnection;
 import java.net.MalformedURLException;
 import java.net.URL;
+import java.nio.file.FileSystem;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.PathMatcher;
 import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.regex.Pattern;
+import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -59,7 +65,8 @@ final class ScanUploads {
         if (!Files.isDirectory(folder)) {
             throw new IllegalArgumentException("Path is not a directory: " + options.getPath());
         }
-        List<Path> files = filteredFiles(folder, options.getAllowFilePatterns(), options.getIgnoreFilePatterns());
+        List<Path> files = filteredFiles(
+                folder, options.getAllowFilePatterns(), withDefaultIgnores(options.getIgnoreFilePatterns()));
         if (files.isEmpty()) {
             throw new IllegalArgumentException("No files found to scan in directory: " + options.getPath());
         }
@@ -67,12 +74,14 @@ final class ScanUploads {
     }
 
     static List<Path> filteredFiles(Path folder, List<String> allowPatterns, List<String> ignorePatterns) {
+        List<Predicate<Path>> allowed = filePatterns(allowPatterns);
+        List<Predicate<Path>> ignored = filePatterns(ignorePatterns);
         try (Stream<Path> paths = Files.walk(folder)) {
             return paths.filter(Files::isRegularFile)
                     .filter(file -> {
-                        String fileName = file.toString();
-                        boolean isAllowed = allowPatterns.isEmpty() || matchesAny(fileName, allowPatterns);
-                        return isAllowed && !matchesAny(fileName, ignorePatterns);
+                        Path pathInFolder = folder.relativize(file);
+                        boolean isAllowed = allowed.isEmpty() || matchesAny(pathInFolder, allowed);
+                        return isAllowed && !matchesAny(pathInFolder, ignored);
                     })
                     .collect(Collectors.toList());
         } catch (IOException | UncheckedIOException e) {
@@ -81,17 +90,35 @@ final class ScanUploads {
     }
 
     /**
-     * Whether the whole of {@code fileName}, a path as the folder walk yields it, matches {@code pattern}: {@code
-     * *} is any run of characters but {@code /}, {@code **} any run, and {@code ?} any one character.
+     * Tests a file's path inside the scanned folder against a glob in the syntax of {@link
+     * FileSystem#getPathMatcher}. A pattern without a {@code /} matches the file's name, and one with a {@code /} the
+     * whole path, where {@code *} and {@code ?} stop at a {@code /} and {@code **} doesn't.
+     *
+     * @throws java.util.regex.PatternSyntaxException if the pattern isn't a valid glob
      */
-    static boolean matchesPattern(String fileName, String pattern) {
-        String regex = pattern.replace("\\", "\\\\")
-                .replace(".", "\\.")
-                .replace("**", "DOUBLE_STAR_PLACEHOLDER")
-                .replace("*", "[^/]*")
-                .replace("DOUBLE_STAR_PLACEHOLDER", ".*")
-                .replace("?", ".");
-        return Pattern.matches(regex, fileName);
+    static Predicate<Path> filePattern(String pattern) {
+        FileSystem fileSystem = FileSystems.getDefault();
+        PathMatcher matcher = fileSystem.getPathMatcher("glob:" + pattern);
+        if (pattern.indexOf('/') < 0) {
+            return pathInFolder -> matcher.matches(pathInFolder.getFileName());
+        }
+        if (!pattern.startsWith("**/")) {
+            return matcher::matches;
+        }
+        // As in minimatch, a leading **/ also matches no folder, so **/*.json matches config.json at the top.
+        PathMatcher atTop = fileSystem.getPathMatcher("glob:" + pattern.substring("**/".length()));
+        return pathInFolder -> matcher.matches(pathInFolder) || atTop.matches(pathInFolder);
+    }
+
+    // As in the Python and TypeScript SDKs, a caller's ignore patterns add to the defaults rather than replace them.
+    private static List<String> withDefaultIgnores(List<String> ignorePatterns) {
+        Set<String> patterns = new LinkedHashSet<>(ScanFolderOptions.DEFAULT_IGNORE_FILE_PATTERNS);
+        patterns.addAll(ignorePatterns);
+        return new ArrayList<>(patterns);
+    }
+
+    private static List<Predicate<Path>> filePatterns(List<String> patterns) {
+        return patterns.stream().map(ScanUploads::filePattern).collect(Collectors.toList());
     }
 
     static AddFileRequest addRequest(Path file, long fileSize) {
@@ -176,9 +203,9 @@ final class ScanUploads {
         return query < 0 ? url : url.substring(0, query);
     }
 
-    private static boolean matchesAny(String fileName, List<String> patterns) {
-        for (String pattern : patterns) {
-            if (matchesPattern(fileName, pattern)) {
+    private static boolean matchesAny(Path pathInFolder, List<Predicate<Path>> patterns) {
+        for (Predicate<Path> pattern : patterns) {
+            if (pattern.test(pathInFolder)) {
                 return true;
             }
         }

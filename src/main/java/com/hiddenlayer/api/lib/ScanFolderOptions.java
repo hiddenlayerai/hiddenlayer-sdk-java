@@ -6,9 +6,16 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
-/** Options for scanning every file under a local folder. */
+/**
+ * Options for scanning every file under a local folder.
+ *
+ * <p>File patterns are globs in the syntax of {@link java.nio.file.FileSystem#getPathMatcher}. A pattern without a
+ * {@code /}, such as {@code *.md}, matches a file's name wherever the file is in the folder. A pattern with a {@code
+ * /}, such as {@code weights/*.bin}, matches the file's path inside the folder: {@code *} and {@code ?} stop at a
+ * {@code /}, {@code **} doesn't, and a leading {@code **}/ also matches a file at the top of the folder.
+ */
 public final class ScanFolderOptions {
-    /** The files a folder scan leaves out unless other ignore patterns are given. */
+    /** The files every folder scan leaves out, along with the ignore patterns it is given. */
     public static final List<String> DEFAULT_IGNORE_FILE_PATTERNS = Collections.unmodifiableList(
             Arrays.asList("*.txt", "*.md", "*.lock", ".gitattributes", ".git", ".git/*", "*/.git", "**/.git/**"));
 
@@ -33,7 +40,8 @@ public final class ScanFolderOptions {
      * @param path Path of the local folder to scan
      * @param modelVersion Version of the model to be shown on the HiddenLayer UI
      * @param allowFilePatterns When not empty, only files matching one of these patterns are scanned
-     * @param ignoreFilePatterns Files matching one of these patterns are not scanned
+     * @param ignoreFilePatterns Files matching one of these patterns, or one of {@link #DEFAULT_IGNORE_FILE_PATTERNS},
+     *     are not scanned
      * @param waitForResults Whether to wait for the scan to finish
      * @param requestSource Source that requested the scan
      * @param origin Origin platform where the model came from
@@ -140,6 +148,7 @@ public final class ScanFolderOptions {
             return this;
         }
 
+        /** Sets the patterns of files to leave out along with {@link ScanFolderOptions#DEFAULT_IGNORE_FILE_PATTERNS}. */
         public Builder ignoreFilePatterns(List<String> ignoreFilePatterns) {
             this.ignoreFilePatterns = ignoreFilePatterns;
             return this;
