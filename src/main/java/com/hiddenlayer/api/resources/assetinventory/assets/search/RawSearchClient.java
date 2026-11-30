@@ -157,7 +157,7 @@ public class RawSearchClient {
                         .build();
                 return new BaseHiddenLayerClientHttpResponse<>(
                         new SyncPagingIterable<SearchResult>(
-                                true, result, parsedResponse, () -> list(nextRequest, requestOptions)
+                                !result.isEmpty(), result, parsedResponse, () -> list(nextRequest, requestOptions)
                                         .body()),
                         response);
             }

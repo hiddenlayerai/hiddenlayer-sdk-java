@@ -481,7 +481,8 @@ public class RawSensorsClient {
                 List<SensorSorItemResponse> result = parsedResponse.getResults();
                 return new BaseHiddenLayerClientHttpResponse<>(
                         new SyncPagingIterable<SensorSorItemResponse>(
-                                true, result, parsedResponse, () -> queryLegacy(nextRequest, requestOptions)
+                                !result.isEmpty(), result, parsedResponse, () -> queryLegacy(
+                                                nextRequest, requestOptions)
                                         .body()),
                         response);
             }
@@ -583,7 +584,7 @@ public class RawSensorsClient {
                 List<SensorSorItemResponse> result = parsedResponse.getResults();
                 return new BaseHiddenLayerClientHttpResponse<>(
                         new SyncPagingIterable<SensorSorItemResponse>(
-                                true, result, parsedResponse, () -> query(nextRequest, requestOptions)
+                                !result.isEmpty(), result, parsedResponse, () -> query(nextRequest, requestOptions)
                                         .body()),
                         response);
             }

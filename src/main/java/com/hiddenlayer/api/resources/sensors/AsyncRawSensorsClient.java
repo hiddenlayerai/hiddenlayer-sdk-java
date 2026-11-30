@@ -603,15 +603,16 @@ public class AsyncRawSensorsClient {
                                 .build();
                         List<SensorSorItemResponse> result = parsedResponse.getResults();
                         future.complete(new BaseHiddenLayerClientHttpResponse<>(
-                                new SyncPagingIterable<SensorSorItemResponse>(true, result, parsedResponse, () -> {
-                                    try {
-                                        return queryLegacy(nextRequest, requestOptions)
-                                                .get()
-                                                .body();
-                                    } catch (InterruptedException | ExecutionException e) {
-                                        throw new RuntimeException(e);
-                                    }
-                                }),
+                                new SyncPagingIterable<SensorSorItemResponse>(
+                                        !result.isEmpty(), result, parsedResponse, () -> {
+                                            try {
+                                                return queryLegacy(nextRequest, requestOptions)
+                                                        .get()
+                                                        .body();
+                                            } catch (InterruptedException | ExecutionException e) {
+                                                throw new RuntimeException(e);
+                                            }
+                                        }),
                                 response));
                         return;
                     }
@@ -734,15 +735,16 @@ public class AsyncRawSensorsClient {
                                 .build();
                         List<SensorSorItemResponse> result = parsedResponse.getResults();
                         future.complete(new BaseHiddenLayerClientHttpResponse<>(
-                                new SyncPagingIterable<SensorSorItemResponse>(true, result, parsedResponse, () -> {
-                                    try {
-                                        return query(nextRequest, requestOptions)
-                                                .get()
-                                                .body();
-                                    } catch (InterruptedException | ExecutionException e) {
-                                        throw new RuntimeException(e);
-                                    }
-                                }),
+                                new SyncPagingIterable<SensorSorItemResponse>(
+                                        !result.isEmpty(), result, parsedResponse, () -> {
+                                            try {
+                                                return query(nextRequest, requestOptions)
+                                                        .get()
+                                                        .body();
+                                            } catch (InterruptedException | ExecutionException e) {
+                                                throw new RuntimeException(e);
+                                            }
+                                        }),
                                 response));
                         return;
                     }
