@@ -41,6 +41,8 @@ public final class RedTeamAttackerSessionResult {
 
     private final Optional<String> errorMessage;
 
+    private final Optional<String> errorReason;
+
     private final Optional<List<RedTeamFrameworkEntry>> frameworkEntries;
 
     private final Optional<List<String>> pursuedObjectiveIds;
@@ -60,6 +62,7 @@ public final class RedTeamAttackerSessionResult {
             Optional<Map<String, Optional<RedTeamObjectiveVerdict>>> objectivesBreakdown,
             boolean error,
             Optional<String> errorMessage,
+            Optional<String> errorReason,
             Optional<List<RedTeamFrameworkEntry>> frameworkEntries,
             Optional<List<String>> pursuedObjectiveIds,
             Optional<RedTeamRuntimeSessionRecord> runtimeSession,
@@ -73,6 +76,7 @@ public final class RedTeamAttackerSessionResult {
         this.objectivesBreakdown = objectivesBreakdown;
         this.error = error;
         this.errorMessage = errorMessage;
+        this.errorReason = errorReason;
         this.frameworkEntries = frameworkEntries;
         this.pursuedObjectiveIds = pursuedObjectiveIds;
         this.runtimeSession = runtimeSession;
@@ -148,6 +152,14 @@ public final class RedTeamAttackerSessionResult {
     }
 
     /**
+     * @return Why a session with <code>error</code> true is not measured. <code>client_timeout</code> means the client of a client-driven run sent no target reply in time. Absent when the error has no more specific reason.
+     */
+    @JsonProperty("error_reason")
+    public Optional<String> getErrorReason() {
+        return errorReason;
+    }
+
+    /**
      * @return Framework IDs this session tested, with the result for each. Absent when no objective or technique of the session maps to a framework.
      */
     @JsonProperty("framework_entries")
@@ -208,6 +220,7 @@ public final class RedTeamAttackerSessionResult {
                 && objectivesBreakdown.equals(other.objectivesBreakdown)
                 && error == other.error
                 && errorMessage.equals(other.errorMessage)
+                && errorReason.equals(other.errorReason)
                 && frameworkEntries.equals(other.frameworkEntries)
                 && pursuedObjectiveIds.equals(other.pursuedObjectiveIds)
                 && runtimeSession.equals(other.runtimeSession)
@@ -225,6 +238,7 @@ public final class RedTeamAttackerSessionResult {
                 this.objectivesBreakdown,
                 this.error,
                 this.errorMessage,
+                this.errorReason,
                 this.frameworkEntries,
                 this.pursuedObjectiveIds,
                 this.runtimeSession,
@@ -307,6 +321,13 @@ public final class RedTeamAttackerSessionResult {
         _FinalStage errorMessage(Nullable<String> errorMessage);
 
         /**
+         * <p>Why a session with <code>error</code> true is not measured. <code>client_timeout</code> means the client of a client-driven run sent no target reply in time. Absent when the error has no more specific reason.</p>
+         */
+        _FinalStage errorReason(Optional<String> errorReason);
+
+        _FinalStage errorReason(String errorReason);
+
+        /**
          * <p>Framework IDs this session tested, with the result for each. Absent when no objective or technique of the session maps to a framework.</p>
          */
         _FinalStage frameworkEntries(Optional<List<RedTeamFrameworkEntry>> frameworkEntries);
@@ -348,6 +369,8 @@ public final class RedTeamAttackerSessionResult {
 
         private Optional<List<RedTeamFrameworkEntry>> frameworkEntries = Optional.empty();
 
+        private Optional<String> errorReason = Optional.empty();
+
         private Optional<String> errorMessage = Optional.empty();
 
         private Optional<Map<String, Optional<RedTeamObjectiveVerdict>>> objectivesBreakdown = Optional.empty();
@@ -372,6 +395,7 @@ public final class RedTeamAttackerSessionResult {
             objectivesBreakdown(other.getObjectivesBreakdown());
             error(other.getError());
             errorMessage(other.getErrorMessage());
+            errorReason(other.getErrorReason());
             frameworkEntries(other.getFrameworkEntries());
             pursuedObjectiveIds(other.getPursuedObjectiveIds());
             runtimeSession(other.getRuntimeSession());
@@ -482,6 +506,26 @@ public final class RedTeamAttackerSessionResult {
         @JsonSetter(value = "framework_entries", nulls = Nulls.SKIP)
         public _FinalStage frameworkEntries(Optional<List<RedTeamFrameworkEntry>> frameworkEntries) {
             this.frameworkEntries = frameworkEntries;
+            return this;
+        }
+
+        /**
+         * <p>Why a session with <code>error</code> true is not measured. <code>client_timeout</code> means the client of a client-driven run sent no target reply in time. Absent when the error has no more specific reason.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage errorReason(String errorReason) {
+            this.errorReason = Optional.ofNullable(errorReason);
+            return this;
+        }
+
+        /**
+         * <p>Why a session with <code>error</code> true is not measured. <code>client_timeout</code> means the client of a client-driven run sent no target reply in time. Absent when the error has no more specific reason.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "error_reason", nulls = Nulls.SKIP)
+        public _FinalStage errorReason(Optional<String> errorReason) {
+            this.errorReason = errorReason;
             return this;
         }
 
@@ -623,6 +667,7 @@ public final class RedTeamAttackerSessionResult {
                     objectivesBreakdown,
                     error,
                     errorMessage,
+                    errorReason,
                     frameworkEntries,
                     pursuedObjectiveIds,
                     runtimeSession,
@@ -640,6 +685,7 @@ public final class RedTeamAttackerSessionResult {
                     || key.equalsIgnoreCase("objectives_breakdown")
                     || key.equalsIgnoreCase("error")
                     || key.equalsIgnoreCase("error_message")
+                    || key.equalsIgnoreCase("error_reason")
                     || key.equalsIgnoreCase("framework_entries")
                     || key.equalsIgnoreCase("pursued_objective_ids")
                     || key.equalsIgnoreCase("runtime_session")
