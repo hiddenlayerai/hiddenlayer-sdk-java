@@ -300,7 +300,7 @@ public final class CreateCsvRequest {
     }
 
     /**
-     * @return Maximum number of results to return
+     * @return Maximum number of rows to export.
      */
     @JsonProperty("limit")
     public Optional<Integer> getLimit() {
@@ -308,7 +308,7 @@ public final class CreateCsvRequest {
     }
 
     /**
-     * @return Number of results to skip for pagination
+     * @return Number of rows to skip.
      */
     @JsonProperty("offset")
     public Optional<Long> getOffset() {
@@ -798,7 +798,7 @@ public final class CreateCsvRequest {
         }
 
         /**
-         * <p>Maximum number of results to return</p>
+         * <p>Maximum number of rows to export.</p>
          */
         @JsonSetter(value = "limit", nulls = Nulls.SKIP)
         public Builder limit(Optional<Integer> limit) {
@@ -812,7 +812,7 @@ public final class CreateCsvRequest {
         }
 
         /**
-         * <p>Number of results to skip for pagination</p>
+         * <p>Number of rows to skip.</p>
          */
         @JsonSetter(value = "offset", nulls = Nulls.SKIP)
         public Builder offset(Optional<Long> offset) {
