@@ -4,6 +4,7 @@
 package com.hiddenlayer.api.resources.scans.results;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.hiddenlayer.api.core.BaseHiddenLayerClientHttpResponse;
 import com.hiddenlayer.api.core.ClientOptions;
 import com.hiddenlayer.api.core.HiddenLayerApiException;
@@ -27,6 +28,7 @@ import com.hiddenlayer.api.types.ScanFileResultWithComplianceV3;
 import com.hiddenlayer.api.types.ScanReportSummaryResponseV3;
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 import okhttp3.Headers;
 import okhttp3.HttpUrl;
 import okhttp3.OkHttpClient;
@@ -166,19 +168,19 @@ public class RawResultsClient {
         }
     }
 
-    public BaseHiddenLayerClientHttpResponse<String> sarif(String scanId) {
+    public BaseHiddenLayerClientHttpResponse<Map<String, Object>> sarif(String scanId) {
         return sarif(scanId, SarifResultsRequest.builder().build());
     }
 
-    public BaseHiddenLayerClientHttpResponse<String> sarif(String scanId, RequestOptions requestOptions) {
+    public BaseHiddenLayerClientHttpResponse<Map<String, Object>> sarif(String scanId, RequestOptions requestOptions) {
         return sarif(scanId, SarifResultsRequest.builder().build(), requestOptions);
     }
 
-    public BaseHiddenLayerClientHttpResponse<String> sarif(String scanId, SarifResultsRequest request) {
+    public BaseHiddenLayerClientHttpResponse<Map<String, Object>> sarif(String scanId, SarifResultsRequest request) {
         return sarif(scanId, request, null);
     }
 
-    public BaseHiddenLayerClientHttpResponse<String> sarif(
+    public BaseHiddenLayerClientHttpResponse<Map<String, Object>> sarif(
             String scanId, SarifResultsRequest request, RequestOptions requestOptions) {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
                 .newBuilder()
@@ -221,7 +223,9 @@ public class RawResultsClient {
             String responseBodyString = responseBody != null ? responseBody.string() : "{}";
             if (response.isSuccessful()) {
                 return new BaseHiddenLayerClientHttpResponse<>(
-                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, String.class), response);
+                        ObjectMappers.JSON_MAPPER.readValue(
+                                responseBodyString, new TypeReference<Map<String, Object>>() {}),
+                        response);
             }
             try {
                 switch (response.code()) {

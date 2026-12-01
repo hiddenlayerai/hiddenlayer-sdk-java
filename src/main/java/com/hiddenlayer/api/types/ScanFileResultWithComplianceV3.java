@@ -30,7 +30,7 @@ public final class ScanFileResultWithComplianceV3 implements IScanFileResultV3 {
 
     private final OffsetDateTime startTime;
 
-    private final OffsetDateTime endTime;
+    private final Optional<OffsetDateTime> endTime;
 
     private final FileDetailsV3 details;
 
@@ -54,7 +54,7 @@ public final class ScanFileResultWithComplianceV3 implements IScanFileResultV3 {
             String fileInstanceId,
             String fileLocation,
             OffsetDateTime startTime,
-            OffsetDateTime endTime,
+            Optional<OffsetDateTime> endTime,
             FileDetailsV3 details,
             ScanFileResultV3Status status,
             OffsetDateTime seen,
@@ -107,11 +107,11 @@ public final class ScanFileResultWithComplianceV3 implements IScanFileResultV3 {
     }
 
     /**
-     * @return time the scan ended
+     * @return time the scan ended, absent while the file's scan has no end time, such as while it is pending or running
      */
     @JsonProperty("end_time")
     @java.lang.Override
-    public OffsetDateTime getEndTime() {
+    public Optional<OffsetDateTime> getEndTime() {
         return endTime;
     }
 
@@ -247,14 +247,7 @@ public final class ScanFileResultWithComplianceV3 implements IScanFileResultV3 {
         /**
          * <p>time the scan started</p>
          */
-        EndTimeStage startTime(@NotNull OffsetDateTime startTime);
-    }
-
-    public interface EndTimeStage {
-        /**
-         * <p>time the scan ended</p>
-         */
-        DetailsStage endTime(@NotNull OffsetDateTime endTime);
+        DetailsStage startTime(@NotNull OffsetDateTime startTime);
     }
 
     public interface DetailsStage {
@@ -281,6 +274,13 @@ public final class ScanFileResultWithComplianceV3 implements IScanFileResultV3 {
         _FinalStage additionalProperty(String key, Object value);
 
         _FinalStage additionalProperties(Map<String, Object> additionalProperties);
+
+        /**
+         * <p>time the scan ended, absent while the file's scan has no end time, such as while it is pending or running</p>
+         */
+        _FinalStage endTime(Optional<OffsetDateTime> endTime);
+
+        _FinalStage endTime(OffsetDateTime endTime);
 
         _FinalStage detections(List<ScanDetectionV3> detections);
 
@@ -319,7 +319,6 @@ public final class ScanFileResultWithComplianceV3 implements IScanFileResultV3 {
             implements FileInstanceIdStage,
                     FileLocationStage,
                     StartTimeStage,
-                    EndTimeStage,
                     DetailsStage,
                     StatusStage,
                     SeenStage,
@@ -329,8 +328,6 @@ public final class ScanFileResultWithComplianceV3 implements IScanFileResultV3 {
         private String fileLocation;
 
         private OffsetDateTime startTime;
-
-        private OffsetDateTime endTime;
 
         private FileDetailsV3 details;
 
@@ -347,6 +344,8 @@ public final class ScanFileResultWithComplianceV3 implements IScanFileResultV3 {
         private Optional<List<ScanAdvisoryV3>> advisories = Optional.empty();
 
         private List<ScanDetectionV3> detections = new ArrayList<>();
+
+        private Optional<OffsetDateTime> endTime = Optional.empty();
 
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -397,19 +396,8 @@ public final class ScanFileResultWithComplianceV3 implements IScanFileResultV3 {
          */
         @java.lang.Override
         @JsonSetter("start_time")
-        public EndTimeStage startTime(@NotNull OffsetDateTime startTime) {
+        public DetailsStage startTime(@NotNull OffsetDateTime startTime) {
             this.startTime = Objects.requireNonNull(startTime, "startTime must not be null");
-            return this;
-        }
-
-        /**
-         * <p>time the scan ended</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        @JsonSetter("end_time")
-        public DetailsStage endTime(@NotNull OffsetDateTime endTime) {
-            this.endTime = Objects.requireNonNull(endTime, "endTime must not be null");
             return this;
         }
 
@@ -536,6 +524,26 @@ public final class ScanFileResultWithComplianceV3 implements IScanFileResultV3 {
             if (detections != null) {
                 this.detections.addAll(detections);
             }
+            return this;
+        }
+
+        /**
+         * <p>time the scan ended, absent while the file's scan has no end time, such as while it is pending or running</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage endTime(OffsetDateTime endTime) {
+            this.endTime = Optional.ofNullable(endTime);
+            return this;
+        }
+
+        /**
+         * <p>time the scan ended, absent while the file's scan has no end time, such as while it is pending or running</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "end_time", nulls = Nulls.SKIP)
+        public _FinalStage endTime(Optional<OffsetDateTime> endTime) {
+            this.endTime = endTime;
             return this;
         }
 

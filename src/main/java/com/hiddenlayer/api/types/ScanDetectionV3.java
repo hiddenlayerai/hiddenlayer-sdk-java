@@ -27,15 +27,15 @@ public final class ScanDetectionV3 {
 
     private final String ruleId;
 
-    private final ScanDetectionV3Risk risk;
+    private final Optional<ScanDetectionV3Risk> risk;
 
     private final String category;
 
     private final String description;
 
-    private final String likelihood;
+    private final Optional<String> likelihood;
 
-    private final String impact;
+    private final Optional<String> impact;
 
     private final ScanDetectionSeverity severity;
 
@@ -45,17 +45,17 @@ public final class ScanDetectionV3 {
 
     private final List<ScanDetectionV3MitreAtlasItem> mitreAtlas;
 
-    private final List<String> owasp;
+    private final Optional<List<String>> owasp;
 
     private final Optional<List<ScanOwaspIssuesItem>> owaspIssues;
 
     private final Optional<ScanFindingEvidence> evidence;
 
-    private final List<String> cve;
+    private final Optional<List<String>> cve;
 
-    private final String cwe;
+    private final Optional<String> cwe;
 
-    private final String cweHref;
+    private final Optional<String> cweHref;
 
     private final Optional<List<String>> technicalBlogHrefs;
 
@@ -66,21 +66,21 @@ public final class ScanDetectionV3 {
     private ScanDetectionV3(
             String detectionId,
             String ruleId,
-            ScanDetectionV3Risk risk,
+            Optional<ScanDetectionV3Risk> risk,
             String category,
             String description,
-            String likelihood,
-            String impact,
+            Optional<String> likelihood,
+            Optional<String> impact,
             ScanDetectionSeverity severity,
             Optional<ScanThreatType> threatType,
             Optional<List<ScanDetectionV3RuleDetailsItem>> ruleDetails,
             List<ScanDetectionV3MitreAtlasItem> mitreAtlas,
-            List<String> owasp,
+            Optional<List<String>> owasp,
             Optional<List<ScanOwaspIssuesItem>> owaspIssues,
             Optional<ScanFindingEvidence> evidence,
-            List<String> cve,
-            String cwe,
-            String cweHref,
+            Optional<List<String>> cve,
+            Optional<String> cwe,
+            Optional<String> cweHref,
             Optional<List<String>> technicalBlogHrefs,
             Optional<String> technicalBlogHref,
             Map<String, Object> additionalProperties) {
@@ -126,7 +126,7 @@ public final class ScanDetectionV3 {
      * @return Legacy risk classification. Use threat_type instead.
      */
     @JsonProperty("risk")
-    public ScanDetectionV3Risk getRisk() {
+    public Optional<ScanDetectionV3Risk> getRisk() {
         return risk;
     }
 
@@ -150,7 +150,7 @@ public final class ScanDetectionV3 {
      * @return detection likelihood
      */
     @JsonProperty("likelihood")
-    public String getLikelihood() {
+    public Optional<String> getLikelihood() {
         return likelihood;
     }
 
@@ -158,7 +158,7 @@ public final class ScanDetectionV3 {
      * @return detection impact
      */
     @JsonProperty("impact")
-    public String getImpact() {
+    public Optional<String> getImpact() {
         return impact;
     }
 
@@ -186,7 +186,7 @@ public final class ScanDetectionV3 {
      * @return Legacy OWASP identifiers. Use owasp_issues for identifiers and reference links.
      */
     @JsonProperty("owasp")
-    public List<String> getOwasp() {
+    public Optional<List<String>> getOwasp() {
         return owasp;
     }
 
@@ -201,12 +201,12 @@ public final class ScanDetectionV3 {
     }
 
     @JsonProperty("cve")
-    public List<String> getCve() {
+    public Optional<List<String>> getCve() {
         return cve;
     }
 
     @JsonProperty("cwe")
-    public String getCwe() {
+    public Optional<String> getCwe() {
         return cwe;
     }
 
@@ -214,7 +214,7 @@ public final class ScanDetectionV3 {
      * @return CWE URL for the detection
      */
     @JsonProperty("cwe_href")
-    public String getCweHref() {
+    public Optional<String> getCweHref() {
         return cweHref;
     }
 
@@ -313,14 +313,7 @@ public final class ScanDetectionV3 {
         /**
          * <p>unique identifier for the rule that sourced the detection</p>
          */
-        RiskStage ruleId(@NotNull String ruleId);
-    }
-
-    public interface RiskStage {
-        /**
-         * <p>Legacy risk classification. Use threat_type instead.</p>
-         */
-        CategoryStage risk(@NotNull ScanDetectionV3Risk risk);
+        CategoryStage ruleId(@NotNull String ruleId);
     }
 
     public interface CategoryStage {
@@ -334,36 +327,11 @@ public final class ScanDetectionV3 {
         /**
          * <p>detection description</p>
          */
-        LikelihoodStage description(@NotNull String description);
-    }
-
-    public interface LikelihoodStage {
-        /**
-         * <p>detection likelihood</p>
-         */
-        ImpactStage likelihood(@NotNull String likelihood);
-    }
-
-    public interface ImpactStage {
-        /**
-         * <p>detection impact</p>
-         */
-        SeverityStage impact(@NotNull String impact);
+        SeverityStage description(@NotNull String description);
     }
 
     public interface SeverityStage {
-        CweStage severity(@NotNull ScanDetectionSeverity severity);
-    }
-
-    public interface CweStage {
-        CweHrefStage cwe(@NotNull String cwe);
-    }
-
-    public interface CweHrefStage {
-        /**
-         * <p>CWE URL for the detection</p>
-         */
-        _FinalStage cweHref(@NotNull String cweHref);
+        _FinalStage severity(@NotNull ScanDetectionSeverity severity);
     }
 
     public interface _FinalStage {
@@ -372,6 +340,27 @@ public final class ScanDetectionV3 {
         _FinalStage additionalProperty(String key, Object value);
 
         _FinalStage additionalProperties(Map<String, Object> additionalProperties);
+
+        /**
+         * <p>Legacy risk classification. Use threat_type instead.</p>
+         */
+        _FinalStage risk(Optional<ScanDetectionV3Risk> risk);
+
+        _FinalStage risk(ScanDetectionV3Risk risk);
+
+        /**
+         * <p>detection likelihood</p>
+         */
+        _FinalStage likelihood(Optional<String> likelihood);
+
+        _FinalStage likelihood(String likelihood);
+
+        /**
+         * <p>detection impact</p>
+         */
+        _FinalStage impact(Optional<String> impact);
+
+        _FinalStage impact(String impact);
 
         _FinalStage threatType(Optional<ScanThreatType> threatType);
 
@@ -390,11 +379,9 @@ public final class ScanDetectionV3 {
         /**
          * <p>Legacy OWASP identifiers. Use owasp_issues for identifiers and reference links.</p>
          */
+        _FinalStage owasp(Optional<List<String>> owasp);
+
         _FinalStage owasp(List<String> owasp);
-
-        _FinalStage addOwasp(String owasp);
-
-        _FinalStage addAllOwasp(List<String> owasp);
 
         _FinalStage owaspIssues(Optional<List<ScanOwaspIssuesItem>> owaspIssues);
 
@@ -404,11 +391,20 @@ public final class ScanDetectionV3 {
 
         _FinalStage evidence(ScanFindingEvidence evidence);
 
+        _FinalStage cve(Optional<List<String>> cve);
+
         _FinalStage cve(List<String> cve);
 
-        _FinalStage addCve(String cve);
+        _FinalStage cwe(Optional<String> cwe);
 
-        _FinalStage addAllCve(List<String> cve);
+        _FinalStage cwe(String cwe);
+
+        /**
+         * <p>CWE URL for the detection</p>
+         */
+        _FinalStage cweHref(Optional<String> cweHref);
+
+        _FinalStage cweHref(String cweHref);
 
         /**
          * <p>Hiddenlayer Technical Blog URLs for the detection</p>
@@ -427,54 +423,44 @@ public final class ScanDetectionV3 {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder
-            implements DetectionIdStage,
-                    RuleIdStage,
-                    RiskStage,
-                    CategoryStage,
-                    DescriptionStage,
-                    LikelihoodStage,
-                    ImpactStage,
-                    SeverityStage,
-                    CweStage,
-                    CweHrefStage,
-                    _FinalStage {
+            implements DetectionIdStage, RuleIdStage, CategoryStage, DescriptionStage, SeverityStage, _FinalStage {
         private String detectionId;
 
         private String ruleId;
-
-        private ScanDetectionV3Risk risk;
 
         private String category;
 
         private String description;
 
-        private String likelihood;
-
-        private String impact;
-
         private ScanDetectionSeverity severity;
-
-        private String cwe;
-
-        private String cweHref;
 
         private Optional<String> technicalBlogHref = Optional.empty();
 
         private Optional<List<String>> technicalBlogHrefs = Optional.empty();
 
-        private List<String> cve = new ArrayList<>();
+        private Optional<String> cweHref = Optional.empty();
+
+        private Optional<String> cwe = Optional.empty();
+
+        private Optional<List<String>> cve = Optional.empty();
 
         private Optional<ScanFindingEvidence> evidence = Optional.empty();
 
         private Optional<List<ScanOwaspIssuesItem>> owaspIssues = Optional.empty();
 
-        private List<String> owasp = new ArrayList<>();
+        private Optional<List<String>> owasp = Optional.empty();
 
         private List<ScanDetectionV3MitreAtlasItem> mitreAtlas = new ArrayList<>();
 
         private Optional<List<ScanDetectionV3RuleDetailsItem>> ruleDetails = Optional.empty();
 
         private Optional<ScanThreatType> threatType = Optional.empty();
+
+        private Optional<String> impact = Optional.empty();
+
+        private Optional<String> likelihood = Optional.empty();
+
+        private Optional<ScanDetectionV3Risk> risk = Optional.empty();
 
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -521,19 +507,8 @@ public final class ScanDetectionV3 {
          */
         @java.lang.Override
         @JsonSetter("rule_id")
-        public RiskStage ruleId(@NotNull String ruleId) {
+        public CategoryStage ruleId(@NotNull String ruleId) {
             this.ruleId = Objects.requireNonNull(ruleId, "ruleId must not be null");
-            return this;
-        }
-
-        /**
-         * <p>Legacy risk classification. Use threat_type instead.</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        @JsonSetter("risk")
-        public CategoryStage risk(@NotNull ScanDetectionV3Risk risk) {
-            this.risk = Objects.requireNonNull(risk, "risk must not be null");
             return this;
         }
 
@@ -554,55 +529,15 @@ public final class ScanDetectionV3 {
          */
         @java.lang.Override
         @JsonSetter("description")
-        public LikelihoodStage description(@NotNull String description) {
+        public SeverityStage description(@NotNull String description) {
             this.description = Objects.requireNonNull(description, "description must not be null");
-            return this;
-        }
-
-        /**
-         * <p>detection likelihood</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        @JsonSetter("likelihood")
-        public ImpactStage likelihood(@NotNull String likelihood) {
-            this.likelihood = Objects.requireNonNull(likelihood, "likelihood must not be null");
-            return this;
-        }
-
-        /**
-         * <p>detection impact</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        @JsonSetter("impact")
-        public SeverityStage impact(@NotNull String impact) {
-            this.impact = Objects.requireNonNull(impact, "impact must not be null");
             return this;
         }
 
         @java.lang.Override
         @JsonSetter("severity")
-        public CweStage severity(@NotNull ScanDetectionSeverity severity) {
+        public _FinalStage severity(@NotNull ScanDetectionSeverity severity) {
             this.severity = Objects.requireNonNull(severity, "severity must not be null");
-            return this;
-        }
-
-        @java.lang.Override
-        @JsonSetter("cwe")
-        public CweHrefStage cwe(@NotNull String cwe) {
-            this.cwe = Objects.requireNonNull(cwe, "cwe must not be null");
-            return this;
-        }
-
-        /**
-         * <p>CWE URL for the detection</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        @JsonSetter("cwe_href")
-        public _FinalStage cweHref(@NotNull String cweHref) {
-            this.cweHref = Objects.requireNonNull(cweHref, "cweHref must not be null");
             return this;
         }
 
@@ -646,27 +581,49 @@ public final class ScanDetectionV3 {
             return this;
         }
 
+        /**
+         * <p>CWE URL for the detection</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
         @java.lang.Override
-        public _FinalStage addAllCve(List<String> cve) {
-            if (cve != null) {
-                this.cve.addAll(cve);
-            }
+        public _FinalStage cweHref(String cweHref) {
+            this.cweHref = Optional.ofNullable(cweHref);
+            return this;
+        }
+
+        /**
+         * <p>CWE URL for the detection</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "cwe_href", nulls = Nulls.SKIP)
+        public _FinalStage cweHref(Optional<String> cweHref) {
+            this.cweHref = cweHref;
             return this;
         }
 
         @java.lang.Override
-        public _FinalStage addCve(String cve) {
-            this.cve.add(cve);
+        public _FinalStage cwe(String cwe) {
+            this.cwe = Optional.ofNullable(cwe);
+            return this;
+        }
+
+        @java.lang.Override
+        @JsonSetter(value = "cwe", nulls = Nulls.SKIP)
+        public _FinalStage cwe(Optional<String> cwe) {
+            this.cwe = cwe;
+            return this;
+        }
+
+        @java.lang.Override
+        public _FinalStage cve(List<String> cve) {
+            this.cve = Optional.ofNullable(cve);
             return this;
         }
 
         @java.lang.Override
         @JsonSetter(value = "cve", nulls = Nulls.SKIP)
-        public _FinalStage cve(List<String> cve) {
-            this.cve.clear();
-            if (cve != null) {
-                this.cve.addAll(cve);
-            }
+        public _FinalStage cve(Optional<List<String>> cve) {
+            this.cve = cve;
             return this;
         }
 
@@ -701,20 +658,8 @@ public final class ScanDetectionV3 {
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
-        public _FinalStage addAllOwasp(List<String> owasp) {
-            if (owasp != null) {
-                this.owasp.addAll(owasp);
-            }
-            return this;
-        }
-
-        /**
-         * <p>Legacy OWASP identifiers. Use owasp_issues for identifiers and reference links.</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        public _FinalStage addOwasp(String owasp) {
-            this.owasp.add(owasp);
+        public _FinalStage owasp(List<String> owasp) {
+            this.owasp = Optional.ofNullable(owasp);
             return this;
         }
 
@@ -723,11 +668,8 @@ public final class ScanDetectionV3 {
          */
         @java.lang.Override
         @JsonSetter(value = "owasp", nulls = Nulls.SKIP)
-        public _FinalStage owasp(List<String> owasp) {
-            this.owasp.clear();
-            if (owasp != null) {
-                this.owasp.addAll(owasp);
-            }
+        public _FinalStage owasp(Optional<List<String>> owasp) {
+            this.owasp = owasp;
             return this;
         }
 
@@ -778,6 +720,66 @@ public final class ScanDetectionV3 {
         @JsonSetter(value = "threat_type", nulls = Nulls.SKIP)
         public _FinalStage threatType(Optional<ScanThreatType> threatType) {
             this.threatType = threatType;
+            return this;
+        }
+
+        /**
+         * <p>detection impact</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage impact(String impact) {
+            this.impact = Optional.ofNullable(impact);
+            return this;
+        }
+
+        /**
+         * <p>detection impact</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "impact", nulls = Nulls.SKIP)
+        public _FinalStage impact(Optional<String> impact) {
+            this.impact = impact;
+            return this;
+        }
+
+        /**
+         * <p>detection likelihood</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage likelihood(String likelihood) {
+            this.likelihood = Optional.ofNullable(likelihood);
+            return this;
+        }
+
+        /**
+         * <p>detection likelihood</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "likelihood", nulls = Nulls.SKIP)
+        public _FinalStage likelihood(Optional<String> likelihood) {
+            this.likelihood = likelihood;
+            return this;
+        }
+
+        /**
+         * <p>Legacy risk classification. Use threat_type instead.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage risk(ScanDetectionV3Risk risk) {
+            this.risk = Optional.ofNullable(risk);
+            return this;
+        }
+
+        /**
+         * <p>Legacy risk classification. Use threat_type instead.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "risk", nulls = Nulls.SKIP)
+        public _FinalStage risk(Optional<ScanDetectionV3Risk> risk) {
+            this.risk = risk;
             return this;
         }
 
