@@ -12,6 +12,7 @@ import com.hiddenlayer.api.resources.scans.results.requests.RetrieveSummaryResul
 import com.hiddenlayer.api.resources.scans.results.requests.SarifResultsRequest;
 import com.hiddenlayer.api.types.ScanFileResultWithComplianceV3;
 import com.hiddenlayer.api.types.ScanReportSummaryResponseV3;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 public class AsyncResultsClient {
@@ -98,9 +99,10 @@ public class AsyncResultsClient {
         return future;
     }
 
-    public CompletableFuture<String> sarif(String scanId) {
-        CompletableFuture<BaseHiddenLayerClientHttpResponse<String>> rawFuture = this.rawClient.sarif(scanId);
-        CompletableFuture<String> future = rawFuture.thenApply(response -> response.body());
+    public CompletableFuture<Map<String, Object>> sarif(String scanId) {
+        CompletableFuture<BaseHiddenLayerClientHttpResponse<Map<String, Object>>> rawFuture =
+                this.rawClient.sarif(scanId);
+        CompletableFuture<Map<String, Object>> future = rawFuture.thenApply(response -> response.body());
         future.whenComplete((result_, throwable_) -> {
             if (future.isCancelled()) {
                 rawFuture.cancel(true);
@@ -109,10 +111,10 @@ public class AsyncResultsClient {
         return future;
     }
 
-    public CompletableFuture<String> sarif(String scanId, RequestOptions requestOptions) {
-        CompletableFuture<BaseHiddenLayerClientHttpResponse<String>> rawFuture =
+    public CompletableFuture<Map<String, Object>> sarif(String scanId, RequestOptions requestOptions) {
+        CompletableFuture<BaseHiddenLayerClientHttpResponse<Map<String, Object>>> rawFuture =
                 this.rawClient.sarif(scanId, requestOptions);
-        CompletableFuture<String> future = rawFuture.thenApply(response -> response.body());
+        CompletableFuture<Map<String, Object>> future = rawFuture.thenApply(response -> response.body());
         future.whenComplete((result_, throwable_) -> {
             if (future.isCancelled()) {
                 rawFuture.cancel(true);
@@ -121,9 +123,10 @@ public class AsyncResultsClient {
         return future;
     }
 
-    public CompletableFuture<String> sarif(String scanId, SarifResultsRequest request) {
-        CompletableFuture<BaseHiddenLayerClientHttpResponse<String>> rawFuture = this.rawClient.sarif(scanId, request);
-        CompletableFuture<String> future = rawFuture.thenApply(response -> response.body());
+    public CompletableFuture<Map<String, Object>> sarif(String scanId, SarifResultsRequest request) {
+        CompletableFuture<BaseHiddenLayerClientHttpResponse<Map<String, Object>>> rawFuture =
+                this.rawClient.sarif(scanId, request);
+        CompletableFuture<Map<String, Object>> future = rawFuture.thenApply(response -> response.body());
         future.whenComplete((result_, throwable_) -> {
             if (future.isCancelled()) {
                 rawFuture.cancel(true);
@@ -132,10 +135,11 @@ public class AsyncResultsClient {
         return future;
     }
 
-    public CompletableFuture<String> sarif(String scanId, SarifResultsRequest request, RequestOptions requestOptions) {
-        CompletableFuture<BaseHiddenLayerClientHttpResponse<String>> rawFuture =
+    public CompletableFuture<Map<String, Object>> sarif(
+            String scanId, SarifResultsRequest request, RequestOptions requestOptions) {
+        CompletableFuture<BaseHiddenLayerClientHttpResponse<Map<String, Object>>> rawFuture =
                 this.rawClient.sarif(scanId, request, requestOptions);
-        CompletableFuture<String> future = rawFuture.thenApply(response -> response.body());
+        CompletableFuture<Map<String, Object>> future = rawFuture.thenApply(response -> response.body());
         future.whenComplete((result_, throwable_) -> {
             if (future.isCancelled()) {
                 rawFuture.cancel(true);
