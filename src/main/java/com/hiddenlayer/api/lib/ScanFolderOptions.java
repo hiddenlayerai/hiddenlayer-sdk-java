@@ -11,8 +11,11 @@ import java.util.Objects;
  *
  * <p>File patterns are globs in the syntax of {@link java.nio.file.FileSystem#getPathMatcher}. A pattern without a
  * {@code /}, such as {@code *.md}, matches a file's name wherever the file is in the folder. A pattern with a {@code
- * /}, such as {@code weights/*.bin}, matches the file's path inside the folder: {@code *} and {@code ?} stop at a
- * {@code /}, {@code **} doesn't, and a leading {@code **}/ also matches a file at the top of the folder.
+ * /}, such as {@code weights/*.bin}, matches the file's path inside the folder, or its path starting with the folder's
+ * path as given, such as {@code models/weights/*.bin} for the folder {@code models}. In those patterns {@code *} and
+ * {@code ?} stop at a {@code /}, {@code **} doesn't, and each <code>**&#47;</code> also matches no folder, so
+ * <code>weights/**&#47;*.bin</code> matches {@code weights/model.bin} and <code>**&#47;*.json</code> matches {@code
+ * config.json}.
  */
 public final class ScanFolderOptions {
     /** The files every folder scan leaves out, along with the ignore patterns it is given. */
@@ -89,6 +92,7 @@ public final class ScanFolderOptions {
         return allowFilePatterns;
     }
 
+    /** The patterns given to leave out. A scan also leaves out the files {@link #DEFAULT_IGNORE_FILE_PATTERNS} match. */
     public List<String> getIgnoreFilePatterns() {
         return ignoreFilePatterns;
     }

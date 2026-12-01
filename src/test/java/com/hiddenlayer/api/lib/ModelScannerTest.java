@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import com.hiddenlayer.api.AsyncHiddenLayerClient;
 import com.hiddenlayer.api.AsyncHiddenLayerClientBuilder;
@@ -21,6 +22,7 @@ import com.hiddenlayer.api.types.ScanReportOfRecordV3;
 import com.hiddenlayer.api.types.Status;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -345,7 +347,46 @@ final class ModelScannerTest {
                 folderPatterns(
                         "double-star ignore pattern",
                         options -> options.ignoreFilePatterns(Collections.singletonList("**/*.json")),
-                        "model.safetensors"));
+                        "model.safetensors"),
+                folderPatterns(
+                        "double star between folders matching no folder",
+                        options -> options.allowFilePatterns(Collections.singletonList("sub/**/*.json")),
+                        "config.json"));
+    }
+
+    @Test
+    void scanFolderStillMatchesPatternsThatStartWithTheFolder() throws IOException {
+        writeModelFolder();
+        scriptScan(10);
+
+        client.modelScanner()
+                .scanFolder(folderOptions()
+                        .ignoreFilePatterns(Collections.singletonList(folder + "/sub/*"))
+                        .build());
+
+        assertEquals(Collections.singletonList("model.safetensors"), uploadedFileNames());
+    }
+
+    @Test
+    void scanFolderScansTheFolderALinkPointsToButNotLinkedFoldersInside() throws IOException {
+        write("v7/model.safetensors", "0123456789");
+        write("elsewhere/weights.bin", "0123456789");
+        Path current = link(folder.resolve("current"), folder.resolve("v7"));
+        link(folder.resolve("v7/linked"), folder.resolve("elsewhere"));
+        scriptScan(10);
+
+        client.modelScanner().scanFolder("fraud-detector", current.toString());
+
+        assertEquals(Collections.singletonList("model.safetensors"), uploadedFileNames());
+    }
+
+    private static Path link(Path link, Path target) throws IOException {
+        try {
+            return Files.createSymbolicLink(link, target);
+        } catch (UnsupportedOperationException | FileSystemException e) {
+            assumeTrue(false, "This file system can't create symbolic links: " + e);
+            throw e;
+        }
     }
 
     private static Arguments folderPatterns(
@@ -390,12 +431,17 @@ final class ModelScannerTest {
     }
 
     @Test
-    void leadingDoubleStarMatchesAnyFolderIncludingTheTopOfTheFolder() {
+    void doubleStarFolderMatchesAnyFoldersOrNone() {
         assertTrue(matches("**/*.json", "config.json"));
         assertTrue(matches("**/*.json", "sub/nested/config.json"));
         assertTrue(matches("**/.git/**", ".git/config"));
         assertTrue(matches("**/.git/**", "models/.git/objects/ab/cdef"));
         assertFalse(matches("**/.git/**", "models/.github/workflows/ci.yml"));
+        assertTrue(matches("weights/**/*.bin", "weights/model.bin"));
+        assertTrue(matches("weights/**/*.bin", "weights/a/b/model.bin"));
+        assertTrue(matches("a/**/**/b", "a/b"));
+        assertFalse(matches("weights/**/*.bin", "other/model.bin"));
+        assertFalse(matches("weights/**/*.bin", "weightsmodel.bin"));
     }
 
     private static boolean matches(String pattern, String pathInFolder) {
