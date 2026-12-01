@@ -1,7 +1,7 @@
 {
   "fern_cli": "5.191.2",
   "generator": "fernapi/fern-java-sdk",
-  "generator_version": "4.38.9",
+  "generator_version": "4.38.11",
   "surface": {
     "operations": [
       {
