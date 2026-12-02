@@ -191,7 +191,7 @@ final class HiddenLayerClientTest {
 
     /**
      * Checks the direct token call, told apart from the client's own by its client ID. /oauth2/token accepts only Basic
-     * or no auth, so the call must not carry the client's token (PLT-1704).
+     * or no auth, so the call must not carry the client's token.
      */
     private void assertDirectTokenCall(AccessToken returned) {
         assertEquals("reporting-tool-token", returned.getAccessToken());
