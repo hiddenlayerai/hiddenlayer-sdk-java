@@ -108,7 +108,8 @@ public class AsyncModelScanner implements AutoCloseable {
      *
      * @param options The scan options
      * @return A future of the scan results, which fails with what failed: an {@link IllegalArgumentException} for a
-     *     path that is not an existing folder or holds no file to scan, or the upload's or the scan's own failure
+     *     path that is not an existing folder or holds no file to scan, a {@link java.util.regex.PatternSyntaxException}
+     *     for a file pattern that isn't a valid glob, or the upload's or the scan's own failure
      */
     public CompletableFuture<ScanReportOfRecordV3> scanFolder(ScanFolderOptions options) {
         return CompletableFuture.supplyAsync(

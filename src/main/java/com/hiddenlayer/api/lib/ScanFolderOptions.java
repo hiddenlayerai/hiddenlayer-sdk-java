@@ -9,16 +9,22 @@ import java.util.Objects;
 /**
  * Options for scanning every file under a local folder.
  *
- * <p>File patterns are globs. A pattern without a {@code /}, such as {@code *.md}, matches a file's name wherever the
- * file is in the folder. A pattern with a {@code /}, such as {@code weights/*.bin}, matches the file's path inside the
- * folder, or its path starting with the folder's path as given, such as {@code models/weights/*.bin} for the folder
- * {@code models}.
+ * <p>File patterns are globs matched inside the folder, never against the folder's own path. A pattern without a {@code
+ * /}, such as {@code *.md}, matches a file's name wherever the file is in the folder. A pattern with a {@code /} anywhere,
+ * such as {@code weights/*.bin}, matches the file's path inside the folder; in {@code {*.md,docs/*}} the {@code *.md}
+ * therefore matches only at the top of the folder, and <code>{**&#47;*.md,docs/*}</code> matches it anywhere. A pattern
+ * that starts with the folder's path as given, such as {@code models/weights/*.bin} for the folder {@code models},
+ * matches as if that prefix weren't there.
  *
  * <p>{@code *} matches any characters but {@code /}, {@code ?} one such character, and {@code **} any characters. A
  * <code>**&#47;</code> that starts a folder also matches no folder, so <code>weights/**&#47;*.bin</code> matches
  * {@code weights/model.bin} and <code>**&#47;*.json</code> matches {@code config.json}. {@code [a-z]} and {@code [!a-z]}
  * match one character in or not in a set, {@code {bin,pt}} either alternative, and {@code \} makes the next character
- * match itself. On Windows, {@code \} separates folders as {@code /} does, and matching ignores case.
+ * match itself. On Windows, {@code \} separates folders as {@code /} does, so it can't escape: match a special character
+ * with a set such as <code>[{]</code>. Matching there ignores case.
+ *
+ * <p>The scan follows a folder that is a symbolic link, and reads a link to a file as that file, wherever it points.
+ * Links to folders inside the folder aren't followed.
  */
 public final class ScanFolderOptions {
     /** The files every folder scan leaves out, along with the ignore patterns it is given. */

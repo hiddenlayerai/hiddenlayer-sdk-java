@@ -96,6 +96,7 @@ public class ModelScanner {
      * @param options The scan options
      * @return Scan results
      * @throws IllegalArgumentException if the path is not an existing folder, or no file in it is left to scan
+     * @throws java.util.regex.PatternSyntaxException if a file pattern isn't a valid glob
      * @throws HiddenLayerException if the upload or the scan fails; its cause is the failure
      */
     public ScanReportOfRecordV3 scanFolder(ScanFolderOptions options) {

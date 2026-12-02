@@ -384,6 +384,21 @@ final class ModelScannerTest {
     }
 
     @Test
+    void scanFolderMatchesPatternsOnlyInsideTheFolder() throws IOException {
+        write(".git/lfs/objects/model.bin", "0123456789");
+        scriptScan(10);
+
+        client.modelScanner()
+                .scanFolder(ScanFolderOptions.builder()
+                        .modelName("fraud-detector")
+                        .path(folder.resolve(".git/lfs").toString())
+                        .ignoreFilePatterns(Collections.singletonList("**/lfs/**"))
+                        .build());
+
+        assertEquals(Collections.singletonList("model.bin"), uploadedFileNames());
+    }
+
+    @Test
     void folderScanReadsTheFilesALinkPointedToWhenTheyWereListed() throws IOException {
         write("v1/model.bin", "version-1");
         write("v2/model.bin", "version-2");

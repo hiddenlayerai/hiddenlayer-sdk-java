@@ -76,6 +76,58 @@ final class FilePatternTest {
     }
 
     @Test
+    void runOfDoubleStarFoldersMatchesLikeOneEvenAgainstADeepPath() {
+        StringBuilder deep = new StringBuilder();
+        for (int i = 0; i < 40; i++) {
+            deep.append("a/");
+        }
+        StringBuilder run = new StringBuilder("a/");
+        for (int i = 0; i < 12; i++) {
+            run.append("**/");
+        }
+        String pattern = run + "b";
+
+        assertTimeoutPreemptively(Duration.ofSeconds(10), () -> {
+            assertFalse(matches(pattern, deep + "x"));
+            assertTrue(matches(pattern, deep + "b"));
+            assertTrue(matches(pattern, "a/b"));
+        });
+    }
+
+    @Test
+    void doubleStarMatchesNamesWithLineBreaks() {
+        assertTrue(matches("**/.git/**", ".git/objects/ab\ncd"));
+        assertTrue(matches("models/**", "models/a\rb.bin"));
+        assertTrue(matches("**", "a\nb.bin"));
+    }
+
+    @Test
+    void slashInAnyAlternativeMakesTheWholePatternMatchPaths() {
+        assertTrue(matches("{*.md,docs/*}", "README.md"));
+        assertFalse(matches("{*.md,docs/*}", "sub/README.md"));
+        assertTrue(matches("{**/*.md,docs/*}", "sub/README.md"));
+        assertTrue(matches("{*.md,*.txt}", "sub/README.md"));
+    }
+
+    @Test
+    void patternThatStartsWithTheFolderMatchesFromInsideIt() {
+        assertTrue(matchesInFolder("models/private/*", "models", "private/key.bin"));
+        assertTrue(matchesInFolder("models/*.bin", "models", "model.bin"));
+        assertFalse(matchesInFolder("models/*.bin", "models", "sub/model.bin"));
+        assertTrue(matchesInFolder("./sub/*", ".", "sub/model.bin"));
+        assertTrue(matchesInFolder("/data/models/private/*", "/data/models/", "private/key.bin"));
+        assertFalse(matchesInFolder("/data/models/private/*", "/data/models", "private/sub/key.bin"));
+    }
+
+    @Test
+    void patternNeverMatchesTheFolderItselfOrTheFoldersAboveIt() {
+        assertFalse(matchesInFolder("*/config.json", "models", "config.json"));
+        assertTrue(matchesInFolder("*/config.json", "models", "sub/config.json"));
+        assertFalse(matchesInFolder("**/test/**", "/home/u/test/model", "weights.bin"));
+        assertFalse(matchesInFolder("**/.git/**", "repo/.git/lfs/objects", "ab/cdef"));
+    }
+
+    @Test
     void classesGroupsAndEscapesFollowTheJdkGlobSyntax() {
         assertTrue(matches("model-[0-9].bin", "model-7.bin"));
         assertFalse(matches("model-[!0-9].bin", "model-7.bin"));
@@ -106,10 +158,19 @@ final class FilePatternTest {
         assertTrue(matchesOnWindows("*.MD", "C:\\models\\docs\\readme.md"));
         assertFalse(matchesOnWindows("models\\*.bin", "models\\nested\\weights.bin"));
         assertFalse(matchesOnWindows("C:\\models\\private\\*", "C:\\models\\public\\key.bin"));
+        assertTrue(matchesOnWindows("model[{]1[}].bin", "model{1}.bin"));
+        assertTrue(FilePattern.compile("C:\\models\\private\\*", '\\', "c:\\Models")
+                .matches("private\\key.bin"));
+        assertTrue(
+                FilePattern.compile("C:/models/private/*", '\\', "C:\\models").matches("private\\key.bin"));
     }
 
     private static boolean matches(String pattern, String path) {
         return FilePattern.compile(pattern, '/').matches(path);
+    }
+
+    private static boolean matchesInFolder(String pattern, String folder, String pathInFolder) {
+        return FilePattern.compile(pattern, '/', folder).matches(pathInFolder);
     }
 
     private static boolean matchesOnWindows(String pattern, String path) {

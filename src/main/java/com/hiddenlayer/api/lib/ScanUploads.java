@@ -70,20 +70,18 @@ final class ScanUploads {
     }
 
     static List<Path> filteredFiles(Path folder, List<String> allowPatterns, List<String> ignorePatterns) {
-        List<FilePattern> allowed = FilePattern.compileAll(allowPatterns);
-        List<FilePattern> ignored = FilePattern.compileAll(ignorePatterns);
+        List<FilePattern> allowed = FilePattern.compileAll(allowPatterns, folder);
+        List<FilePattern> ignored = FilePattern.compileAll(ignorePatterns, folder);
         try {
-            // The real path lets the walk enter a linked folder, and still reads the listed files if the link moves.
-            // As in the other SDKs, links to folders inside aren't followed.
+            // The real path lets the walk enter a linked folder, and still reads the listed files if that link moves.
+            // As in the other SDKs, links to folders inside aren't followed, and links to files are read as files.
             Path realFolder = folder.toRealPath();
             try (Stream<Path> paths = Files.walk(realFolder)) {
                 return paths.filter(Files::isRegularFile)
                         .filter(file -> {
                             Path pathInFolder = realFolder.relativize(file);
-                            // 3.0.0 matched this path, so patterns that start with the folder still match.
-                            Path pathFromFolder = folder.resolve(pathInFolder);
-                            boolean isAllowed = allowed.isEmpty() || matchesAny(allowed, pathInFolder, pathFromFolder);
-                            return isAllowed && !matchesAny(ignored, pathInFolder, pathFromFolder);
+                            boolean isAllowed = allowed.isEmpty() || matchesAny(allowed, pathInFolder);
+                            return isAllowed && !matchesAny(ignored, pathInFolder);
                         })
                         .collect(Collectors.toList());
             }
@@ -181,9 +179,9 @@ final class ScanUploads {
         return query < 0 ? url : url.substring(0, query);
     }
 
-    private static boolean matchesAny(List<FilePattern> patterns, Path pathInFolder, Path pathFromFolder) {
+    private static boolean matchesAny(List<FilePattern> patterns, Path pathInFolder) {
         for (FilePattern pattern : patterns) {
-            if (pattern.matches(pathInFolder) || pattern.matches(pathFromFolder)) {
+            if (pattern.matches(pathInFolder)) {
                 return true;
             }
         }
