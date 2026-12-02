@@ -2,6 +2,7 @@ package com.hiddenlayer.api.wrapper;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -20,9 +21,17 @@ import com.hiddenlayer.api.lib.FakeApi;
 import com.hiddenlayer.api.lib.LogCapture;
 import com.hiddenlayer.api.lib.ScanFixtures;
 import com.hiddenlayer.api.lib.SdkIdentityInterceptor;
+import com.hiddenlayer.api.types.AccessToken;
+import com.hiddenlayer.api.types.AccessTokenRequest;
+import com.hiddenlayer.api.types.AccessTokenRequestGrantType;
 import com.hiddenlayer.api.types.Status;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
@@ -33,6 +42,8 @@ import okhttp3.Response;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 final class HiddenLayerClientTest {
     private static final String TOKEN_PATH = "/oauth2/token";
@@ -139,6 +150,191 @@ final class HiddenLayerClientTest {
         assertTrue(exchanged.contains("client_id=service-account"), exchanged);
         assertTrue(exchanged.contains("client_secret=8d1f6b2e4c"), exchanged);
         assertEquals("Bearer issued-access-token", summaryRequest().header("Authorization"));
+    }
+
+    private static String tokenReply(String accessToken, long expiresIn) {
+        return "{\"access_token\":\"" + accessToken + "\",\"token_type\":\"Bearer\",\"expires_in\":" + expiresIn + "}";
+    }
+
+    private static String tokenReply(String accessToken) {
+        return tokenReply(accessToken, 3600);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"60, 2", "180, 1"})
+    void renewsTheAccessTokenTwoMinutesBeforeItExpires(long expiresIn, int exchanges) {
+        api.reply("POST", TOKEN_PATH, 200, tokenReply("issued-access-token", expiresIn));
+
+        try (HiddenLayerClient client = new HiddenLayerClientBuilder()
+                .clientId("service-account")
+                .clientSecret("8d1f6b2e4c")
+                .url(api.url())
+                .build()) {
+            client.scans().results().retrieveSummary(ScanFixtures.SCAN_ID);
+            client.scans().results().retrieveSummary(ScanFixtures.SCAN_ID);
+        }
+
+        assertEquals(exchanges, api.received("POST", TOKEN_PATH).size());
+    }
+
+    private static AccessTokenRequest reportingToolTokenRequest() {
+        return AccessTokenRequest.builder()
+                .grantType(AccessTokenRequestGrantType.CLIENT_CREDENTIALS)
+                .clientId("reporting-tool")
+                .clientSecret("5a7c9e1b3d")
+                .build();
+    }
+
+    private static Set<String> formFields(FakeApi.Received request) {
+        return new HashSet<>(Arrays.asList(request.bodyText().split("&")));
+    }
+
+    /**
+     * Checks the direct token call, told apart from the client's own by its client ID. /oauth2/token accepts only Basic
+     * or no auth, so the call must not carry the client's token.
+     */
+    private void assertDirectTokenCall(AccessToken returned) {
+        assertEquals("reporting-tool-token", returned.getAccessToken());
+        assertEquals("Bearer", returned.getTokenType());
+        assertEquals(3600L, returned.getExpiresIn());
+
+        List<FakeApi.Received> direct = new ArrayList<>();
+        for (FakeApi.Received request : api.received("POST", TOKEN_PATH)) {
+            if (formFields(request).contains("client_id=reporting-tool")) {
+                direct.add(request);
+            }
+        }
+        assertEquals(1, direct.size());
+        assertNull(direct.get(0).header("Authorization"));
+        assertEquals("application/x-www-form-urlencoded", direct.get(0).header("Content-Type"));
+        assertEquals(
+                new HashSet<>(Arrays.asList(
+                        "grant_type=client_credentials", "client_id=reporting-tool", "client_secret=5a7c9e1b3d")),
+                formFields(direct.get(0)));
+    }
+
+    private List<String> summaryAuthorizations() {
+        List<String> sent = new ArrayList<>();
+        for (FakeApi.Received request : api.received("GET", ScanFixtures.SUMMARY_PATH)) {
+            sent.add(request.header("Authorization"));
+        }
+        return sent;
+    }
+
+    @Test
+    void directTokenCallOnANewClientExchangesOnlyTheCredentialsItIsGiven() {
+        api.reply("POST", TOKEN_PATH, 200, tokenReply("reporting-tool-token"));
+
+        AccessToken token;
+        try (HiddenLayerClient client = new HiddenLayerClientBuilder()
+                .clientId("service-account")
+                .clientSecret("8d1f6b2e4c")
+                .url(api.url())
+                .build()) {
+            token = client.oauth2().token(reportingToolTokenRequest());
+        }
+
+        assertEquals(1, api.received("POST", TOKEN_PATH).size());
+        assertDirectTokenCall(token);
+    }
+
+    @Test
+    void directTokenCallSendsNoAuthorizationAndTheClientKeepsItsOwnAccessToken() {
+        api.reply("POST", TOKEN_PATH, 200, tokenReply("issued-access-token"));
+        api.reply("POST", TOKEN_PATH, 200, tokenReply("reporting-tool-token"));
+
+        AccessToken token;
+        try (HiddenLayerClient client = new HiddenLayerClientBuilder()
+                .clientId("service-account")
+                .clientSecret("8d1f6b2e4c")
+                .url(api.url())
+                .build()) {
+            client.scans().results().retrieveSummary(ScanFixtures.SCAN_ID);
+            token = client.oauth2().token(reportingToolTokenRequest());
+            client.scans().results().retrieveSummary(ScanFixtures.SCAN_ID);
+        }
+
+        assertEquals(2, api.received("POST", TOKEN_PATH).size());
+        assertDirectTokenCall(token);
+        assertEquals(
+                Arrays.asList("Bearer issued-access-token", "Bearer issued-access-token"), summaryAuthorizations());
+    }
+
+    @Test
+    void directTokenCallOnATokenClientSendsNoAuthorization() {
+        api.reply("POST", TOKEN_PATH, 200, tokenReply("reporting-tool-token"));
+
+        AccessToken token;
+        try (HiddenLayerClient client = new HiddenLayerClientBuilder()
+                .token("3c5e0a9d7f")
+                .url(api.url())
+                .build()) {
+            client.scans().results().retrieveSummary(ScanFixtures.SCAN_ID);
+            token = client.oauth2().token(reportingToolTokenRequest());
+            client.scans().results().retrieveSummary(ScanFixtures.SCAN_ID);
+        }
+
+        assertEquals(1, api.received("POST", TOKEN_PATH).size());
+        assertDirectTokenCall(token);
+        assertEquals(Arrays.asList("Bearer 3c5e0a9d7f", "Bearer 3c5e0a9d7f"), summaryAuthorizations());
+    }
+
+    @Test
+    void asyncDirectTokenCallOnANewClientExchangesOnlyTheCredentialsItIsGiven() throws Exception {
+        api.reply("POST", TOKEN_PATH, 200, tokenReply("reporting-tool-token"));
+
+        AccessToken token;
+        try (AsyncHiddenLayerClient client = new AsyncHiddenLayerClientBuilder()
+                .clientId("service-account")
+                .clientSecret("8d1f6b2e4c")
+                .url(api.url())
+                .build()) {
+            token = client.oauth2().token(reportingToolTokenRequest()).get(10, TimeUnit.SECONDS);
+        }
+
+        assertEquals(1, api.received("POST", TOKEN_PATH).size());
+        assertDirectTokenCall(token);
+    }
+
+    @Test
+    void asyncDirectTokenCallSendsNoAuthorizationAndTheClientKeepsItsOwnAccessToken() throws Exception {
+        api.reply("POST", TOKEN_PATH, 200, tokenReply("issued-access-token"));
+        api.reply("POST", TOKEN_PATH, 200, tokenReply("reporting-tool-token"));
+
+        AccessToken token;
+        try (AsyncHiddenLayerClient client = new AsyncHiddenLayerClientBuilder()
+                .clientId("service-account")
+                .clientSecret("8d1f6b2e4c")
+                .url(api.url())
+                .build()) {
+            client.scans().results().retrieveSummary(ScanFixtures.SCAN_ID).get(10, TimeUnit.SECONDS);
+            token = client.oauth2().token(reportingToolTokenRequest()).get(10, TimeUnit.SECONDS);
+            client.scans().results().retrieveSummary(ScanFixtures.SCAN_ID).get(10, TimeUnit.SECONDS);
+        }
+
+        assertEquals(2, api.received("POST", TOKEN_PATH).size());
+        assertDirectTokenCall(token);
+        assertEquals(
+                Arrays.asList("Bearer issued-access-token", "Bearer issued-access-token"), summaryAuthorizations());
+    }
+
+    @Test
+    void asyncDirectTokenCallOnATokenClientSendsNoAuthorization() throws Exception {
+        api.reply("POST", TOKEN_PATH, 200, tokenReply("reporting-tool-token"));
+
+        AccessToken token;
+        try (AsyncHiddenLayerClient client = new AsyncHiddenLayerClientBuilder()
+                .token("3c5e0a9d7f")
+                .url(api.url())
+                .build()) {
+            client.scans().results().retrieveSummary(ScanFixtures.SCAN_ID).get(10, TimeUnit.SECONDS);
+            token = client.oauth2().token(reportingToolTokenRequest()).get(10, TimeUnit.SECONDS);
+            client.scans().results().retrieveSummary(ScanFixtures.SCAN_ID).get(10, TimeUnit.SECONDS);
+        }
+
+        assertEquals(1, api.received("POST", TOKEN_PATH).size());
+        assertDirectTokenCall(token);
+        assertEquals(Arrays.asList("Bearer 3c5e0a9d7f", "Bearer 3c5e0a9d7f"), summaryAuthorizations());
     }
 
     @Test
