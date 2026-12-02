@@ -106,6 +106,24 @@ public final class ClientOptions {
         return values;
     }
 
+    public Map<String, String> headersWithoutToken(RequestOptions requestOptions) {
+        Map<String, String> values = new HashMap<>();
+        this.headers.forEach((key, value) -> {
+            if (!"Authorization".equalsIgnoreCase(key)) {
+                values.put(key, value);
+            }
+        });
+        headerSuppliers.forEach((key, supplier) -> {
+            if (!"Authorization".equalsIgnoreCase(key)) {
+                values.put(key, supplier.get());
+            }
+        });
+        if (requestOptions != null) {
+            values.putAll(requestOptions.getHeaders());
+        }
+        return values;
+    }
+
     public int timeout(RequestOptions requestOptions) {
         if (requestOptions == null) {
             return this.timeout;
