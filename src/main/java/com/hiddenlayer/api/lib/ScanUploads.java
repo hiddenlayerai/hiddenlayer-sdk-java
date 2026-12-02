@@ -12,18 +12,13 @@ import java.io.UncheckedIOException;
 import java.net.HttpURLConnection;
 import java.net.MalformedURLException;
 import java.net.URL;
-import java.nio.file.FileSystem;
-import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.PathMatcher;
 import java.nio.file.Paths;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -75,69 +70,26 @@ final class ScanUploads {
     }
 
     static List<Path> filteredFiles(Path folder, List<String> allowPatterns, List<String> ignorePatterns) {
-        List<Predicate<Path>> allowed = filePatterns(allowPatterns);
-        List<Predicate<Path>> ignored = filePatterns(ignorePatterns);
-        try (Stream<Path> paths = walk(folder)) {
-            return paths.filter(Files::isRegularFile)
-                    .filter(file -> {
-                        // 3.0.0 matched the path the walk yields, so patterns that start with the folder still match.
-                        Path pathInFolder = folder.relativize(file);
-                        boolean isAllowed = allowed.isEmpty() || matchesAny(allowed, pathInFolder, file);
-                        return isAllowed && !matchesAny(ignored, pathInFolder, file);
-                    })
-                    .collect(Collectors.toList());
+        List<FilePattern> allowed = FilePattern.compileAll(allowPatterns);
+        List<FilePattern> ignored = FilePattern.compileAll(ignorePatterns);
+        try {
+            // The real path lets the walk enter a linked folder, and still reads the listed files if the link moves.
+            // As in the other SDKs, links to folders inside aren't followed.
+            Path realFolder = folder.toRealPath();
+            try (Stream<Path> paths = Files.walk(realFolder)) {
+                return paths.filter(Files::isRegularFile)
+                        .filter(file -> {
+                            Path pathInFolder = realFolder.relativize(file);
+                            // 3.0.0 matched this path, so patterns that start with the folder still match.
+                            Path pathFromFolder = folder.resolve(pathInFolder);
+                            boolean isAllowed = allowed.isEmpty() || matchesAny(allowed, pathInFolder, pathFromFolder);
+                            return isAllowed && !matchesAny(ignored, pathInFolder, pathFromFolder);
+                        })
+                        .collect(Collectors.toList());
+            }
         } catch (IOException | UncheckedIOException e) {
             throw new HiddenLayerException("Failed to list the files under " + folder, e);
         }
-    }
-
-    // Files.walk doesn't follow the link it starts from, so a folder that is a link would list nothing. As in the
-    // Python and TypeScript SDKs, links to folders inside the folder still aren't followed.
-    private static Stream<Path> walk(Path folder) throws IOException {
-        if (!Files.isSymbolicLink(folder)) {
-            return Files.walk(folder);
-        }
-        Path target = folder.toRealPath();
-        return Files.walk(target).map(file -> folder.resolve(target.relativize(file)));
-    }
-
-    /**
-     * Tests a path against a glob in the syntax of {@link FileSystem#getPathMatcher}. A pattern without a {@code /}
-     * matches the path's last name, and one with a {@code /} the whole path, where {@code *} and {@code ?} stop at a
-     * {@code /}, {@code **} doesn't, and each <code>**&#47;</code> also matches no folder.
-     *
-     * @throws java.util.regex.PatternSyntaxException if the pattern isn't a valid glob
-     */
-    static Predicate<Path> filePattern(String pattern) {
-        FileSystem fileSystem = FileSystems.getDefault();
-        if (pattern.indexOf('/') < 0) {
-            PathMatcher matcher = fileSystem.getPathMatcher("glob:" + pattern);
-            return path -> matcher.matches(path.getFileName());
-        }
-        List<PathMatcher> matchers = globstarVariants(pattern).stream()
-                .map(variant -> fileSystem.getPathMatcher("glob:" + variant))
-                .collect(Collectors.toList());
-        return path -> matchers.stream().anyMatch(matcher -> matcher.matches(path));
-    }
-
-    // As in minimatch, each **/ also matches no folder, so weights/**/*.bin matches weights/model.bin. The JDK's glob
-    // doesn't, so each **/ segment is tried kept and left out.
-    private static Set<String> globstarVariants(String pattern) {
-        Set<String> variants = Collections.singleton("");
-        String[] segments = pattern.split("/", -1);
-        for (int i = 0; i < segments.length; i++) {
-            boolean isLast = i == segments.length - 1;
-            String segment = isLast ? segments[i] : segments[i] + "/";
-            Set<String> longer = new LinkedHashSet<>();
-            for (String variant : variants) {
-                longer.add(variant + segment);
-                if (!isLast && segments[i].equals("**")) {
-                    longer.add(variant);
-                }
-            }
-            variants = longer;
-        }
-        return variants;
     }
 
     // As in the Python and TypeScript SDKs, a caller's ignore patterns add to the defaults rather than replace them.
@@ -145,10 +97,6 @@ final class ScanUploads {
         Set<String> patterns = new LinkedHashSet<>(ScanFolderOptions.DEFAULT_IGNORE_FILE_PATTERNS);
         patterns.addAll(ignorePatterns);
         return new ArrayList<>(patterns);
-    }
-
-    private static List<Predicate<Path>> filePatterns(List<String> patterns) {
-        return patterns.stream().map(ScanUploads::filePattern).collect(Collectors.toList());
     }
 
     static AddFileRequest addRequest(Path file, long fileSize) {
@@ -233,9 +181,9 @@ final class ScanUploads {
         return query < 0 ? url : url.substring(0, query);
     }
 
-    private static boolean matchesAny(List<Predicate<Path>> patterns, Path pathInFolder, Path walkedPath) {
-        for (Predicate<Path> pattern : patterns) {
-            if (pattern.test(pathInFolder) || pattern.test(walkedPath)) {
+    private static boolean matchesAny(List<FilePattern> patterns, Path pathInFolder, Path pathFromFolder) {
+        for (FilePattern pattern : patterns) {
+            if (pattern.matches(pathInFolder) || pattern.matches(pathFromFolder)) {
                 return true;
             }
         }

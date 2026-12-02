@@ -25,7 +25,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -351,7 +350,11 @@ final class ModelScannerTest {
                 folderPatterns(
                         "double star between folders matching no folder",
                         options -> options.allowFilePatterns(Collections.singletonList("sub/**/*.json")),
-                        "config.json"));
+                        "config.json"),
+                folderPatterns(
+                        "double star inside braces matching no folder",
+                        options -> options.ignoreFilePatterns(Collections.singletonList("sub/{**/*.json,*.onnx}")),
+                        "model.safetensors"));
     }
 
     @Test
@@ -378,6 +381,21 @@ final class ModelScannerTest {
         client.modelScanner().scanFolder("fraud-detector", current.toString());
 
         assertEquals(Collections.singletonList("model.safetensors"), uploadedFileNames());
+    }
+
+    @Test
+    void folderScanReadsTheFilesALinkPointedToWhenTheyWereListed() throws IOException {
+        write("v1/model.bin", "version-1");
+        write("v2/model.bin", "version-2");
+        Path current = link(folder.resolve("current"), folder.resolve("v1"));
+        List<Path> files =
+                ScanUploads.filteredFiles(current, Collections.<String>emptyList(), Collections.<String>emptyList());
+
+        Files.delete(current);
+        link(current, folder.resolve("v2"));
+
+        assertEquals(1, files.size());
+        assertEquals("version-1", new String(Files.readAllBytes(files.get(0)), StandardCharsets.UTF_8));
     }
 
     private static Path link(Path link, Path target) throws IOException {
@@ -410,42 +428,6 @@ final class ModelScannerTest {
 
     private ScanFolderOptions.Builder folderOptions() {
         return ScanFolderOptions.builder().modelName("fraud-detector").path(folder.toString());
-    }
-
-    @Test
-    void patternWithoutASlashMatchesTheFileNameAnywhereInTheFolder() {
-        assertTrue(matches("*.md", "README.md"));
-        assertTrue(matches("*.md", "docs/guides/readme.md"));
-        assertTrue(matches(".gitattributes", "sub/.gitattributes"));
-        assertTrue(matches("weights.b?n", "models/weights.b1n"));
-        assertFalse(matches("*.md", "README.md.orig"));
-    }
-
-    @Test
-    void patternWithASlashMatchesThePathInsideTheFolderWithStarsStoppingAtSeparators() {
-        assertTrue(matches("models/*.bin", "models/weights.bin"));
-        assertTrue(matches("models/**", "models/nested/weights.bin"));
-        assertFalse(matches("models/*.bin", "models/nested/weights.bin"));
-        assertFalse(matches("models/*.bin", "models/weightsxbin"));
-        assertFalse(matches("models/*.bin", "weights.bin"));
-    }
-
-    @Test
-    void doubleStarFolderMatchesAnyFoldersOrNone() {
-        assertTrue(matches("**/*.json", "config.json"));
-        assertTrue(matches("**/*.json", "sub/nested/config.json"));
-        assertTrue(matches("**/.git/**", ".git/config"));
-        assertTrue(matches("**/.git/**", "models/.git/objects/ab/cdef"));
-        assertFalse(matches("**/.git/**", "models/.github/workflows/ci.yml"));
-        assertTrue(matches("weights/**/*.bin", "weights/model.bin"));
-        assertTrue(matches("weights/**/*.bin", "weights/a/b/model.bin"));
-        assertTrue(matches("a/**/**/b", "a/b"));
-        assertFalse(matches("weights/**/*.bin", "other/model.bin"));
-        assertFalse(matches("weights/**/*.bin", "weightsmodel.bin"));
-    }
-
-    private static boolean matches(String pattern, String pathInFolder) {
-        return ScanUploads.filePattern(pattern).test(Paths.get(pathInFolder));
     }
 
     @Test
