@@ -21,6 +21,10 @@ import java.util.Optional;
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
 @JsonDeserialize(builder = RedTeamAnalysis.Builder.class)
 public final class RedTeamAnalysis {
+    private final Optional<RedTeamRunStatus> status;
+
+    private final Optional<String> error;
+
     private final Optional<String> message;
 
     private final Optional<List<RedTeamAnalysisInsight>> insights;
@@ -30,14 +34,35 @@ public final class RedTeamAnalysis {
     private final Map<String, Object> additionalProperties;
 
     private RedTeamAnalysis(
+            Optional<RedTeamRunStatus> status,
+            Optional<String> error,
             Optional<String> message,
             Optional<List<RedTeamAnalysisInsight>> insights,
             Optional<List<SuggestedRule>> rules,
             Map<String, Object> additionalProperties) {
+        this.status = status;
+        this.error = error;
         this.message = message;
         this.insights = insights;
         this.rules = rules;
         this.additionalProperties = additionalProperties;
+    }
+
+    /**
+     * @return <code>COMPLETED</code> when the analysis finished; empty <code>insights</code> then means it found nothing.
+     * <code>FAILED</code> when the analysis could not finish; <code>error</code> says why.
+     */
+    @JsonProperty("status")
+    public Optional<RedTeamRunStatus> getStatus() {
+        return status;
+    }
+
+    /**
+     * @return Why the analysis failed. Present only when <code>status</code> is <code>FAILED</code>.
+     */
+    @JsonProperty("error")
+    public Optional<String> getError() {
+        return error;
     }
 
     /**
@@ -76,12 +101,16 @@ public final class RedTeamAnalysis {
     }
 
     private boolean equalTo(RedTeamAnalysis other) {
-        return message.equals(other.message) && insights.equals(other.insights) && rules.equals(other.rules);
+        return status.equals(other.status)
+                && error.equals(other.error)
+                && message.equals(other.message)
+                && insights.equals(other.insights)
+                && rules.equals(other.rules);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.message, this.insights, this.rules);
+        return Objects.hash(this.status, this.error, this.message, this.insights, this.rules);
     }
 
     @java.lang.Override
@@ -95,6 +124,10 @@ public final class RedTeamAnalysis {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder {
+        private Optional<RedTeamRunStatus> status = Optional.empty();
+
+        private Optional<String> error = Optional.empty();
+
         private Optional<String> message = Optional.empty();
 
         private Optional<List<RedTeamAnalysisInsight>> insights = Optional.empty();
@@ -106,9 +139,40 @@ public final class RedTeamAnalysis {
         private Builder() {}
 
         public Builder from(RedTeamAnalysis other) {
+            status(other.getStatus());
+            error(other.getError());
             message(other.getMessage());
             insights(other.getInsights());
             rules(other.getRules());
+            return this;
+        }
+
+        /**
+         * <p><code>COMPLETED</code> when the analysis finished; empty <code>insights</code> then means it found nothing.
+         * <code>FAILED</code> when the analysis could not finish; <code>error</code> says why.</p>
+         */
+        @JsonSetter(value = "status", nulls = Nulls.SKIP)
+        public Builder status(Optional<RedTeamRunStatus> status) {
+            this.status = status;
+            return this;
+        }
+
+        public Builder status(RedTeamRunStatus status) {
+            this.status = Optional.ofNullable(status);
+            return this;
+        }
+
+        /**
+         * <p>Why the analysis failed. Present only when <code>status</code> is <code>FAILED</code>.</p>
+         */
+        @JsonSetter(value = "error", nulls = Nulls.SKIP)
+        public Builder error(Optional<String> error) {
+            this.error = error;
+            return this;
+        }
+
+        public Builder error(String error) {
+            this.error = Optional.ofNullable(error);
             return this;
         }
 
@@ -155,12 +219,16 @@ public final class RedTeamAnalysis {
         }
 
         public RedTeamAnalysis build() {
-            return new RedTeamAnalysis(message, insights, rules, additionalProperties);
+            return new RedTeamAnalysis(status, error, message, insights, rules, additionalProperties);
         }
 
         @JsonAnySetter
         private void putAdditionalPropertyFromJson(String key, Object value) {
-            if (key.equalsIgnoreCase("message") || key.equalsIgnoreCase("insights") || key.equalsIgnoreCase("rules")) {
+            if (key.equalsIgnoreCase("status")
+                    || key.equalsIgnoreCase("error")
+                    || key.equalsIgnoreCase("message")
+                    || key.equalsIgnoreCase("insights")
+                    || key.equalsIgnoreCase("rules")) {
                 return;
             }
             this.additionalProperties.put(key, value);
