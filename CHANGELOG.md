@@ -1,5 +1,47 @@
 # Changelog
 
+## 4.0.0
+
+### Major Changes
+
+- [#162](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/pull/162) [`40952e6`](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/commit/40952e67528a373b4b5561635290eadd5c6f5b36) Thanks [@hiddenlayer-opensource-exporter](https://github.com/apps/hiddenlayer-opensource-exporter)! - Scan result types match what the API returns: the SARIF export is a map, and detection and file result fields the API can leave out are optional
+  
+  - changed: `client.scans().results().sarif(...)` returns the SARIF 2.1.0 log as `Map<String, Object>` instead of `String`, on the sync, async and raw clients. It used to throw, because the response is a JSON object.
+  - changed: the `ScanDetectionV3` getters `getRisk`, `getLikelihood`, `getImpact`, `getOwasp`, `getCve`, `getCwe` and `getCweHref` return `Optional`, and the builder no longer requires those fields.
+  - changed: `getEndTime()` on `ScanFileResultV3`, `ScanFileResultWithComplianceV3` and `IScanFileResultV3` returns `Optional<OffsetDateTime>`. It is empty while a file's scan is pending or running.
+
+### Minor Changes
+
+- [#157](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/pull/157) [`d37491a`](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/commit/d37491ab00c33150962e5e4cbc2a92add8d11e8d) Thanks [@hiddenlayer-opensource-exporter](https://github.com/apps/hiddenlayer-opensource-exporter)! - Generated from the API specification
+  
+  - added: client.compliance.projects.list query parameter detection_count_start_at
+
+- [#160](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/pull/160) [`1a94865`](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/commit/1a9486578f9fbb71d9fafc9a63a38f23de4270c8) Thanks [@hiddenlayer-opensource-exporter](https://github.com/apps/hiddenlayer-opensource-exporter)! - Generated from the API specification
+  
+  - added: enum type RedTeamSessionNotMeasuredReason member CLIENT_TIMEOUT (beta)
+
+### Patch Changes
+
+- [#154](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/pull/154) [`8234422`](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/commit/8234422c2dab616ede86864f274d7b22d59cd3f2) Thanks [@hiddenlayer-opensource-exporter](https://github.com/apps/hiddenlayer-opensource-exporter)! - Generated from the API specification
+
+- [#156](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/pull/156) [`152fa81`](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/commit/152fa818b0214d11cb5ce23df9c230e99ec33423) Thanks [@hiddenlayer-opensource-exporter](https://github.com/apps/hiddenlayer-opensource-exporter)! - Generated from the API specification
+
+- [#158](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/pull/158) [`5b60a8c`](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/commit/5b60a8c34dafb4d0d720f027d6ae02caf8bcbf66) Thanks [@hiddenlayer-opensource-exporter](https://github.com/apps/hiddenlayer-opensource-exporter)! - Generator updates
+  
+  - generator: fernapi/fern-java-sdk 4.38.1 → 4.38.9
+
+- [#159](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/pull/159) [`a2bf6b4`](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/commit/a2bf6b4a49e8f72b381d201679249fc4055c784b) Thanks [@hiddenlayer-opensource-exporter](https://github.com/apps/hiddenlayer-opensource-exporter)! - Generated from the API specification
+
+- [#164](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/pull/164) [`5bbe2d8`](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/commit/5bbe2d8ddd1393aa1e8dbcb8c7ffdf577ba059ee) Thanks [@hiddenlayer-opensource-exporter](https://github.com/apps/hiddenlayer-opensource-exporter)! - Generator updates
+  
+  - generator: fernapi/fern-java-sdk 4.38.9 → 4.38.11
+
+- [#166](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/pull/166) [`cadebf6`](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/commit/cadebf6637b785acb7ec4c3e77fa72ce20c381c6) Thanks [@hiddenlayer-opensource-exporter](https://github.com/apps/hiddenlayer-opensource-exporter)! - Generated from the API specification
+
+- [#165](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/pull/165) [`5b74e95`](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/commit/5b74e95d76fefc033a6a74f2168440e0b0abf9a0) Thanks [@hl-dbohling](https://github.com/hl-dbohling)! - `client.oauth2().token(...)` returns an access token whatever credentials the client was built with
+  
+  - fixed: `client.oauth2().token(...)` no longer sends the client's own token. On a client built with a client ID and secret, or with a token, it used to fail with 401 `invalid_client`, the README's example included.
+
 ## 3.0.0
 
 ### Major Changes
