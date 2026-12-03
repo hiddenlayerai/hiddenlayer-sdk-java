@@ -8,7 +8,7 @@ docs/
 LICENSE
 SECURITY.md
 # Safe only because hl-sdk-gen deletes a fern/sdk with no open PR before Fern pushes, and replaces
-# its own changeset when it updates an open one (PLT-1422): Fern's push keeps whatever is here.
+# its own changeset when it updates an open one: Fern's push keeps whatever is here.
 .changeset/
 # The version ledger and its release tooling
 package.json
@@ -19,7 +19,7 @@ scripts/
 # Group and version for the Maven publication; Fern writes neither without an output block
 gradle.properties
 
-# Wrapper code and its tests (PLT-1430)
+# Wrapper code and its tests
 # The wrapper clients and their builders extend Fern's, per Fern's Java custom-code guide.
 src/main/java/com/hiddenlayer/api/HiddenLayerClient.java
 src/main/java/com/hiddenlayer/api/HiddenLayerClientBuilder.java
