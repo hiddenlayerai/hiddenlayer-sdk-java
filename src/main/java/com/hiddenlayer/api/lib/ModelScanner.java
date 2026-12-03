@@ -96,6 +96,7 @@ public class ModelScanner {
      * @param options The scan options
      * @return Scan results
      * @throws IllegalArgumentException if the path is not an existing folder, or no file in it is left to scan
+     * @throws java.util.regex.PatternSyntaxException if a file pattern isn't a valid glob
      * @throws HiddenLayerException if the upload or the scan fails; its cause is the failure
      */
     public ScanReportOfRecordV3 scanFolder(ScanFolderOptions options) {
@@ -189,7 +190,8 @@ public class ModelScanner {
      * @param path Path of the local folder to scan
      * @param modelVersion Version of the model to be shown on the HiddenLayer UI
      * @param allowFilePatterns When not empty, only files matching one of these patterns are scanned
-     * @param ignoreFilePatterns Files matching one of these patterns are not scanned
+     * @param ignoreFilePatterns Files matching one of these patterns, or one of {@link
+     *     ScanFolderOptions#DEFAULT_IGNORE_FILE_PATTERNS}, are not scanned
      * @param waitForResults Whether to wait for the scan to finish
      * @param requestSource Source that requested the scan
      * @param origin Origin platform where the model came from

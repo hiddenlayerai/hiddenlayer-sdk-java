@@ -15,8 +15,10 @@ import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.regex.Pattern;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -59,7 +61,8 @@ final class ScanUploads {
         if (!Files.isDirectory(folder)) {
             throw new IllegalArgumentException("Path is not a directory: " + options.getPath());
         }
-        List<Path> files = filteredFiles(folder, options.getAllowFilePatterns(), options.getIgnoreFilePatterns());
+        List<Path> files = filteredFiles(
+                folder, options.getAllowFilePatterns(), withDefaultIgnores(options.getIgnoreFilePatterns()));
         if (files.isEmpty()) {
             throw new IllegalArgumentException("No files found to scan in directory: " + options.getPath());
         }
@@ -67,31 +70,31 @@ final class ScanUploads {
     }
 
     static List<Path> filteredFiles(Path folder, List<String> allowPatterns, List<String> ignorePatterns) {
-        try (Stream<Path> paths = Files.walk(folder)) {
-            return paths.filter(Files::isRegularFile)
-                    .filter(file -> {
-                        String fileName = file.toString();
-                        boolean isAllowed = allowPatterns.isEmpty() || matchesAny(fileName, allowPatterns);
-                        return isAllowed && !matchesAny(fileName, ignorePatterns);
-                    })
-                    .collect(Collectors.toList());
+        List<FilePattern> allowed = FilePattern.compileAll(allowPatterns, folder);
+        List<FilePattern> ignored = FilePattern.compileAll(ignorePatterns, folder);
+        try {
+            // The real path lets the walk enter a linked folder, and still reads the listed files if that link moves.
+            // As in the other SDKs, links to folders inside aren't followed, and links to files are read as files.
+            Path realFolder = folder.toRealPath();
+            try (Stream<Path> paths = Files.walk(realFolder)) {
+                return paths.filter(Files::isRegularFile)
+                        .filter(file -> {
+                            Path pathInFolder = realFolder.relativize(file);
+                            boolean isAllowed = allowed.isEmpty() || matchesAny(allowed, pathInFolder);
+                            return isAllowed && !matchesAny(ignored, pathInFolder);
+                        })
+                        .collect(Collectors.toList());
+            }
         } catch (IOException | UncheckedIOException e) {
             throw new HiddenLayerException("Failed to list the files under " + folder, e);
         }
     }
 
-    /**
-     * Whether the whole of {@code fileName}, a path as the folder walk yields it, matches {@code pattern}: {@code
-     * *} is any run of characters but {@code /}, {@code **} any run, and {@code ?} any one character.
-     */
-    static boolean matchesPattern(String fileName, String pattern) {
-        String regex = pattern.replace("\\", "\\\\")
-                .replace(".", "\\.")
-                .replace("**", "DOUBLE_STAR_PLACEHOLDER")
-                .replace("*", "[^/]*")
-                .replace("DOUBLE_STAR_PLACEHOLDER", ".*")
-                .replace("?", ".");
-        return Pattern.matches(regex, fileName);
+    // As in the Python and TypeScript SDKs, a caller's ignore patterns add to the defaults rather than replace them.
+    private static List<String> withDefaultIgnores(List<String> ignorePatterns) {
+        Set<String> patterns = new LinkedHashSet<>(ScanFolderOptions.DEFAULT_IGNORE_FILE_PATTERNS);
+        patterns.addAll(ignorePatterns);
+        return new ArrayList<>(patterns);
     }
 
     static AddFileRequest addRequest(Path file, long fileSize) {
@@ -176,9 +179,9 @@ final class ScanUploads {
         return query < 0 ? url : url.substring(0, query);
     }
 
-    private static boolean matchesAny(String fileName, List<String> patterns) {
-        for (String pattern : patterns) {
-            if (matchesPattern(fileName, pattern)) {
+    private static boolean matchesAny(List<FilePattern> patterns, Path pathInFolder) {
+        for (FilePattern pattern : patterns) {
+            if (pattern.matches(pathInFolder)) {
                 return true;
             }
         }
