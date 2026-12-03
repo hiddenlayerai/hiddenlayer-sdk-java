@@ -6272,7 +6272,15 @@ client.compliance().projects().list(
 <dl>
 <dd>
 
-**sort:** `Optional<String>` — allow sorting by name or modified_at, ascending (+) or the default descending (-)
+**sort:** `Optional<String>` — allow sorting by name, modified_at or detection_count, ascending (+) or the default descending (-). detection_count is the number of the project's events from `POST /api/v2/events/query` with severity HIGH, MEDIUM or LOW between the response's `detection_count_start_at` and `detection_count_end_at`, 0 when it has none; ties sort by name, then project ID. Every page of one listing keeps the first page's window; a detection that arrives late but is dated inside it can still move a project between pages.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**detectionCountStartAt:** `Optional<OffsetDateTime>` — Start of the detection_count window; used only when sorting by detection_count. Must not be in the future or more than 8 days ago; fractional seconds are dropped. Defaults to midnight UTC 6 days ago.
     
 </dd>
 </dl>
@@ -14790,7 +14798,7 @@ An unknown sort field returns 422.
 </dl>
 </details>
 
-<details><summary><code>client.scans.results.sarif(scanId) -> String</code></summary>
+<details><summary><code>client.scans.results.sarif(scanId) -> Map&amp;lt;String, Object&amp;gt;</code></summary>
 <dl>
 <dd>
 
@@ -15148,7 +15156,8 @@ Asynchronously initiates generation of a supply chain CSV report containing scan
 Returns an ephemeral report ID that can be used to check the status of the export and download the file.
 File is stored for 30 days once generated.
 
-**Row Limit**: Returns up to 10,000 most recent scan results.
+**Row Limit**: Exports at most 10,000 rows, in `sort` order (most recent first by default). To export more,
+send further requests with `offset`.
 
 **Filtering**: Supports the same filtering parameters as the Query endpoint (GET /scan/v3/results).
 
@@ -15364,7 +15373,7 @@ Paired with `threat_type`, a scan matches when a listed threat type's highest se
 <dl>
 <dd>
 
-**limit:** `Optional<Integer>` — Maximum number of results to return
+**limit:** `Optional<Integer>` — Maximum number of rows to export.
     
 </dd>
 </dl>
@@ -15372,7 +15381,7 @@ Paired with `threat_type`, a scan matches when a listed threat type's highest se
 <dl>
 <dd>
 
-**offset:** `Optional<Long>` — Number of results to skip for pagination
+**offset:** `Optional<Long>` — Number of rows to skip.
     
 </dd>
 </dl>

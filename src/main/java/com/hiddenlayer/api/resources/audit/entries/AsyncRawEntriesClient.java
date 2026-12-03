@@ -150,7 +150,7 @@ public class AsyncRawEntriesClient {
                                 .offset(newPageNumber)
                                 .build();
                         future.complete(new BaseHiddenLayerClientHttpResponse<>(
-                                new SyncPagingIterable<AuditEntry>(true, result, parsedResponse, () -> {
+                                new SyncPagingIterable<AuditEntry>(!result.isEmpty(), result, parsedResponse, () -> {
                                     try {
                                         return list(nextRequest, requestOptions)
                                                 .get()

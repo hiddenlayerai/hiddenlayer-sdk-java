@@ -1,7 +1,7 @@
 {
   "fern_cli": "5.191.2",
   "generator": "fernapi/fern-java-sdk",
-  "generator_version": "4.38.1",
+  "generator_version": "4.38.11",
   "surface": {
     "operations": [
       {
@@ -2590,6 +2590,12 @@
             "in": "query",
             "required": false,
             "type": "string"
+          },
+          {
+            "name": "detection_count_start_at",
+            "in": "query",
+            "required": false,
+            "type": "string(date-time)"
           },
           {
             "name": "limit",
@@ -8071,6 +8077,21 @@
     ],
     "enums": [
       {
+        "values": [
+          "critical",
+          "high",
+          "medium",
+          "low",
+          "none",
+          "unknown",
+          ""
+        ],
+        "members": {},
+        "locations": [
+          "/components/schemas/ModelCardV4/allOf/1/properties/model_scanner_severity"
+        ]
+      },
+      {
         "name": "RedTeamRuleFrameworkSource",
         "values": [
           "RUNTIME_SECURITY",
@@ -8522,6 +8543,20 @@
         ]
       },
       {
+        "name": "RedTeamSessionNotMeasuredReason",
+        "values": [
+          "SESSION_ERROR",
+          "NO_VERDICTS",
+          "JUDGE_UNAVAILABLE",
+          "NO_REPLY",
+          "CLIENT_TIMEOUT"
+        ],
+        "members": {},
+        "locations": [
+          "/components/schemas/RedTeamSessionNotMeasuredReason"
+        ]
+      },
+      {
         "name": "TriageStatus",
         "values": [
           "NEW",
@@ -8587,6 +8622,7 @@
         ],
         "members": {},
         "locations": [
+          "/components/schemas/RedTeamAnalysis/properties/status",
           "/components/schemas/RedTeamRunOutcome/properties/run_status",
           "/components/schemas/RedTeamRunStatus"
         ]
@@ -8897,19 +8933,6 @@
         "members": {},
         "locations": [
           "/components/schemas/RedTeamFrameworkSource"
-        ]
-      },
-      {
-        "name": "RedTeamSessionNotMeasuredReason",
-        "values": [
-          "SESSION_ERROR",
-          "NO_VERDICTS",
-          "JUDGE_UNAVAILABLE",
-          "NO_REPLY"
-        ],
-        "members": {},
-        "locations": [
-          "/components/schemas/RedTeamSessionNotMeasuredReason"
         ]
       },
       {
@@ -9344,21 +9367,6 @@
         "members": {},
         "locations": [
           "/components/schemas/LifecycleEvent/properties/event_type"
-        ]
-      },
-      {
-        "values": [
-          "not available",
-          "critical",
-          "high",
-          "medium",
-          "low",
-          "none",
-          "unknown"
-        ],
-        "members": {},
-        "locations": [
-          "/components/schemas/ModelCardV4/allOf/1/properties/model_scan_severity"
         ]
       },
       {

@@ -33,7 +33,8 @@ public class AsyncCsvClient {
      * Asynchronously initiates generation of a supply chain CSV report containing scan results matching the specified filters.
      * Returns an ephemeral report ID that can be used to check the status of the export and download the file.
      * File is stored for 30 days once generated.
-     * <p><strong>Row Limit</strong>: Returns up to 10,000 most recent scan results.</p>
+     * <p><strong>Row Limit</strong>: Exports at most 10,000 rows, in <code>sort</code> order (most recent first by default). To export more,
+     * send further requests with <code>offset</code>.</p>
      * <p><strong>Filtering</strong>: Supports the same filtering parameters as the Query endpoint (GET /scan/v3/results).</p>
      * <p><strong>Sorting</strong>: Supports sorting via the <code>sort</code> parameter. Results can be ordered by any CSV column.</p>
      * <p><strong>Columns</strong>: The CSV columns can be customized using the optional <code>column_list</code> query parameter.
@@ -54,7 +55,8 @@ public class AsyncCsvClient {
      * Asynchronously initiates generation of a supply chain CSV report containing scan results matching the specified filters.
      * Returns an ephemeral report ID that can be used to check the status of the export and download the file.
      * File is stored for 30 days once generated.
-     * <p><strong>Row Limit</strong>: Returns up to 10,000 most recent scan results.</p>
+     * <p><strong>Row Limit</strong>: Exports at most 10,000 rows, in <code>sort</code> order (most recent first by default). To export more,
+     * send further requests with <code>offset</code>.</p>
      * <p><strong>Filtering</strong>: Supports the same filtering parameters as the Query endpoint (GET /scan/v3/results).</p>
      * <p><strong>Sorting</strong>: Supports sorting via the <code>sort</code> parameter. Results can be ordered by any CSV column.</p>
      * <p><strong>Columns</strong>: The CSV columns can be customized using the optional <code>column_list</code> query parameter.
@@ -76,7 +78,8 @@ public class AsyncCsvClient {
      * Asynchronously initiates generation of a supply chain CSV report containing scan results matching the specified filters.
      * Returns an ephemeral report ID that can be used to check the status of the export and download the file.
      * File is stored for 30 days once generated.
-     * <p><strong>Row Limit</strong>: Returns up to 10,000 most recent scan results.</p>
+     * <p><strong>Row Limit</strong>: Exports at most 10,000 rows, in <code>sort</code> order (most recent first by default). To export more,
+     * send further requests with <code>offset</code>.</p>
      * <p><strong>Filtering</strong>: Supports the same filtering parameters as the Query endpoint (GET /scan/v3/results).</p>
      * <p><strong>Sorting</strong>: Supports sorting via the <code>sort</code> parameter. Results can be ordered by any CSV column.</p>
      * <p><strong>Columns</strong>: The CSV columns can be customized using the optional <code>column_list</code> query parameter.
@@ -98,7 +101,8 @@ public class AsyncCsvClient {
      * Asynchronously initiates generation of a supply chain CSV report containing scan results matching the specified filters.
      * Returns an ephemeral report ID that can be used to check the status of the export and download the file.
      * File is stored for 30 days once generated.
-     * <p><strong>Row Limit</strong>: Returns up to 10,000 most recent scan results.</p>
+     * <p><strong>Row Limit</strong>: Exports at most 10,000 rows, in <code>sort</code> order (most recent first by default). To export more,
+     * send further requests with <code>offset</code>.</p>
      * <p><strong>Filtering</strong>: Supports the same filtering parameters as the Query endpoint (GET /scan/v3/results).</p>
      * <p><strong>Sorting</strong>: Supports sorting via the <code>sort</code> parameter. Results can be ordered by any CSV column.</p>
      * <p><strong>Columns</strong>: The CSV columns can be customized using the optional <code>column_list</code> query parameter.

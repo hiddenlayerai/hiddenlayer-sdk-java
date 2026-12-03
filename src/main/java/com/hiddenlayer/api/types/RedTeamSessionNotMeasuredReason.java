@@ -10,6 +10,9 @@ public final class RedTeamSessionNotMeasuredReason {
     public static final RedTeamSessionNotMeasuredReason NO_VERDICTS =
             new RedTeamSessionNotMeasuredReason(Value.NO_VERDICTS, "NO_VERDICTS");
 
+    public static final RedTeamSessionNotMeasuredReason CLIENT_TIMEOUT =
+            new RedTeamSessionNotMeasuredReason(Value.CLIENT_TIMEOUT, "CLIENT_TIMEOUT");
+
     public static final RedTeamSessionNotMeasuredReason NO_REPLY =
             new RedTeamSessionNotMeasuredReason(Value.NO_REPLY, "NO_REPLY");
 
@@ -54,6 +57,8 @@ public final class RedTeamSessionNotMeasuredReason {
         switch (value) {
             case NO_VERDICTS:
                 return visitor.visitNoVerdicts();
+            case CLIENT_TIMEOUT:
+                return visitor.visitClientTimeout();
             case NO_REPLY:
                 return visitor.visitNoReply();
             case SESSION_ERROR:
@@ -71,6 +76,8 @@ public final class RedTeamSessionNotMeasuredReason {
         switch (value) {
             case "NO_VERDICTS":
                 return NO_VERDICTS;
+            case "CLIENT_TIMEOUT":
+                return CLIENT_TIMEOUT;
             case "NO_REPLY":
                 return NO_REPLY;
             case "SESSION_ERROR":
@@ -91,6 +98,8 @@ public final class RedTeamSessionNotMeasuredReason {
 
         NO_REPLY,
 
+        CLIENT_TIMEOUT,
+
         UNKNOWN
     }
 
@@ -102,6 +111,8 @@ public final class RedTeamSessionNotMeasuredReason {
         T visitJudgeUnavailable();
 
         T visitNoReply();
+
+        T visitClientTimeout();
 
         T visitUnknown(String unknownType);
     }

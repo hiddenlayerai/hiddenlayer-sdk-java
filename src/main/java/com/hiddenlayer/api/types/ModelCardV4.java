@@ -43,7 +43,7 @@ public final class ModelCardV4 implements IModelCardBaseResponse {
 
     private final boolean hasGenealogy;
 
-    private final ModelCardV4ModelScanSeverity modelScanSeverity;
+    private final ModelCardV4ModelScannerSeverity modelScannerSeverity;
 
     private final Optional<Boolean> modelScanHasError;
 
@@ -65,7 +65,7 @@ public final class ModelCardV4 implements IModelCardBaseResponse {
             Optional<SecurityPosture> securityPosture,
             long activeVersionCount,
             boolean hasGenealogy,
-            ModelCardV4ModelScanSeverity modelScanSeverity,
+            ModelCardV4ModelScannerSeverity modelScannerSeverity,
             Optional<Boolean> modelScanHasError,
             Optional<ModelCardV4PolicyStatus> policyStatus,
             Optional<String> latestScanId,
@@ -81,7 +81,7 @@ public final class ModelCardV4 implements IModelCardBaseResponse {
         this.securityPosture = securityPosture;
         this.activeVersionCount = activeVersionCount;
         this.hasGenealogy = hasGenealogy;
-        this.modelScanSeverity = modelScanSeverity;
+        this.modelScannerSeverity = modelScannerSeverity;
         this.modelScanHasError = modelScanHasError;
         this.policyStatus = policyStatus;
         this.latestScanId = latestScanId;
@@ -158,11 +158,11 @@ public final class ModelCardV4 implements IModelCardBaseResponse {
     }
 
     /**
-     * @return The severity of the model's latest scan
+     * @return The severity of the model's latest scan. Empty when model scanning is off, the model has no scan, or the scan has no severity on this scale.
      */
-    @JsonProperty("model_scan_severity")
-    public ModelCardV4ModelScanSeverity getModelScanSeverity() {
-        return modelScanSeverity;
+    @JsonProperty("model_scanner_severity")
+    public ModelCardV4ModelScannerSeverity getModelScannerSeverity() {
+        return modelScannerSeverity;
     }
 
     /**
@@ -212,7 +212,7 @@ public final class ModelCardV4 implements IModelCardBaseResponse {
                 && securityPosture.equals(other.securityPosture)
                 && activeVersionCount == other.activeVersionCount
                 && hasGenealogy == other.hasGenealogy
-                && modelScanSeverity.equals(other.modelScanSeverity)
+                && modelScannerSeverity.equals(other.modelScannerSeverity)
                 && modelScanHasError.equals(other.modelScanHasError)
                 && policyStatus.equals(other.policyStatus)
                 && latestScanId.equals(other.latestScanId);
@@ -232,7 +232,7 @@ public final class ModelCardV4 implements IModelCardBaseResponse {
                 this.securityPosture,
                 this.activeVersionCount,
                 this.hasGenealogy,
-                this.modelScanSeverity,
+                this.modelScannerSeverity,
                 this.modelScanHasError,
                 this.policyStatus,
                 this.latestScanId);
@@ -286,14 +286,14 @@ public final class ModelCardV4 implements IModelCardBaseResponse {
         /**
          * <p>A value of <code>true</code> indicates that one or more versions of this model have associated model genealogy information.</p>
          */
-        ModelScanSeverityStage hasGenealogy(boolean hasGenealogy);
+        ModelScannerSeverityStage hasGenealogy(boolean hasGenealogy);
     }
 
-    public interface ModelScanSeverityStage {
+    public interface ModelScannerSeverityStage {
         /**
-         * <p>The severity of the model's latest scan</p>
+         * <p>The severity of the model's latest scan. Empty when model scanning is off, the model has no scan, or the scan has no severity on this scale.</p>
          */
-        _FinalStage modelScanSeverity(@NotNull ModelCardV4ModelScanSeverity modelScanSeverity);
+        _FinalStage modelScannerSeverity(@NotNull ModelCardV4ModelScannerSeverity modelScannerSeverity);
     }
 
     public interface _FinalStage {
@@ -347,7 +347,7 @@ public final class ModelCardV4 implements IModelCardBaseResponse {
                     AttackMonitoringThreatLevelStage,
                     ActiveVersionCountStage,
                     HasGenealogyStage,
-                    ModelScanSeverityStage,
+                    ModelScannerSeverityStage,
                     _FinalStage {
         private String modelId;
 
@@ -365,7 +365,7 @@ public final class ModelCardV4 implements IModelCardBaseResponse {
 
         private boolean hasGenealogy;
 
-        private ModelCardV4ModelScanSeverity modelScanSeverity;
+        private ModelCardV4ModelScannerSeverity modelScannerSeverity;
 
         private Optional<String> latestScanId = Optional.empty();
 
@@ -396,7 +396,7 @@ public final class ModelCardV4 implements IModelCardBaseResponse {
             securityPosture(other.getSecurityPosture());
             activeVersionCount(other.getActiveVersionCount());
             hasGenealogy(other.getHasGenealogy());
-            modelScanSeverity(other.getModelScanSeverity());
+            modelScannerSeverity(other.getModelScannerSeverity());
             modelScanHasError(other.getModelScanHasError());
             policyStatus(other.getPolicyStatus());
             latestScanId(other.getLatestScanId());
@@ -466,19 +466,20 @@ public final class ModelCardV4 implements IModelCardBaseResponse {
          */
         @java.lang.Override
         @JsonSetter("has_genealogy")
-        public ModelScanSeverityStage hasGenealogy(boolean hasGenealogy) {
+        public ModelScannerSeverityStage hasGenealogy(boolean hasGenealogy) {
             this.hasGenealogy = hasGenealogy;
             return this;
         }
 
         /**
-         * <p>The severity of the model's latest scan</p>
+         * <p>The severity of the model's latest scan. Empty when model scanning is off, the model has no scan, or the scan has no severity on this scale.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
-        @JsonSetter("model_scan_severity")
-        public _FinalStage modelScanSeverity(@NotNull ModelCardV4ModelScanSeverity modelScanSeverity) {
-            this.modelScanSeverity = Objects.requireNonNull(modelScanSeverity, "modelScanSeverity must not be null");
+        @JsonSetter("model_scanner_severity")
+        public _FinalStage modelScannerSeverity(@NotNull ModelCardV4ModelScannerSeverity modelScannerSeverity) {
+            this.modelScannerSeverity =
+                    Objects.requireNonNull(modelScannerSeverity, "modelScannerSeverity must not be null");
             return this;
         }
 
@@ -595,7 +596,7 @@ public final class ModelCardV4 implements IModelCardBaseResponse {
                     securityPosture,
                     activeVersionCount,
                     hasGenealogy,
-                    modelScanSeverity,
+                    modelScannerSeverity,
                     modelScanHasError,
                     policyStatus,
                     latestScanId,
@@ -615,7 +616,7 @@ public final class ModelCardV4 implements IModelCardBaseResponse {
                     || key.equalsIgnoreCase("security_posture")
                     || key.equalsIgnoreCase("active_version_count")
                     || key.equalsIgnoreCase("has_genealogy")
-                    || key.equalsIgnoreCase("model_scan_severity")
+                    || key.equalsIgnoreCase("model_scanner_severity")
                     || key.equalsIgnoreCase("model_scan_has_error")
                     || key.equalsIgnoreCase("policy_status")
                     || key.equalsIgnoreCase("latest_scan_id")) {

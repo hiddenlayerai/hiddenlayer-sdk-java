@@ -73,7 +73,7 @@ public final class ClientOptions {
             {
                 put("X-Fern-Language", "JAVA");
                 put("X-Fern-SDK-Name", "com.hiddenlayer.fern:api-sdk");
-                put("X-Fern-SDK-Version", "3.0.0");
+                put("X-Fern-SDK-Version", "5.0.0");
             }
         });
         this.headerSuppliers = headerSuppliers;
@@ -99,6 +99,24 @@ public final class ClientOptions {
         Map<String, String> values = new HashMap<>(this.headers);
         headerSuppliers.forEach((key, supplier) -> {
             values.put(key, supplier.get());
+        });
+        if (requestOptions != null) {
+            values.putAll(requestOptions.getHeaders());
+        }
+        return values;
+    }
+
+    public Map<String, String> headersWithoutToken(RequestOptions requestOptions) {
+        Map<String, String> values = new HashMap<>();
+        this.headers.forEach((key, value) -> {
+            if (!"Authorization".equalsIgnoreCase(key)) {
+                values.put(key, value);
+            }
+        });
+        headerSuppliers.forEach((key, supplier) -> {
+            if (!"Authorization".equalsIgnoreCase(key)) {
+                values.put(key, supplier.get());
+            }
         });
         if (requestOptions != null) {
             values.putAll(requestOptions.getHeaders());

@@ -167,7 +167,7 @@ public class AsyncRawSearchClient {
                                 .offset(newPageNumber)
                                 .build();
                         future.complete(new BaseHiddenLayerClientHttpResponse<>(
-                                new SyncPagingIterable<SearchResult>(true, result, parsedResponse, () -> {
+                                new SyncPagingIterable<SearchResult>(!result.isEmpty(), result, parsedResponse, () -> {
                                     try {
                                         return list(nextRequest, requestOptions)
                                                 .get()

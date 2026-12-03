@@ -1,7 +1,7 @@
 {
   "cliVersion": "5.191.2",
   "generatorName": "fernapi/fern-java-sdk",
-  "generatorVersion": "4.38.1",
+  "generatorVersion": "4.38.11",
   "generatorConfig": {
     "client-class-name": "BaseHiddenLayerClient",
     "base-api-exception-class-name": "HiddenLayerApiException",
@@ -10,7 +10,7 @@
     "custom-interceptors": true,
     "offset-semantics": "item-index"
   },
-  "originGitCommit": "cf62fd3dbf9bcd0c0ed6ee479ba3685ffb0e80dc",
+  "originGitCommit": "c0c69beec61df35c6d32dff05812402ac895d448",
   "originGitCommitIsDirty": true,
   "invokedBy": "ci",
   "requestedVersion": "3.0.0",

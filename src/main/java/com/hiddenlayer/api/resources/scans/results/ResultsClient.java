@@ -11,6 +11,7 @@ import com.hiddenlayer.api.resources.scans.results.requests.RetrieveSummaryResul
 import com.hiddenlayer.api.resources.scans.results.requests.SarifResultsRequest;
 import com.hiddenlayer.api.types.ScanFileResultWithComplianceV3;
 import com.hiddenlayer.api.types.ScanReportSummaryResponseV3;
+import java.util.Map;
 
 public class ResultsClient {
     protected final ClientOptions clientOptions;
@@ -59,19 +60,19 @@ public class ResultsClient {
         return this.rawClient.listFiles(scanId, request, requestOptions).body();
     }
 
-    public String sarif(String scanId) {
+    public Map<String, Object> sarif(String scanId) {
         return this.rawClient.sarif(scanId).body();
     }
 
-    public String sarif(String scanId, RequestOptions requestOptions) {
+    public Map<String, Object> sarif(String scanId, RequestOptions requestOptions) {
         return this.rawClient.sarif(scanId, requestOptions).body();
     }
 
-    public String sarif(String scanId, SarifResultsRequest request) {
+    public Map<String, Object> sarif(String scanId, SarifResultsRequest request) {
         return this.rawClient.sarif(scanId, request).body();
     }
 
-    public String sarif(String scanId, SarifResultsRequest request, RequestOptions requestOptions) {
+    public Map<String, Object> sarif(String scanId, SarifResultsRequest request, RequestOptions requestOptions) {
         return this.rawClient.sarif(scanId, request, requestOptions).body();
     }
 

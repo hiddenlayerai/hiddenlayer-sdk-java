@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import com.hiddenlayer.api.AsyncHiddenLayerClient;
 import com.hiddenlayer.api.AsyncHiddenLayerClientBuilder;
@@ -21,6 +22,7 @@ import com.hiddenlayer.api.types.ScanReportOfRecordV3;
 import com.hiddenlayer.api.types.Status;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -29,10 +31,15 @@ import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
+import java.util.function.UnaryOperator;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 final class ModelScannerTest {
     private static final String UPLOAD_PATH = "/scan/v3/upload";
@@ -238,9 +245,10 @@ final class ModelScannerTest {
     }
 
     @Test
-    void scanFolderWithNoPatternsUploadsEveryFile() throws IOException {
+    void scanFolderLeavesOutTheDefaultsEvenWithAnEmptyIgnoreList() throws IOException {
         write("weights.bin", "0123456789");
         write("nested/tokenizer.bin", "abcdefghij");
+        write("nested/README.md", "0123456789");
         scriptScan(10);
 
         client.modelScanner()
@@ -282,14 +290,159 @@ final class ModelScannerTest {
                 .startsWith("Directory does not exist: "));
     }
 
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("folderPatterns")
+    void scanFolderUploadsTheFilesItsPatternsSelect(
+            String scenario, UnaryOperator<ScanFolderOptions.Builder> patterns, List<String> uploaded)
+            throws IOException {
+        writeModelFolder();
+        scriptScan(10);
+
+        client.modelScanner().scanFolder(patterns.apply(folderOptions()).build());
+
+        assertEquals(uploaded, uploadedFileNames());
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("folderPatterns")
+    void asyncScanFolderUploadsTheFilesItsPatternsSelect(
+            String scenario, UnaryOperator<ScanFolderOptions.Builder> patterns, List<String> uploaded)
+            throws Exception {
+        writeModelFolder();
+        scriptScan(10);
+
+        asyncClient
+                .modelScanner()
+                .scanFolder(patterns.apply(folderOptions()).build())
+                .get(10, TimeUnit.SECONDS);
+
+        assertEquals(uploaded, uploadedFileNames());
+    }
+
+    // Uploads carry only the file's name, so sub/config.json uploads as config.json.
+    static Stream<Arguments> folderPatterns() {
+        return Stream.of(
+                folderPatterns("default ignores", options -> options, "config.json", "model.safetensors"),
+                folderPatterns(
+                        "plain allow pattern",
+                        options -> options.allowFilePatterns(Collections.singletonList("*.safetensors")),
+                        "model.safetensors"),
+                folderPatterns(
+                        "plain ignore pattern, added to the defaults",
+                        options -> options.ignoreFilePatterns(Collections.singletonList("*.json")),
+                        "model.safetensors"),
+                folderPatterns(
+                        "path allow pattern",
+                        options -> options.allowFilePatterns(Collections.singletonList("sub/*.json")),
+                        "config.json"),
+                folderPatterns(
+                        "path ignore pattern",
+                        options -> options.ignoreFilePatterns(Collections.singletonList("sub/*")),
+                        "model.safetensors"),
+                folderPatterns(
+                        "double-star allow pattern",
+                        options -> options.allowFilePatterns(Collections.singletonList("**/*.safetensors")),
+                        "model.safetensors"),
+                folderPatterns(
+                        "double-star ignore pattern",
+                        options -> options.ignoreFilePatterns(Collections.singletonList("**/*.json")),
+                        "model.safetensors"),
+                folderPatterns(
+                        "double star between folders matching no folder",
+                        options -> options.allowFilePatterns(Collections.singletonList("sub/**/*.json")),
+                        "config.json"),
+                folderPatterns(
+                        "double star inside braces matching no folder",
+                        options -> options.ignoreFilePatterns(Collections.singletonList("sub/{**/*.json,*.onnx}")),
+                        "model.safetensors"));
+    }
+
     @Test
-    void patternsMatchTheWholePathWithStarsStoppingAtSeparators() {
-        assertTrue(ScanUploads.matchesPattern("models/weights.bin", "models/*.bin"));
-        assertTrue(ScanUploads.matchesPattern("models/nested/weights.bin", "**/*.bin"));
-        assertTrue(ScanUploads.matchesPattern("models/.git/config", "**/.git/**"));
-        assertTrue(ScanUploads.matchesPattern("weights.b1n", "weights.b?n"));
-        assertFalse(ScanUploads.matchesPattern("models/nested/weights.bin", "models/*.bin"));
-        assertFalse(ScanUploads.matchesPattern("models/weightsxbin", "models/*.bin"));
+    void scanFolderStillMatchesPatternsThatStartWithTheFolder() throws IOException {
+        writeModelFolder();
+        scriptScan(10);
+
+        client.modelScanner()
+                .scanFolder(folderOptions()
+                        .ignoreFilePatterns(Collections.singletonList(folder + "/sub/*"))
+                        .build());
+
+        assertEquals(Collections.singletonList("model.safetensors"), uploadedFileNames());
+    }
+
+    @Test
+    void scanFolderScansTheFolderALinkPointsToButNotLinkedFoldersInside() throws IOException {
+        write("v7/model.safetensors", "0123456789");
+        write("elsewhere/weights.bin", "0123456789");
+        Path current = link(folder.resolve("current"), folder.resolve("v7"));
+        link(folder.resolve("v7/linked"), folder.resolve("elsewhere"));
+        scriptScan(10);
+
+        client.modelScanner().scanFolder("fraud-detector", current.toString());
+
+        assertEquals(Collections.singletonList("model.safetensors"), uploadedFileNames());
+    }
+
+    @Test
+    void scanFolderMatchesPatternsOnlyInsideTheFolder() throws IOException {
+        write(".git/lfs/objects/model.bin", "0123456789");
+        scriptScan(10);
+
+        client.modelScanner()
+                .scanFolder(ScanFolderOptions.builder()
+                        .modelName("fraud-detector")
+                        .path(folder.resolve(".git/lfs").toString())
+                        .ignoreFilePatterns(Collections.singletonList("**/lfs/**"))
+                        .build());
+
+        assertEquals(Collections.singletonList("model.bin"), uploadedFileNames());
+    }
+
+    @Test
+    void folderScanReadsTheFilesALinkPointedToWhenTheyWereListed() throws IOException {
+        write("v1/model.bin", "version-1");
+        write("v2/model.bin", "version-2");
+        Path current = link(folder.resolve("current"), folder.resolve("v1"));
+        List<Path> files =
+                ScanUploads.filteredFiles(current, Collections.<String>emptyList(), Collections.<String>emptyList());
+
+        Files.delete(current);
+        link(current, folder.resolve("v2"));
+
+        assertEquals(1, files.size());
+        assertEquals("version-1", new String(Files.readAllBytes(files.get(0)), StandardCharsets.UTF_8));
+    }
+
+    private static Path link(Path link, Path target) throws IOException {
+        try {
+            return Files.createSymbolicLink(link, target);
+        } catch (UnsupportedOperationException | FileSystemException e) {
+            assumeTrue(false, "This file system can't create symbolic links: " + e);
+            throw e;
+        }
+    }
+
+    private static Arguments folderPatterns(
+            String scenario, UnaryOperator<ScanFolderOptions.Builder> patterns, String... uploaded) {
+        return Arguments.of(scenario, patterns, Arrays.asList(uploaded));
+    }
+
+    /** A model, a file of each kind the default ignore patterns leave out, and a subfolder. */
+    private void writeModelFolder() throws IOException {
+        for (String name : Arrays.asList(
+                "model.safetensors",
+                "README.md",
+                "notes.txt",
+                "poetry.lock",
+                ".gitattributes",
+                "sub/config.json",
+                "sub/readme.md")) {
+            write(name, "0123456789");
+        }
+    }
+
+    private ScanFolderOptions.Builder folderOptions() {
+        return ScanFolderOptions.builder().modelName("fraud-detector").path(folder.toString());
     }
 
     @Test

@@ -14,7 +14,7 @@ public interface IScanFileResultV3 {
 
     OffsetDateTime getStartTime();
 
-    OffsetDateTime getEndTime();
+    Optional<OffsetDateTime> getEndTime();
 
     FileDetailsV3 getDetails();
 

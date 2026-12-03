@@ -108,7 +108,8 @@ public class AsyncModelScanner implements AutoCloseable {
      *
      * @param options The scan options
      * @return A future of the scan results, which fails with what failed: an {@link IllegalArgumentException} for a
-     *     path that is not an existing folder or holds no file to scan, or the upload's or the scan's own failure
+     *     path that is not an existing folder or holds no file to scan, a {@link java.util.regex.PatternSyntaxException}
+     *     for a file pattern that isn't a valid glob, or the upload's or the scan's own failure
      */
     public CompletableFuture<ScanReportOfRecordV3> scanFolder(ScanFolderOptions options) {
         return CompletableFuture.supplyAsync(
@@ -212,7 +213,8 @@ public class AsyncModelScanner implements AutoCloseable {
      * @param path Path of the local folder to scan
      * @param modelVersion Version of the model to be shown on the HiddenLayer UI
      * @param allowFilePatterns When not empty, only files matching one of these patterns are scanned
-     * @param ignoreFilePatterns Files matching one of these patterns are not scanned
+     * @param ignoreFilePatterns Files matching one of these patterns, or one of {@link
+     *     ScanFolderOptions#DEFAULT_IGNORE_FILE_PATTERNS}, are not scanned
      * @param waitForResults Whether to wait for the scan to finish
      * @param requestSource Source that requested the scan
      * @param origin Origin platform where the model came from

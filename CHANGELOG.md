@@ -1,5 +1,64 @@
 # Changelog
 
+## 5.0.0
+
+### Major Changes
+
+- [#161](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/pull/161) [`cc82988`](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/commit/cc82988a4b3f108a14e6889cf6a245a08497be6a) Thanks [@hl-dbohling](https://github.com/hl-dbohling)! - Folder scans match file patterns the way the Python and TypeScript SDKs do, so the default ignore patterns and plain allowlists work.
+  
+  - A pattern without a `/`, such as `*.md` or `*.safetensors`, matches a file's name wherever the file is in the folder. Such patterns used to match nothing, so every folder scan uploaded `.txt`, `.md` and `.lock` files and `.gitattributes`, and an allowlist such as `*.safetensors` left nothing to scan.
+  - A pattern with a `/`, such as `weights/*.bin`, matches the file's path inside the folder. A pattern that starts with the folder's path as given, as 3.0.0 required, still matches, as if that prefix weren't there.
+  - A `**/` that starts a folder also matches no folder, inside braces too: `**/*.json` matches `config.json`, and `weights/**/*.bin` and `weights/{**/*.bin,*.onnx}` match `weights/model.bin`.
+  - A folder that is a symbolic link is scanned. It used to fail with no files to scan. If the link is retargeted during the scan, files are still read from the folder it pointed to when they were listed. Links to folders inside the scanned folder are still not followed, and links to files are still read as those files.
+  
+  Breaking changes:
+  
+  - Custom ignore patterns add to `ScanFolderOptions.DEFAULT_IGNORE_FILE_PATTERNS` instead of replacing them, as in the Python and TypeScript SDKs. An empty or custom ignore list no longer brings back `.txt`, `.md` and `.lock` files, `.gitattributes` or `.git` contents, and neither does an allow pattern such as `*.txt`.
+  - Patterns match only inside the folder. Except for a pattern that starts with the folder's path as given, a pattern no longer matches the folder's own path or the folders above it, so `*/private/*` for the folder `models` now means a `private` folder one level inside `models`.
+  - Patterns are globs, as the `ScanFolderOptions` Javadoc describes: `?` no longer matches a `/`, `{a,b}` matches either alternative instead of throwing, `[!a-z]` negates a set, and regular-expression characters such as `+` and `$` match themselves. A set that names `/`, such as `[a/b]`, and a trailing `\` throw a `PatternSyntaxException`. On Windows, matching ignores case, and `\` still separates folders, so patterns such as `C:\models\private\*` keep matching.
+
+## 4.0.0
+
+### Major Changes
+
+- [#162](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/pull/162) [`40952e6`](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/commit/40952e67528a373b4b5561635290eadd5c6f5b36) Thanks [@hiddenlayer-opensource-exporter](https://github.com/apps/hiddenlayer-opensource-exporter)! - Scan result types match what the API returns: the SARIF export is a map, and detection and file result fields the API can leave out are optional
+  
+  - changed: `client.scans().results().sarif(...)` returns the SARIF 2.1.0 log as `Map<String, Object>` instead of `String`, on the sync, async and raw clients. It used to throw, because the response is a JSON object.
+  - changed: the `ScanDetectionV3` getters `getRisk`, `getLikelihood`, `getImpact`, `getOwasp`, `getCve`, `getCwe` and `getCweHref` return `Optional`, and the builder no longer requires those fields.
+  - changed: `getEndTime()` on `ScanFileResultV3`, `ScanFileResultWithComplianceV3` and `IScanFileResultV3` returns `Optional<OffsetDateTime>`. It is empty while a file's scan is pending or running.
+
+### Minor Changes
+
+- [#157](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/pull/157) [`d37491a`](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/commit/d37491ab00c33150962e5e4cbc2a92add8d11e8d) Thanks [@hiddenlayer-opensource-exporter](https://github.com/apps/hiddenlayer-opensource-exporter)! - Generated from the API specification
+  
+  - added: client.compliance.projects.list query parameter detection_count_start_at
+
+- [#160](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/pull/160) [`1a94865`](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/commit/1a9486578f9fbb71d9fafc9a63a38f23de4270c8) Thanks [@hiddenlayer-opensource-exporter](https://github.com/apps/hiddenlayer-opensource-exporter)! - Generated from the API specification
+  
+  - added: enum type RedTeamSessionNotMeasuredReason member CLIENT_TIMEOUT (beta)
+
+### Patch Changes
+
+- [#154](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/pull/154) [`8234422`](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/commit/8234422c2dab616ede86864f274d7b22d59cd3f2) Thanks [@hiddenlayer-opensource-exporter](https://github.com/apps/hiddenlayer-opensource-exporter)! - Generated from the API specification
+
+- [#156](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/pull/156) [`152fa81`](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/commit/152fa818b0214d11cb5ce23df9c230e99ec33423) Thanks [@hiddenlayer-opensource-exporter](https://github.com/apps/hiddenlayer-opensource-exporter)! - Generated from the API specification
+
+- [#158](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/pull/158) [`5b60a8c`](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/commit/5b60a8c34dafb4d0d720f027d6ae02caf8bcbf66) Thanks [@hiddenlayer-opensource-exporter](https://github.com/apps/hiddenlayer-opensource-exporter)! - Generator updates
+  
+  - generator: fernapi/fern-java-sdk 4.38.1 → 4.38.9
+
+- [#159](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/pull/159) [`a2bf6b4`](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/commit/a2bf6b4a49e8f72b381d201679249fc4055c784b) Thanks [@hiddenlayer-opensource-exporter](https://github.com/apps/hiddenlayer-opensource-exporter)! - Generated from the API specification
+
+- [#164](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/pull/164) [`5bbe2d8`](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/commit/5bbe2d8ddd1393aa1e8dbcb8c7ffdf577ba059ee) Thanks [@hiddenlayer-opensource-exporter](https://github.com/apps/hiddenlayer-opensource-exporter)! - Generator updates
+  
+  - generator: fernapi/fern-java-sdk 4.38.9 → 4.38.11
+
+- [#166](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/pull/166) [`cadebf6`](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/commit/cadebf6637b785acb7ec4c3e77fa72ce20c381c6) Thanks [@hiddenlayer-opensource-exporter](https://github.com/apps/hiddenlayer-opensource-exporter)! - Generated from the API specification
+
+- [#165](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/pull/165) [`5b74e95`](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/commit/5b74e95d76fefc033a6a74f2168440e0b0abf9a0) Thanks [@hl-dbohling](https://github.com/hl-dbohling)! - `client.oauth2().token(...)` returns an access token whatever credentials the client was built with
+  
+  - fixed: `client.oauth2().token(...)` no longer sends the client's own token. On a client built with a client ID and secret, or with a token, it used to fail with 401 `invalid_client`, the README's example included.
+
 ## 3.0.0
 
 ### Major Changes
