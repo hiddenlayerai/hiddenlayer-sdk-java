@@ -27,7 +27,7 @@ public final class ScanModelInventoryDetailsV3 implements IScanModelInventoryDet
 
     private final Optional<String> modelSource;
 
-    private final String requestedScanLocation;
+    private final Optional<String> requestedScanLocation;
 
     private final Optional<String> fileLocation;
 
@@ -49,7 +49,7 @@ public final class ScanModelInventoryDetailsV3 implements IScanModelInventoryDet
             String modelName,
             Optional<String> modelVersion,
             Optional<String> modelSource,
-            String requestedScanLocation,
+            Optional<String> requestedScanLocation,
             Optional<String> fileLocation,
             Optional<ProviderDetails> providerDetails,
             Optional<String> assetRegion,
@@ -100,11 +100,12 @@ public final class ScanModelInventoryDetailsV3 implements IScanModelInventoryDet
     }
 
     /**
-     * @return Location to be scanned
+     * @return Location that was scanned. Absent when the scan has no files, as for a model
+     * hosted by a provider, which <code>provider_details</code> identifies instead.
      */
     @JsonProperty("requested_scan_location")
     @java.lang.Override
-    public String getRequestedScanLocation() {
+    public Optional<String> getRequestedScanLocation() {
         return requestedScanLocation;
     }
 
@@ -219,16 +220,9 @@ public final class ScanModelInventoryDetailsV3 implements IScanModelInventoryDet
         /**
          * <p>name of the model</p>
          */
-        RequestedScanLocationStage modelName(@NotNull String modelName);
+        _FinalStage modelName(@NotNull String modelName);
 
         Builder from(ScanModelInventoryDetailsV3 other);
-    }
-
-    public interface RequestedScanLocationStage {
-        /**
-         * <p>Location to be scanned</p>
-         */
-        _FinalStage requestedScanLocation(@NotNull String requestedScanLocation);
     }
 
     public interface _FinalStage {
@@ -251,6 +245,14 @@ public final class ScanModelInventoryDetailsV3 implements IScanModelInventoryDet
         _FinalStage modelSource(Optional<String> modelSource);
 
         _FinalStage modelSource(String modelSource);
+
+        /**
+         * <p>Location that was scanned. Absent when the scan has no files, as for a model
+         * hosted by a provider, which <code>provider_details</code> identifies instead.</p>
+         */
+        _FinalStage requestedScanLocation(Optional<String> requestedScanLocation);
+
+        _FinalStage requestedScanLocation(String requestedScanLocation);
 
         /**
          * <p>URL or path to the model files, if available</p>
@@ -297,10 +299,8 @@ public final class ScanModelInventoryDetailsV3 implements IScanModelInventoryDet
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public static final class Builder implements ModelNameStage, RequestedScanLocationStage, _FinalStage {
+    public static final class Builder implements ModelNameStage, _FinalStage {
         private String modelName;
-
-        private String requestedScanLocation;
 
         private Optional<String> origin = Optional.empty();
 
@@ -315,6 +315,8 @@ public final class ScanModelInventoryDetailsV3 implements IScanModelInventoryDet
         private Optional<ProviderDetails> providerDetails = Optional.empty();
 
         private Optional<String> fileLocation = Optional.empty();
+
+        private Optional<String> requestedScanLocation = Optional.empty();
 
         private Optional<String> modelSource = Optional.empty();
 
@@ -346,20 +348,8 @@ public final class ScanModelInventoryDetailsV3 implements IScanModelInventoryDet
          */
         @java.lang.Override
         @JsonSetter("model_name")
-        public RequestedScanLocationStage modelName(@NotNull String modelName) {
+        public _FinalStage modelName(@NotNull String modelName) {
             this.modelName = Objects.requireNonNull(modelName, "modelName must not be null");
-            return this;
-        }
-
-        /**
-         * <p>Location to be scanned</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        @JsonSetter("requested_scan_location")
-        public _FinalStage requestedScanLocation(@NotNull String requestedScanLocation) {
-            this.requestedScanLocation =
-                    Objects.requireNonNull(requestedScanLocation, "requestedScanLocation must not be null");
             return this;
         }
 
@@ -486,6 +476,28 @@ public final class ScanModelInventoryDetailsV3 implements IScanModelInventoryDet
         @JsonSetter(value = "file_location", nulls = Nulls.SKIP)
         public _FinalStage fileLocation(Optional<String> fileLocation) {
             this.fileLocation = fileLocation;
+            return this;
+        }
+
+        /**
+         * <p>Location that was scanned. Absent when the scan has no files, as for a model
+         * hosted by a provider, which <code>provider_details</code> identifies instead.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage requestedScanLocation(String requestedScanLocation) {
+            this.requestedScanLocation = Optional.ofNullable(requestedScanLocation);
+            return this;
+        }
+
+        /**
+         * <p>Location that was scanned. Absent when the scan has no files, as for a model
+         * hosted by a provider, which <code>provider_details</code> identifies instead.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "requested_scan_location", nulls = Nulls.SKIP)
+        public _FinalStage requestedScanLocation(Optional<String> requestedScanLocation) {
+            this.requestedScanLocation = requestedScanLocation;
             return this;
         }
 
