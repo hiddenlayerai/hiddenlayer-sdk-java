@@ -12,7 +12,7 @@ public interface IScanModelInventoryDetailsV3 {
 
     Optional<String> getModelSource();
 
-    String getRequestedScanLocation();
+    Optional<String> getRequestedScanLocation();
 
     Optional<String> getFileLocation();
 

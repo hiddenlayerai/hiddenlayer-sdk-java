@@ -1,5 +1,13 @@
 # Changelog
 
+## 6.0.0
+
+### Major Changes
+
+- [#170](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/pull/170) [`7872ada`](https://github.com/hiddenlayerai/hiddenlayer-sdk-java/commit/7872ada16085fe726ba4081243a9d729bc5a2bc4) Thanks [@hiddenlayer-opensource-exporter](https://github.com/apps/hiddenlayer-opensource-exporter)! - Generated from the API specification
+  
+  - changed: response type ScanModelInventoryDetailsV3 field requested_scan_location type `string` → `optional<string>`, returned by client.scans.jobs.list and 2 more
+
 ## 5.0.0
 
 ### Major Changes

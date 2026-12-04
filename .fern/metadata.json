@@ -10,10 +10,10 @@
     "custom-interceptors": true,
     "offset-semantics": "item-index"
   },
-  "originGitCommit": "c0c69beec61df35c6d32dff05812402ac895d448",
+  "originGitCommit": "6e85df2558ce0dde3c92c840abd88abd74fe975b",
   "originGitCommitIsDirty": true,
   "invokedBy": "ci",
-  "requestedVersion": "3.0.0",
+  "requestedVersion": "5.0.0",
   "ciProvider": "github",
-  "sdkVersion": "3.0.0"
+  "sdkVersion": "5.0.0"
 }
