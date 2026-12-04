@@ -1,7 +1,7 @@
 # .github/workflows/publish-sonatype.yml
 #
-# Release flow, copied from visiblelayer (PLT-1360) by hl-sdk-gen's SDK repo
-# template (PLT-1425): publishing the bot's draft release consumes the pending
+# Release flow, copied from visiblelayer by hl-sdk-gen's SDK repo
+# template: publishing the bot's draft release consumes the pending
 # changesets, publishes to Maven Central, and commits the version bump to main as
 # HL-OpenSource-Exporter. Guards fail the run, before anything is published or
 # committed, when the release doesn't match the changeset state.
@@ -274,8 +274,8 @@ jobs:
           DEPLOYMENT=$(curl -sf -H @"$AUTH" -F bundle=@"$RUNNER_TEMP/bundle.zip" \
             "$API/upload?name=${PACKAGE#*:}-$VERSION&publishingType=AUTOMATIC")
           echo "Uploaded deployment $DEPLOYMENT"
-          # Validation and publishing take minutes; give up after an hour, and a re-run picks up from the published check.
-          for _ in $(seq 180); do
+          # Sonatype can take over an hour to report a release published; give up after two, and a re-run picks up from the published check.
+          for _ in $(seq 360); do
             STATUS=$(curl -sf -X POST -H @"$AUTH" "$API/status?id=$DEPLOYMENT" || true)
             STATE=$(jq -r '.deploymentState // empty' <<< "$STATUS" 2>/dev/null || true)
             case "$STATE" in
@@ -284,13 +284,13 @@ jobs:
               *) echo "Deployment $DEPLOYMENT is ${STATE:-not reported yet}"; sleep 20 ;;
             esac
           done
-          echo "::error::Deployment $DEPLOYMENT wasn't published within an hour; re-run once the Central Portal shows it published."
+          echo "::error::Deployment $DEPLOYMENT wasn't published within two hours; re-run once the Central Portal shows it published."
           exit 1
 
       - name: Mint HL-OpenSource-Exporter token
         id: app
         # app-token-action is private to hiddenlayer-engineering, so a hiddenlayerai repo can't use it.
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: Iv23liEbo0PaG2pWfdGX # HL-OpenSource-Exporter, from app-token-action's registry
           private-key: ${{ secrets.OS_EXPORTER_APP_PRIVATE_KEY }}
