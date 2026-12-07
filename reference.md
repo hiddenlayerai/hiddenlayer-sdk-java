@@ -14573,8 +14573,6 @@ allow sorting by model name, status, severity, scan start time, asset region, mo
 client.scans().upload().start(
     MultiFileUploadRequestV3
         .builder()
-        .modelVersion("model_version")
-        .modelName("model_name")
         .requestingEntity("requesting_entity")
         .build()
 );
@@ -14592,7 +14590,7 @@ client.scans().upload().start(
 <dl>
 <dd>
 
-**modelVersion:** `String` — Model version
+**modelVersion:** `Optional<String>` — Model version. When omitted or empty, the current Unix time in nanoseconds is used.
     
 </dd>
 </dl>
@@ -14600,7 +14598,7 @@ client.scans().upload().start(
 <dl>
 <dd>
 
-**modelName:** `String` — Model name
+**modelName:** `Optional<String>` — Model name. When omitted or empty, a name of the form `model-<uuid>` is generated.
     
 </dd>
 </dl>

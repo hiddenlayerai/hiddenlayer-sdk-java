@@ -22,9 +22,9 @@ import org.jetbrains.annotations.NotNull;
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
 @JsonDeserialize(builder = MultiFileUploadRequestV3.Builder.class)
 public final class MultiFileUploadRequestV3 {
-    private final String modelVersion;
+    private final Optional<String> modelVersion;
 
-    private final String modelName;
+    private final Optional<String> modelName;
 
     private final String requestingEntity;
 
@@ -37,8 +37,8 @@ public final class MultiFileUploadRequestV3 {
     private final Map<String, Object> additionalProperties;
 
     private MultiFileUploadRequestV3(
-            String modelVersion,
-            String modelName,
+            Optional<String> modelVersion,
+            Optional<String> modelName,
             String requestingEntity,
             Optional<String> locationAlias,
             Optional<ScanJobRequestSource> requestSource,
@@ -54,18 +54,18 @@ public final class MultiFileUploadRequestV3 {
     }
 
     /**
-     * @return Model version
+     * @return Model version. When omitted or empty, the current Unix time in nanoseconds is used.
      */
     @JsonProperty("model_version")
-    public String getModelVersion() {
+    public Optional<String> getModelVersion() {
         return modelVersion;
     }
 
     /**
-     * @return Model name
+     * @return Model name. When omitted or empty, a name of the form <code>model-&lt;uuid&gt;</code> is generated.
      */
     @JsonProperty("model_name")
-    public String getModelName() {
+    public Optional<String> getModelName() {
         return modelName;
     }
 
@@ -134,24 +134,8 @@ public final class MultiFileUploadRequestV3 {
         return ObjectMappers.stringify(this);
     }
 
-    public static ModelVersionStage builder() {
+    public static RequestingEntityStage builder() {
         return new Builder();
-    }
-
-    public interface ModelVersionStage {
-        /**
-         * <p>Model version</p>
-         */
-        ModelNameStage modelVersion(@NotNull String modelVersion);
-
-        Builder from(MultiFileUploadRequestV3 other);
-    }
-
-    public interface ModelNameStage {
-        /**
-         * <p>Model name</p>
-         */
-        RequestingEntityStage modelName(@NotNull String modelName);
     }
 
     public interface RequestingEntityStage {
@@ -159,6 +143,8 @@ public final class MultiFileUploadRequestV3 {
          * <p>Requesting entity</p>
          */
         _FinalStage requestingEntity(@NotNull String requestingEntity);
+
+        Builder from(MultiFileUploadRequestV3 other);
     }
 
     public interface _FinalStage {
@@ -167,6 +153,20 @@ public final class MultiFileUploadRequestV3 {
         _FinalStage additionalProperty(String key, Object value);
 
         _FinalStage additionalProperties(Map<String, Object> additionalProperties);
+
+        /**
+         * <p>Model version. When omitted or empty, the current Unix time in nanoseconds is used.</p>
+         */
+        _FinalStage modelVersion(Optional<String> modelVersion);
+
+        _FinalStage modelVersion(String modelVersion);
+
+        /**
+         * <p>Model name. When omitted or empty, a name of the form <code>model-&lt;uuid&gt;</code> is generated.</p>
+         */
+        _FinalStage modelName(Optional<String> modelName);
+
+        _FinalStage modelName(String modelName);
 
         /**
          * <p>Requested location alias</p>
@@ -188,11 +188,7 @@ public final class MultiFileUploadRequestV3 {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public static final class Builder implements ModelVersionStage, ModelNameStage, RequestingEntityStage, _FinalStage {
-        private String modelVersion;
-
-        private String modelName;
-
+    public static final class Builder implements RequestingEntityStage, _FinalStage {
         private String requestingEntity;
 
         private Optional<String> origin = Optional.empty();
@@ -200,6 +196,10 @@ public final class MultiFileUploadRequestV3 {
         private Optional<ScanJobRequestSource> requestSource = Optional.empty();
 
         private Optional<String> locationAlias = Optional.empty();
+
+        private Optional<String> modelName = Optional.empty();
+
+        private Optional<String> modelVersion = Optional.empty();
 
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -213,28 +213,6 @@ public final class MultiFileUploadRequestV3 {
             locationAlias(other.getLocationAlias());
             requestSource(other.getRequestSource());
             origin(other.getOrigin());
-            return this;
-        }
-
-        /**
-         * <p>Model version</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        @JsonSetter("model_version")
-        public ModelNameStage modelVersion(@NotNull String modelVersion) {
-            this.modelVersion = Objects.requireNonNull(modelVersion, "modelVersion must not be null");
-            return this;
-        }
-
-        /**
-         * <p>Model name</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        @JsonSetter("model_name")
-        public RequestingEntityStage modelName(@NotNull String modelName) {
-            this.modelName = Objects.requireNonNull(modelName, "modelName must not be null");
             return this;
         }
 
@@ -299,6 +277,46 @@ public final class MultiFileUploadRequestV3 {
         @JsonSetter(value = "location_alias", nulls = Nulls.SKIP)
         public _FinalStage locationAlias(Optional<String> locationAlias) {
             this.locationAlias = locationAlias;
+            return this;
+        }
+
+        /**
+         * <p>Model name. When omitted or empty, a name of the form <code>model-&lt;uuid&gt;</code> is generated.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage modelName(String modelName) {
+            this.modelName = Optional.ofNullable(modelName);
+            return this;
+        }
+
+        /**
+         * <p>Model name. When omitted or empty, a name of the form <code>model-&lt;uuid&gt;</code> is generated.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "model_name", nulls = Nulls.SKIP)
+        public _FinalStage modelName(Optional<String> modelName) {
+            this.modelName = modelName;
+            return this;
+        }
+
+        /**
+         * <p>Model version. When omitted or empty, the current Unix time in nanoseconds is used.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage modelVersion(String modelVersion) {
+            this.modelVersion = Optional.ofNullable(modelVersion);
+            return this;
+        }
+
+        /**
+         * <p>Model version. When omitted or empty, the current Unix time in nanoseconds is used.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "model_version", nulls = Nulls.SKIP)
+        public _FinalStage modelVersion(Optional<String> modelVersion) {
+            this.modelVersion = modelVersion;
             return this;
         }
 
