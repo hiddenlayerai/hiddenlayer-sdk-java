@@ -52,7 +52,7 @@ public class AsyncRuntimeClient {
      * </ul>
      * </li>
      * </ul>
-     * <p>Returns the evaluation context (<code>evaluated_interaction</code>): the canonicalized messages
+     * <p>Returns the canonicalized interaction (<code>evaluated_interaction</code>): its messages
      * with per-message signals and findings attached. Also returns the policy
      * outcome, which carries the enforcement action, threat level, any detections,
      * and the effective payload the caller should forward (<code>outcome.effective_interaction</code>).</p>
@@ -94,7 +94,7 @@ public class AsyncRuntimeClient {
      * </ul>
      * </li>
      * </ul>
-     * <p>Returns the evaluation context (<code>evaluated_interaction</code>): the canonicalized messages
+     * <p>Returns the canonicalized interaction (<code>evaluated_interaction</code>): its messages
      * with per-message signals and findings attached. Also returns the policy
      * outcome, which carries the enforcement action, threat level, any detections,
      * and the effective payload the caller should forward (<code>outcome.effective_interaction</code>).</p>
