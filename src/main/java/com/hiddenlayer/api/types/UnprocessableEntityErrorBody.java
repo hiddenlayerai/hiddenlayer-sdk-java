@@ -9,11 +9,13 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.hiddenlayer.api.core.ObjectMappers;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import org.jetbrains.annotations.NotNull;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
@@ -21,10 +23,14 @@ import org.jetbrains.annotations.NotNull;
 public final class UnprocessableEntityErrorBody {
     private final String error;
 
+    private final Optional<String> details;
+
     private final Map<String, Object> additionalProperties;
 
-    private UnprocessableEntityErrorBody(String error, Map<String, Object> additionalProperties) {
+    private UnprocessableEntityErrorBody(
+            String error, Optional<String> details, Map<String, Object> additionalProperties) {
         this.error = error;
+        this.details = details;
         this.additionalProperties = additionalProperties;
     }
 
@@ -34,6 +40,14 @@ public final class UnprocessableEntityErrorBody {
     @JsonProperty("error")
     public String getError() {
         return error;
+    }
+
+    /**
+     * @return Which input was rejected and why
+     */
+    @JsonProperty("details")
+    public Optional<String> getDetails() {
+        return details;
     }
 
     @java.lang.Override
@@ -48,12 +62,12 @@ public final class UnprocessableEntityErrorBody {
     }
 
     private boolean equalTo(UnprocessableEntityErrorBody other) {
-        return error.equals(other.error);
+        return error.equals(other.error) && details.equals(other.details);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.error);
+        return Objects.hash(this.error, this.details);
     }
 
     @java.lang.Override
@@ -80,11 +94,20 @@ public final class UnprocessableEntityErrorBody {
         _FinalStage additionalProperty(String key, Object value);
 
         _FinalStage additionalProperties(Map<String, Object> additionalProperties);
+
+        /**
+         * <p>Which input was rejected and why</p>
+         */
+        _FinalStage details(Optional<String> details);
+
+        _FinalStage details(String details);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder implements ErrorStage, _FinalStage {
         private String error;
+
+        private Optional<String> details = Optional.empty();
 
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -93,6 +116,7 @@ public final class UnprocessableEntityErrorBody {
         @java.lang.Override
         public Builder from(UnprocessableEntityErrorBody other) {
             error(other.getError());
+            details(other.getDetails());
             return this;
         }
 
@@ -107,14 +131,34 @@ public final class UnprocessableEntityErrorBody {
             return this;
         }
 
+        /**
+         * <p>Which input was rejected and why</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage details(String details) {
+            this.details = Optional.ofNullable(details);
+            return this;
+        }
+
+        /**
+         * <p>Which input was rejected and why</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "details", nulls = Nulls.SKIP)
+        public _FinalStage details(Optional<String> details) {
+            this.details = details;
+            return this;
+        }
+
         @java.lang.Override
         public UnprocessableEntityErrorBody build() {
-            return new UnprocessableEntityErrorBody(error, additionalProperties);
+            return new UnprocessableEntityErrorBody(error, details, additionalProperties);
         }
 
         @JsonAnySetter
         private void putAdditionalPropertyFromJson(String key, Object value) {
-            if (key.equalsIgnoreCase("error")) {
+            if (key.equalsIgnoreCase("error") || key.equalsIgnoreCase("details")) {
                 return;
             }
             this.additionalProperties.put(key, value);
