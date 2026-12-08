@@ -34,9 +34,9 @@ final class ScanUploads {
     static MultiFileUploadRequestV3 startRequest(
             String modelName, String modelVersion, String requestSource, String origin) {
         return MultiFileUploadRequestV3.builder()
+                .requestingEntity(REQUESTING_ENTITY)
                 .modelVersion(modelVersion)
                 .modelName(modelName)
-                .requestingEntity(REQUESTING_ENTITY)
                 .requestSource(ScanJobRequestSource.valueOf(requestSource))
                 .origin(origin)
                 .build();

@@ -10,7 +10,7 @@
     "custom-interceptors": true,
     "offset-semantics": "item-index"
   },
-  "originGitCommit": "963ce8cfaae03699c980e7d7582b66c55996670e",
+  "originGitCommit": "c0c0c28c3be5375ea518f6298e99baac57466e0f",
   "originGitCommitIsDirty": true,
   "invokedBy": "ci",
   "requestedVersion": "6.0.0",
