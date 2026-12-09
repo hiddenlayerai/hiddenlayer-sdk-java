@@ -29,6 +29,8 @@ public final class SsoIntegrationSamlV2 {
 
     private final Optional<SamlIdentityProvider> identityProvider;
 
+    private final SsoIntegrationRequestSigning requestSigning;
+
     private final Optional<String> id;
 
     private final String name;
@@ -47,6 +49,7 @@ public final class SsoIntegrationSamlV2 {
             SsoIntegrationSamlV2Type type,
             SamlServiceProvider serviceProvider,
             Optional<SamlIdentityProvider> identityProvider,
+            SsoIntegrationRequestSigning requestSigning,
             Optional<String> id,
             String name,
             Optional<SsoIntegrationBaseStatus> status,
@@ -57,6 +60,7 @@ public final class SsoIntegrationSamlV2 {
         this.type = type;
         this.serviceProvider = serviceProvider;
         this.identityProvider = identityProvider;
+        this.requestSigning = requestSigning;
         this.id = id;
         this.name = name;
         this.status = status;
@@ -79,6 +83,11 @@ public final class SsoIntegrationSamlV2 {
     @JsonProperty("identity_provider")
     public Optional<SamlIdentityProvider> getIdentityProvider() {
         return identityProvider;
+    }
+
+    @JsonProperty("request_signing")
+    public SsoIntegrationRequestSigning getRequestSigning() {
+        return requestSigning;
     }
 
     /**
@@ -141,6 +150,7 @@ public final class SsoIntegrationSamlV2 {
         return type.equals(other.type)
                 && serviceProvider.equals(other.serviceProvider)
                 && identityProvider.equals(other.identityProvider)
+                && requestSigning.equals(other.requestSigning)
                 && id.equals(other.id)
                 && name.equals(other.name)
                 && status.equals(other.status)
@@ -155,6 +165,7 @@ public final class SsoIntegrationSamlV2 {
                 this.type,
                 this.serviceProvider,
                 this.identityProvider,
+                this.requestSigning,
                 this.id,
                 this.name,
                 this.status,
@@ -179,7 +190,11 @@ public final class SsoIntegrationSamlV2 {
     }
 
     public interface ServiceProviderStage {
-        NameStage serviceProvider(@NotNull SamlServiceProvider serviceProvider);
+        RequestSigningStage serviceProvider(@NotNull SamlServiceProvider serviceProvider);
+    }
+
+    public interface RequestSigningStage {
+        NameStage requestSigning(@NotNull SsoIntegrationRequestSigning requestSigning);
     }
 
     public interface NameStage {
@@ -239,10 +254,12 @@ public final class SsoIntegrationSamlV2 {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder
-            implements TypeStage, ServiceProviderStage, NameStage, IsEnabledStage, _FinalStage {
+            implements TypeStage, ServiceProviderStage, RequestSigningStage, NameStage, IsEnabledStage, _FinalStage {
         private SsoIntegrationSamlV2Type type;
 
         private SamlServiceProvider serviceProvider;
+
+        private SsoIntegrationRequestSigning requestSigning;
 
         private String name;
 
@@ -267,6 +284,7 @@ public final class SsoIntegrationSamlV2 {
             type(other.getType());
             serviceProvider(other.getServiceProvider());
             identityProvider(other.getIdentityProvider());
+            requestSigning(other.getRequestSigning());
             id(other.getId());
             name(other.getName());
             status(other.getStatus());
@@ -285,8 +303,15 @@ public final class SsoIntegrationSamlV2 {
 
         @java.lang.Override
         @JsonSetter("service_provider")
-        public NameStage serviceProvider(@NotNull SamlServiceProvider serviceProvider) {
+        public RequestSigningStage serviceProvider(@NotNull SamlServiceProvider serviceProvider) {
             this.serviceProvider = Objects.requireNonNull(serviceProvider, "serviceProvider must not be null");
+            return this;
+        }
+
+        @java.lang.Override
+        @JsonSetter("request_signing")
+        public NameStage requestSigning(@NotNull SsoIntegrationRequestSigning requestSigning) {
+            this.requestSigning = Objects.requireNonNull(requestSigning, "requestSigning must not be null");
             return this;
         }
 
@@ -433,6 +458,7 @@ public final class SsoIntegrationSamlV2 {
                     type,
                     serviceProvider,
                     identityProvider,
+                    requestSigning,
                     id,
                     name,
                     status,
@@ -447,6 +473,7 @@ public final class SsoIntegrationSamlV2 {
             if (key.equalsIgnoreCase("type")
                     || key.equalsIgnoreCase("service_provider")
                     || key.equalsIgnoreCase("identity_provider")
+                    || key.equalsIgnoreCase("request_signing")
                     || key.equalsIgnoreCase("id")
                     || key.equalsIgnoreCase("name")
                     || key.equalsIgnoreCase("status")
