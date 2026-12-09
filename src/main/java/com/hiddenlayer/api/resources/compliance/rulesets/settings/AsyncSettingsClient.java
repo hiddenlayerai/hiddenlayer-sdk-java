@@ -14,7 +14,8 @@ import com.hiddenlayer.api.resources.compliance.rulesets.settings.requests.Updat
 import com.hiddenlayer.api.resources.compliance.rulesets.settings.types.ListSettingsResponse;
 import com.hiddenlayer.api.types.Settings;
 import com.hiddenlayer.api.types.SettingsDetailsWithSchema;
-import com.hiddenlayer.api.types.SettingsId;
+import com.hiddenlayer.api.types.UpsertRuleSetSettingsResult;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 public class AsyncSettingsClient {
@@ -34,6 +35,9 @@ public class AsyncSettingsClient {
         return this.rawClient;
     }
 
+    /**
+     * Returns the settings of the default project's ruleset for each settings category. A category that has no stored settings returns the HiddenLayer default settings.
+     */
     public CompletableFuture<ListSettingsResponse> list() {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<ListSettingsResponse>> rawFuture = this.rawClient.list();
         CompletableFuture<ListSettingsResponse> future = rawFuture.thenApply(response -> response.body());
@@ -45,6 +49,9 @@ public class AsyncSettingsClient {
         return future;
     }
 
+    /**
+     * Returns the settings of the default project's ruleset for each settings category. A category that has no stored settings returns the HiddenLayer default settings.
+     */
     public CompletableFuture<ListSettingsResponse> list(RequestOptions requestOptions) {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<ListSettingsResponse>> rawFuture =
                 this.rawClient.list(requestOptions);
@@ -57,6 +64,9 @@ public class AsyncSettingsClient {
         return future;
     }
 
+    /**
+     * Returns the settings of the default project's ruleset for each settings category. A category that has no stored settings returns the HiddenLayer default settings.
+     */
     public CompletableFuture<ListSettingsResponse> list(ListSettingsRequest request) {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<ListSettingsResponse>> rawFuture =
                 this.rawClient.list(request);
@@ -69,6 +79,9 @@ public class AsyncSettingsClient {
         return future;
     }
 
+    /**
+     * Returns the settings of the default project's ruleset for each settings category. A category that has no stored settings returns the HiddenLayer default settings.
+     */
     public CompletableFuture<ListSettingsResponse> list(ListSettingsRequest request, RequestOptions requestOptions) {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<ListSettingsResponse>> rawFuture =
                 this.rawClient.list(request, requestOptions);
@@ -81,9 +94,13 @@ public class AsyncSettingsClient {
         return future;
     }
 
-    public CompletableFuture<SettingsId> create(String id, CreateSettingsRequest request) {
-        CompletableFuture<BaseHiddenLayerClientHttpResponse<SettingsId>> rawFuture = this.rawClient.create(id, request);
-        CompletableFuture<SettingsId> future = rawFuture.thenApply(response -> response.body());
+    /**
+     * If the ruleset already has settings for the category, the operation replaces them.
+     */
+    public CompletableFuture<UpsertRuleSetSettingsResult> create(String id, CreateSettingsRequest request) {
+        CompletableFuture<BaseHiddenLayerClientHttpResponse<UpsertRuleSetSettingsResult>> rawFuture =
+                this.rawClient.create(id, request);
+        CompletableFuture<UpsertRuleSetSettingsResult> future = rawFuture.thenApply(response -> response.body());
         future.whenComplete((result_, throwable_) -> {
             if (future.isCancelled()) {
                 rawFuture.cancel(true);
@@ -92,11 +109,14 @@ public class AsyncSettingsClient {
         return future;
     }
 
-    public CompletableFuture<SettingsId> create(
+    /**
+     * If the ruleset already has settings for the category, the operation replaces them.
+     */
+    public CompletableFuture<UpsertRuleSetSettingsResult> create(
             String id, CreateSettingsRequest request, RequestOptions requestOptions) {
-        CompletableFuture<BaseHiddenLayerClientHttpResponse<SettingsId>> rawFuture =
+        CompletableFuture<BaseHiddenLayerClientHttpResponse<UpsertRuleSetSettingsResult>> rawFuture =
                 this.rawClient.create(id, request, requestOptions);
-        CompletableFuture<SettingsId> future = rawFuture.thenApply(response -> response.body());
+        CompletableFuture<UpsertRuleSetSettingsResult> future = rawFuture.thenApply(response -> response.body());
         future.whenComplete((result_, throwable_) -> {
             if (future.isCancelled()) {
                 rawFuture.cancel(true);
@@ -105,6 +125,10 @@ public class AsyncSettingsClient {
         return future;
     }
 
+    /**
+     * If the ruleset has no settings for the category, the response contains the settings of the default project's ruleset.
+     * For the default project's ruleset, the response then contains the HiddenLayer default settings.
+     */
     public CompletableFuture<SettingsDetailsWithSchema> get(String id, String settingsId) {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<SettingsDetailsWithSchema>> rawFuture =
                 this.rawClient.get(id, settingsId);
@@ -117,6 +141,10 @@ public class AsyncSettingsClient {
         return future;
     }
 
+    /**
+     * If the ruleset has no settings for the category, the response contains the settings of the default project's ruleset.
+     * For the default project's ruleset, the response then contains the HiddenLayer default settings.
+     */
     public CompletableFuture<SettingsDetailsWithSchema> get(
             String id, String settingsId, RequestOptions requestOptions) {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<SettingsDetailsWithSchema>> rawFuture =
@@ -130,6 +158,10 @@ public class AsyncSettingsClient {
         return future;
     }
 
+    /**
+     * If the ruleset has no settings for the category, the response contains the settings of the default project's ruleset.
+     * For the default project's ruleset, the response then contains the HiddenLayer default settings.
+     */
     public CompletableFuture<SettingsDetailsWithSchema> get(String id, String settingsId, GetSettingsRequest request) {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<SettingsDetailsWithSchema>> rawFuture =
                 this.rawClient.get(id, settingsId, request);
@@ -142,6 +174,10 @@ public class AsyncSettingsClient {
         return future;
     }
 
+    /**
+     * If the ruleset has no settings for the category, the response contains the settings of the default project's ruleset.
+     * For the default project's ruleset, the response then contains the HiddenLayer default settings.
+     */
     public CompletableFuture<SettingsDetailsWithSchema> get(
             String id, String settingsId, GetSettingsRequest request, RequestOptions requestOptions) {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<SettingsDetailsWithSchema>> rawFuture =
@@ -155,10 +191,13 @@ public class AsyncSettingsClient {
         return future;
     }
 
-    public CompletableFuture<Void> update(String id, String settingsId, Settings body) {
-        CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> rawFuture =
+    /**
+     * If the ruleset has no settings for the category, the operation creates them.
+     */
+    public CompletableFuture<UpsertRuleSetSettingsResult> update(String id, String settingsId, Settings body) {
+        CompletableFuture<BaseHiddenLayerClientHttpResponse<UpsertRuleSetSettingsResult>> rawFuture =
                 this.rawClient.update(id, settingsId, body);
-        CompletableFuture<Void> future = rawFuture.thenApply(response -> response.body());
+        CompletableFuture<UpsertRuleSetSettingsResult> future = rawFuture.thenApply(response -> response.body());
         future.whenComplete((result_, throwable_) -> {
             if (future.isCancelled()) {
                 rawFuture.cancel(true);
@@ -167,10 +206,14 @@ public class AsyncSettingsClient {
         return future;
     }
 
-    public CompletableFuture<Void> update(String id, String settingsId, Settings body, RequestOptions requestOptions) {
-        CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> rawFuture =
+    /**
+     * If the ruleset has no settings for the category, the operation creates them.
+     */
+    public CompletableFuture<UpsertRuleSetSettingsResult> update(
+            String id, String settingsId, Settings body, RequestOptions requestOptions) {
+        CompletableFuture<BaseHiddenLayerClientHttpResponse<UpsertRuleSetSettingsResult>> rawFuture =
                 this.rawClient.update(id, settingsId, body, requestOptions);
-        CompletableFuture<Void> future = rawFuture.thenApply(response -> response.body());
+        CompletableFuture<UpsertRuleSetSettingsResult> future = rawFuture.thenApply(response -> response.body());
         future.whenComplete((result_, throwable_) -> {
             if (future.isCancelled()) {
                 rawFuture.cancel(true);
@@ -179,10 +222,14 @@ public class AsyncSettingsClient {
         return future;
     }
 
-    public CompletableFuture<Void> update(String id, String settingsId, UpdateSettingsRequest request) {
-        CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> rawFuture =
+    /**
+     * If the ruleset has no settings for the category, the operation creates them.
+     */
+    public CompletableFuture<UpsertRuleSetSettingsResult> update(
+            String id, String settingsId, UpdateSettingsRequest request) {
+        CompletableFuture<BaseHiddenLayerClientHttpResponse<UpsertRuleSetSettingsResult>> rawFuture =
                 this.rawClient.update(id, settingsId, request);
-        CompletableFuture<Void> future = rawFuture.thenApply(response -> response.body());
+        CompletableFuture<UpsertRuleSetSettingsResult> future = rawFuture.thenApply(response -> response.body());
         future.whenComplete((result_, throwable_) -> {
             if (future.isCancelled()) {
                 rawFuture.cancel(true);
@@ -191,11 +238,14 @@ public class AsyncSettingsClient {
         return future;
     }
 
-    public CompletableFuture<Void> update(
+    /**
+     * If the ruleset has no settings for the category, the operation creates them.
+     */
+    public CompletableFuture<UpsertRuleSetSettingsResult> update(
             String id, String settingsId, UpdateSettingsRequest request, RequestOptions requestOptions) {
-        CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> rawFuture =
+        CompletableFuture<BaseHiddenLayerClientHttpResponse<UpsertRuleSetSettingsResult>> rawFuture =
                 this.rawClient.update(id, settingsId, request, requestOptions);
-        CompletableFuture<Void> future = rawFuture.thenApply(response -> response.body());
+        CompletableFuture<UpsertRuleSetSettingsResult> future = rawFuture.thenApply(response -> response.body());
         future.whenComplete((result_, throwable_) -> {
             if (future.isCancelled()) {
                 rawFuture.cancel(true);
@@ -204,9 +254,13 @@ public class AsyncSettingsClient {
         return future;
     }
 
-    public CompletableFuture<Void> delete(String id, String settingsId) {
-        CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> rawFuture = this.rawClient.delete(id, settingsId);
-        CompletableFuture<Void> future = rawFuture.thenApply(response -> response.body());
+    /**
+     * Settings that do not exist return 200.
+     */
+    public CompletableFuture<Map<String, Object>> delete(String id, String settingsId) {
+        CompletableFuture<BaseHiddenLayerClientHttpResponse<Map<String, Object>>> rawFuture =
+                this.rawClient.delete(id, settingsId);
+        CompletableFuture<Map<String, Object>> future = rawFuture.thenApply(response -> response.body());
         future.whenComplete((result_, throwable_) -> {
             if (future.isCancelled()) {
                 rawFuture.cancel(true);
@@ -215,10 +269,13 @@ public class AsyncSettingsClient {
         return future;
     }
 
-    public CompletableFuture<Void> delete(String id, String settingsId, RequestOptions requestOptions) {
-        CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> rawFuture =
+    /**
+     * Settings that do not exist return 200.
+     */
+    public CompletableFuture<Map<String, Object>> delete(String id, String settingsId, RequestOptions requestOptions) {
+        CompletableFuture<BaseHiddenLayerClientHttpResponse<Map<String, Object>>> rawFuture =
                 this.rawClient.delete(id, settingsId, requestOptions);
-        CompletableFuture<Void> future = rawFuture.thenApply(response -> response.body());
+        CompletableFuture<Map<String, Object>> future = rawFuture.thenApply(response -> response.body());
         future.whenComplete((result_, throwable_) -> {
             if (future.isCancelled()) {
                 rawFuture.cancel(true);
@@ -227,10 +284,13 @@ public class AsyncSettingsClient {
         return future;
     }
 
-    public CompletableFuture<Void> delete(String id, String settingsId, DeleteSettingsRequest request) {
-        CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> rawFuture =
+    /**
+     * Settings that do not exist return 200.
+     */
+    public CompletableFuture<Map<String, Object>> delete(String id, String settingsId, DeleteSettingsRequest request) {
+        CompletableFuture<BaseHiddenLayerClientHttpResponse<Map<String, Object>>> rawFuture =
                 this.rawClient.delete(id, settingsId, request);
-        CompletableFuture<Void> future = rawFuture.thenApply(response -> response.body());
+        CompletableFuture<Map<String, Object>> future = rawFuture.thenApply(response -> response.body());
         future.whenComplete((result_, throwable_) -> {
             if (future.isCancelled()) {
                 rawFuture.cancel(true);
@@ -239,11 +299,14 @@ public class AsyncSettingsClient {
         return future;
     }
 
-    public CompletableFuture<Void> delete(
+    /**
+     * Settings that do not exist return 200.
+     */
+    public CompletableFuture<Map<String, Object>> delete(
             String id, String settingsId, DeleteSettingsRequest request, RequestOptions requestOptions) {
-        CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> rawFuture =
+        CompletableFuture<BaseHiddenLayerClientHttpResponse<Map<String, Object>>> rawFuture =
                 this.rawClient.delete(id, settingsId, request, requestOptions);
-        CompletableFuture<Void> future = rawFuture.thenApply(response -> response.body());
+        CompletableFuture<Map<String, Object>> future = rawFuture.thenApply(response -> response.body());
         future.whenComplete((result_, throwable_) -> {
             if (future.isCancelled()) {
                 rawFuture.cancel(true);

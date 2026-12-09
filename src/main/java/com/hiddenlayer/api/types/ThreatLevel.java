@@ -6,18 +6,20 @@ package com.hiddenlayer.api.types;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
-public final class ProjectDetailsRiskLevelZero {
-    public static final ProjectDetailsRiskLevelZero MEDIUM = new ProjectDetailsRiskLevelZero(Value.MEDIUM, "medium");
+public final class ThreatLevel {
+    public static final ThreatLevel LOW = new ThreatLevel(Value.LOW, "LOW");
 
-    public static final ProjectDetailsRiskLevelZero LOW = new ProjectDetailsRiskLevelZero(Value.LOW, "low");
+    public static final ThreatLevel HIGH = new ThreatLevel(Value.HIGH, "HIGH");
 
-    public static final ProjectDetailsRiskLevelZero HIGH = new ProjectDetailsRiskLevelZero(Value.HIGH, "high");
+    public static final ThreatLevel MEDIUM = new ThreatLevel(Value.MEDIUM, "MEDIUM");
+
+    public static final ThreatLevel CRITICAL = new ThreatLevel(Value.CRITICAL, "CRITICAL");
 
     private final Value value;
 
     private final String string;
 
-    ProjectDetailsRiskLevelZero(Value value, String string) {
+    ThreatLevel(Value value, String string) {
         this.value = value;
         this.string = string;
     }
@@ -34,9 +36,7 @@ public final class ProjectDetailsRiskLevelZero {
 
     @java.lang.Override
     public boolean equals(Object other) {
-        return (this == other)
-                || (other instanceof ProjectDetailsRiskLevelZero
-                        && this.string.equals(((ProjectDetailsRiskLevelZero) other).string));
+        return (this == other) || (other instanceof ThreatLevel && this.string.equals(((ThreatLevel) other).string));
     }
 
     @java.lang.Override
@@ -46,12 +46,14 @@ public final class ProjectDetailsRiskLevelZero {
 
     public <T> T visit(Visitor<T> visitor) {
         switch (value) {
-            case MEDIUM:
-                return visitor.visitMedium();
             case LOW:
                 return visitor.visitLow();
             case HIGH:
                 return visitor.visitHigh();
+            case MEDIUM:
+                return visitor.visitMedium();
+            case CRITICAL:
+                return visitor.visitCritical();
             case UNKNOWN:
             default:
                 return visitor.visitUnknown(string);
@@ -59,16 +61,18 @@ public final class ProjectDetailsRiskLevelZero {
     }
 
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
-    public static ProjectDetailsRiskLevelZero valueOf(String value) {
+    public static ThreatLevel valueOf(String value) {
         switch (value) {
-            case "medium":
-                return MEDIUM;
-            case "low":
+            case "LOW":
                 return LOW;
-            case "high":
+            case "HIGH":
                 return HIGH;
+            case "MEDIUM":
+                return MEDIUM;
+            case "CRITICAL":
+                return CRITICAL;
             default:
-                return new ProjectDetailsRiskLevelZero(Value.UNKNOWN, value);
+                return new ThreatLevel(Value.UNKNOWN, value);
         }
     }
 
@@ -79,6 +83,8 @@ public final class ProjectDetailsRiskLevelZero {
 
         HIGH,
 
+        CRITICAL,
+
         UNKNOWN
     }
 
@@ -88,6 +94,8 @@ public final class ProjectDetailsRiskLevelZero {
         T visitMedium();
 
         T visitHigh();
+
+        T visitCritical();
 
         T visitUnknown(String unknownType);
     }

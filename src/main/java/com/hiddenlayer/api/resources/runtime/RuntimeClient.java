@@ -53,7 +53,10 @@ public class RuntimeClient {
      * <p>Returns the canonicalized interaction (<code>evaluated_interaction</code>): its messages
      * with per-message signals and findings attached. Also returns the policy
      * outcome, which carries the enforcement action, threat level, any detections,
-     * and the effective payload the caller should forward (<code>outcome.effective_interaction</code>).</p>
+     * and the effective payload the caller should forward (<code>outcome.effective_interaction</code>).
+     * For a <code>BLOCK</code> action, the effective payload is not changed. The caller must stop the interaction.</p>
+     * <p>When <code>HL-Project-Id</code> is absent, or does not identify a project of the tenant, the evaluation
+     * uses the default project of the tenant.</p>
      * <p>Use this endpoint when you need full evaluation results. For inline pass-through
      * (provider request/response payloads returned in the same provider format), use
      * the request-evaluations and response-evaluations endpoints instead.</p>
@@ -87,7 +90,10 @@ public class RuntimeClient {
      * <p>Returns the canonicalized interaction (<code>evaluated_interaction</code>): its messages
      * with per-message signals and findings attached. Also returns the policy
      * outcome, which carries the enforcement action, threat level, any detections,
-     * and the effective payload the caller should forward (<code>outcome.effective_interaction</code>).</p>
+     * and the effective payload the caller should forward (<code>outcome.effective_interaction</code>).
+     * For a <code>BLOCK</code> action, the effective payload is not changed. The caller must stop the interaction.</p>
+     * <p>When <code>HL-Project-Id</code> is absent, or does not identify a project of the tenant, the evaluation
+     * uses the default project of the tenant.</p>
      * <p>Use this endpoint when you need full evaluation results. For inline pass-through
      * (provider request/response payloads returned in the same provider format), use
      * the request-evaluations and response-evaluations endpoints instead.</p>

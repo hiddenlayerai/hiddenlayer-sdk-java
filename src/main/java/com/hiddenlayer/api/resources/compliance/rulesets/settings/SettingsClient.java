@@ -13,7 +13,8 @@ import com.hiddenlayer.api.resources.compliance.rulesets.settings.requests.Updat
 import com.hiddenlayer.api.resources.compliance.rulesets.settings.types.ListSettingsResponse;
 import com.hiddenlayer.api.types.Settings;
 import com.hiddenlayer.api.types.SettingsDetailsWithSchema;
-import com.hiddenlayer.api.types.SettingsId;
+import com.hiddenlayer.api.types.UpsertRuleSetSettingsResult;
+import java.util.Map;
 
 public class SettingsClient {
     protected final ClientOptions clientOptions;
@@ -32,76 +33,137 @@ public class SettingsClient {
         return this.rawClient;
     }
 
+    /**
+     * Returns the settings of the default project's ruleset for each settings category. A category that has no stored settings returns the HiddenLayer default settings.
+     */
     public ListSettingsResponse list() {
         return this.rawClient.list().body();
     }
 
+    /**
+     * Returns the settings of the default project's ruleset for each settings category. A category that has no stored settings returns the HiddenLayer default settings.
+     */
     public ListSettingsResponse list(RequestOptions requestOptions) {
         return this.rawClient.list(requestOptions).body();
     }
 
+    /**
+     * Returns the settings of the default project's ruleset for each settings category. A category that has no stored settings returns the HiddenLayer default settings.
+     */
     public ListSettingsResponse list(ListSettingsRequest request) {
         return this.rawClient.list(request).body();
     }
 
+    /**
+     * Returns the settings of the default project's ruleset for each settings category. A category that has no stored settings returns the HiddenLayer default settings.
+     */
     public ListSettingsResponse list(ListSettingsRequest request, RequestOptions requestOptions) {
         return this.rawClient.list(request, requestOptions).body();
     }
 
-    public SettingsId create(String id, CreateSettingsRequest request) {
+    /**
+     * If the ruleset already has settings for the category, the operation replaces them.
+     */
+    public UpsertRuleSetSettingsResult create(String id, CreateSettingsRequest request) {
         return this.rawClient.create(id, request).body();
     }
 
-    public SettingsId create(String id, CreateSettingsRequest request, RequestOptions requestOptions) {
+    /**
+     * If the ruleset already has settings for the category, the operation replaces them.
+     */
+    public UpsertRuleSetSettingsResult create(String id, CreateSettingsRequest request, RequestOptions requestOptions) {
         return this.rawClient.create(id, request, requestOptions).body();
     }
 
+    /**
+     * If the ruleset has no settings for the category, the response contains the settings of the default project's ruleset.
+     * For the default project's ruleset, the response then contains the HiddenLayer default settings.
+     */
     public SettingsDetailsWithSchema get(String id, String settingsId) {
         return this.rawClient.get(id, settingsId).body();
     }
 
+    /**
+     * If the ruleset has no settings for the category, the response contains the settings of the default project's ruleset.
+     * For the default project's ruleset, the response then contains the HiddenLayer default settings.
+     */
     public SettingsDetailsWithSchema get(String id, String settingsId, RequestOptions requestOptions) {
         return this.rawClient.get(id, settingsId, requestOptions).body();
     }
 
+    /**
+     * If the ruleset has no settings for the category, the response contains the settings of the default project's ruleset.
+     * For the default project's ruleset, the response then contains the HiddenLayer default settings.
+     */
     public SettingsDetailsWithSchema get(String id, String settingsId, GetSettingsRequest request) {
         return this.rawClient.get(id, settingsId, request).body();
     }
 
+    /**
+     * If the ruleset has no settings for the category, the response contains the settings of the default project's ruleset.
+     * For the default project's ruleset, the response then contains the HiddenLayer default settings.
+     */
     public SettingsDetailsWithSchema get(
             String id, String settingsId, GetSettingsRequest request, RequestOptions requestOptions) {
         return this.rawClient.get(id, settingsId, request, requestOptions).body();
     }
 
-    public void update(String id, String settingsId, Settings body) {
-        this.rawClient.update(id, settingsId, body).body();
+    /**
+     * If the ruleset has no settings for the category, the operation creates them.
+     */
+    public UpsertRuleSetSettingsResult update(String id, String settingsId, Settings body) {
+        return this.rawClient.update(id, settingsId, body).body();
     }
 
-    public void update(String id, String settingsId, Settings body, RequestOptions requestOptions) {
-        this.rawClient.update(id, settingsId, body, requestOptions).body();
+    /**
+     * If the ruleset has no settings for the category, the operation creates them.
+     */
+    public UpsertRuleSetSettingsResult update(
+            String id, String settingsId, Settings body, RequestOptions requestOptions) {
+        return this.rawClient.update(id, settingsId, body, requestOptions).body();
     }
 
-    public void update(String id, String settingsId, UpdateSettingsRequest request) {
-        this.rawClient.update(id, settingsId, request).body();
+    /**
+     * If the ruleset has no settings for the category, the operation creates them.
+     */
+    public UpsertRuleSetSettingsResult update(String id, String settingsId, UpdateSettingsRequest request) {
+        return this.rawClient.update(id, settingsId, request).body();
     }
 
-    public void update(String id, String settingsId, UpdateSettingsRequest request, RequestOptions requestOptions) {
-        this.rawClient.update(id, settingsId, request, requestOptions).body();
+    /**
+     * If the ruleset has no settings for the category, the operation creates them.
+     */
+    public UpsertRuleSetSettingsResult update(
+            String id, String settingsId, UpdateSettingsRequest request, RequestOptions requestOptions) {
+        return this.rawClient.update(id, settingsId, request, requestOptions).body();
     }
 
-    public void delete(String id, String settingsId) {
-        this.rawClient.delete(id, settingsId).body();
+    /**
+     * Settings that do not exist return 200.
+     */
+    public Map<String, Object> delete(String id, String settingsId) {
+        return this.rawClient.delete(id, settingsId).body();
     }
 
-    public void delete(String id, String settingsId, RequestOptions requestOptions) {
-        this.rawClient.delete(id, settingsId, requestOptions).body();
+    /**
+     * Settings that do not exist return 200.
+     */
+    public Map<String, Object> delete(String id, String settingsId, RequestOptions requestOptions) {
+        return this.rawClient.delete(id, settingsId, requestOptions).body();
     }
 
-    public void delete(String id, String settingsId, DeleteSettingsRequest request) {
-        this.rawClient.delete(id, settingsId, request).body();
+    /**
+     * Settings that do not exist return 200.
+     */
+    public Map<String, Object> delete(String id, String settingsId, DeleteSettingsRequest request) {
+        return this.rawClient.delete(id, settingsId, request).body();
     }
 
-    public void delete(String id, String settingsId, DeleteSettingsRequest request, RequestOptions requestOptions) {
-        this.rawClient.delete(id, settingsId, request, requestOptions).body();
+    /**
+     * Settings that do not exist return 200.
+     */
+    public Map<String, Object> delete(
+            String id, String settingsId, DeleteSettingsRequest request, RequestOptions requestOptions) {
+        return this.rawClient.delete(id, settingsId, request, requestOptions).body();
     }
 }

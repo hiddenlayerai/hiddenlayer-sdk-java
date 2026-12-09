@@ -4,16 +4,11 @@
 package com.hiddenlayer.api.types;
 
 import java.time.OffsetDateTime;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 public interface IProjectDetails {
-    Optional<Map<String, String>> getTags();
-
     Optional<Map<String, String>> getSystemAnnotations();
-
-    Optional<List<AssetId>> getAssets();
 
     Optional<OffsetDateTime> getCreatedAt();
 
@@ -35,9 +30,11 @@ public interface IProjectDetails {
 
     Optional<Boolean> getMonitorMode();
 
+    Optional<Boolean> getIsDefault();
+
     Optional<Boolean> getIsEditable();
 
     Optional<ProjectDetailsEscalationDetails> getEscalationDetails();
 
-    Optional<ProjectDetailsRiskLevel> getRiskLevel();
+    Optional<ProjectRiskLevel> getRiskLevel();
 }

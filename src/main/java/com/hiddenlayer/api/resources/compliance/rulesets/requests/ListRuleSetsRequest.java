@@ -24,8 +24,6 @@ import java.util.Optional;
 public final class ListRuleSetsRequest {
     private final Optional<ListRuleSetsRequestName> name;
 
-    private final Optional<String> q;
-
     private final Optional<ListRuleSetsRequestFeature> feature;
 
     private final Optional<Integer> limit;
@@ -40,7 +38,6 @@ public final class ListRuleSetsRequest {
 
     private ListRuleSetsRequest(
             Optional<ListRuleSetsRequestName> name,
-            Optional<String> q,
             Optional<ListRuleSetsRequestFeature> feature,
             Optional<Integer> limit,
             Optional<Integer> pageSize,
@@ -48,7 +45,6 @@ public final class ListRuleSetsRequest {
             Optional<String> sort,
             Map<String, Object> additionalProperties) {
         this.name = name;
-        this.q = q;
         this.feature = feature;
         this.limit = limit;
         this.pageSize = pageSize;
@@ -58,19 +54,13 @@ public final class ListRuleSetsRequest {
     }
 
     /**
-     * @return filter by the name
+     * @return Filter by ruleset name, without regard to case. <code>contains</code> matches a part of the name.
+     * With <code>feature=pagination</code>, <code>eq</code> also matches a part of the name.
+     * The <code>eq</code> value <code>baseline</code> returns only the ruleset of the default project.
      */
     @JsonProperty("name")
     public Optional<ListRuleSetsRequestName> getName() {
         return name;
-    }
-
-    /**
-     * @return Default search parameter for general searching
-     */
-    @JsonProperty("q")
-    public Optional<String> getQ() {
-        return q;
     }
 
     /**
@@ -90,7 +80,7 @@ public final class ListRuleSetsRequest {
     }
 
     /**
-     * @return Deprecated alias for <code>limit</code>; use <code>limit</code> instead.
+     * @return Deprecated alias for <code>limit</code>; use <code>limit</code> instead. The service reads this parameter only when the request has no <code>limit</code>.
      */
     @JsonProperty("page_size")
     public Optional<Integer> getPageSize() {
@@ -106,7 +96,9 @@ public final class ListRuleSetsRequest {
     }
 
     /**
-     * @return allow sorting by name, ascending (+) or the default descending (-)
+     * @return A comma-separated list of sort fields. A <code>+</code> prefix sorts in ascending order. A <code>-</code> prefix or no prefix sorts in descending order.
+     * Without <code>feature=pagination</code>, only <code>name</code> has an effect, and the default is <code>-name</code>.
+     * With <code>feature=pagination</code>, the default is <code>-modified_at,+name</code>.
      */
     @JsonProperty("sort")
     public Optional<String> getSort() {
@@ -126,7 +118,6 @@ public final class ListRuleSetsRequest {
 
     private boolean equalTo(ListRuleSetsRequest other) {
         return name.equals(other.name)
-                && q.equals(other.q)
                 && feature.equals(other.feature)
                 && limit.equals(other.limit)
                 && pageSize.equals(other.pageSize)
@@ -136,7 +127,7 @@ public final class ListRuleSetsRequest {
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.name, this.q, this.feature, this.limit, this.pageSize, this.cursor, this.sort);
+        return Objects.hash(this.name, this.feature, this.limit, this.pageSize, this.cursor, this.sort);
     }
 
     @java.lang.Override
@@ -151,8 +142,6 @@ public final class ListRuleSetsRequest {
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder {
         private Optional<ListRuleSetsRequestName> name = Optional.empty();
-
-        private Optional<String> q = Optional.empty();
 
         private Optional<ListRuleSetsRequestFeature> feature = Optional.empty();
 
@@ -170,7 +159,6 @@ public final class ListRuleSetsRequest {
 
         public Builder from(ListRuleSetsRequest other) {
             name(other.getName());
-            q(other.getQ());
             feature(other.getFeature());
             limit(other.getLimit());
             pageSize(other.getPageSize());
@@ -180,7 +168,9 @@ public final class ListRuleSetsRequest {
         }
 
         /**
-         * <p>filter by the name</p>
+         * <p>Filter by ruleset name, without regard to case. <code>contains</code> matches a part of the name.
+         * With <code>feature=pagination</code>, <code>eq</code> also matches a part of the name.
+         * The <code>eq</code> value <code>baseline</code> returns only the ruleset of the default project.</p>
          */
         @JsonSetter(value = "name", nulls = Nulls.SKIP)
         public Builder name(Optional<ListRuleSetsRequestName> name) {
@@ -190,20 +180,6 @@ public final class ListRuleSetsRequest {
 
         public Builder name(ListRuleSetsRequestName name) {
             this.name = Optional.ofNullable(name);
-            return this;
-        }
-
-        /**
-         * <p>Default search parameter for general searching</p>
-         */
-        @JsonSetter(value = "q", nulls = Nulls.SKIP)
-        public Builder q(Optional<String> q) {
-            this.q = q;
-            return this;
-        }
-
-        public Builder q(String q) {
-            this.q = Optional.ofNullable(q);
             return this;
         }
 
@@ -236,7 +212,7 @@ public final class ListRuleSetsRequest {
         }
 
         /**
-         * <p>Deprecated alias for <code>limit</code>; use <code>limit</code> instead.</p>
+         * <p>Deprecated alias for <code>limit</code>; use <code>limit</code> instead. The service reads this parameter only when the request has no <code>limit</code>.</p>
          */
         @JsonSetter(value = "page_size", nulls = Nulls.SKIP)
         public Builder pageSize(Optional<Integer> pageSize) {
@@ -264,7 +240,9 @@ public final class ListRuleSetsRequest {
         }
 
         /**
-         * <p>allow sorting by name, ascending (+) or the default descending (-)</p>
+         * <p>A comma-separated list of sort fields. A <code>+</code> prefix sorts in ascending order. A <code>-</code> prefix or no prefix sorts in descending order.
+         * Without <code>feature=pagination</code>, only <code>name</code> has an effect, and the default is <code>-name</code>.
+         * With <code>feature=pagination</code>, the default is <code>-modified_at,+name</code>.</p>
          */
         @JsonSetter(value = "sort", nulls = Nulls.SKIP)
         public Builder sort(Optional<String> sort) {
@@ -278,13 +256,12 @@ public final class ListRuleSetsRequest {
         }
 
         public ListRuleSetsRequest build() {
-            return new ListRuleSetsRequest(name, q, feature, limit, pageSize, cursor, sort, additionalProperties);
+            return new ListRuleSetsRequest(name, feature, limit, pageSize, cursor, sort, additionalProperties);
         }
 
         @JsonAnySetter
         private void putAdditionalPropertyFromJson(String key, Object value) {
             if (key.equalsIgnoreCase("name")
-                    || key.equalsIgnoreCase("q")
                     || key.equalsIgnoreCase("feature")
                     || key.equalsIgnoreCase("limit")
                     || key.equalsIgnoreCase("page_size")

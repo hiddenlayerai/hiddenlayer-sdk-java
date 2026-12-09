@@ -11,15 +11,16 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
 import com.hiddenlayer.api.core.ObjectMappers;
 import java.io.IOException;
+import java.util.Map;
 import java.util.Objects;
 
-@JsonDeserialize(using = ProjectDetailsRiskLevel.Deserializer.class)
-public final class ProjectDetailsRiskLevel {
+@JsonDeserialize(using = ForbiddenErrorBody.Deserializer.class)
+public final class ForbiddenErrorBody {
     private final Object value;
 
     private final int type;
 
-    private ProjectDetailsRiskLevel(Object value, int type) {
+    private ForbiddenErrorBody(Object value, int type) {
         this.value = value;
         this.type = type;
     }
@@ -32,9 +33,9 @@ public final class ProjectDetailsRiskLevel {
     @SuppressWarnings("unchecked")
     public <T> T visit(Visitor<T> visitor) {
         if (this.type == 0) {
-            return visitor.visit((ProjectDetailsRiskLevelZero) this.value);
+            return visitor.visit((ForbiddenErrorModel) this.value);
         } else if (this.type == 1) {
-            return visitor.visit((String) this.value);
+            return visitor.visit((ServiceError) this.value);
         }
         throw new IllegalStateException("Failed to visit value. This should never happen.");
     }
@@ -42,10 +43,10 @@ public final class ProjectDetailsRiskLevel {
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
-        return other instanceof ProjectDetailsRiskLevel && equalTo((ProjectDetailsRiskLevel) other);
+        return other instanceof ForbiddenErrorBody && equalTo((ForbiddenErrorBody) other);
     }
 
-    private boolean equalTo(ProjectDetailsRiskLevel other) {
+    private boolean equalTo(ForbiddenErrorBody other) {
         return value.equals(other.value);
     }
 
@@ -59,35 +60,39 @@ public final class ProjectDetailsRiskLevel {
         return this.value.toString();
     }
 
-    public static ProjectDetailsRiskLevel of(ProjectDetailsRiskLevelZero value) {
-        return new ProjectDetailsRiskLevel(value, 0);
+    public static ForbiddenErrorBody of(ForbiddenErrorModel value) {
+        return new ForbiddenErrorBody(value, 0);
     }
 
-    public static ProjectDetailsRiskLevel of(String value) {
-        return new ProjectDetailsRiskLevel(value, 1);
+    public static ForbiddenErrorBody of(ServiceError value) {
+        return new ForbiddenErrorBody(value, 1);
     }
 
     public interface Visitor<T> {
-        T visit(ProjectDetailsRiskLevelZero value);
+        T visit(ForbiddenErrorModel value);
 
-        T visit(String value);
+        T visit(ServiceError value);
     }
 
-    static final class Deserializer extends StdDeserializer<ProjectDetailsRiskLevel> {
+    static final class Deserializer extends StdDeserializer<ForbiddenErrorBody> {
         Deserializer() {
-            super(ProjectDetailsRiskLevel.class);
+            super(ForbiddenErrorBody.class);
         }
 
         @java.lang.Override
-        public ProjectDetailsRiskLevel deserialize(JsonParser p, DeserializationContext context) throws IOException {
+        public ForbiddenErrorBody deserialize(JsonParser p, DeserializationContext context) throws IOException {
             Object value = p.readValueAs(Object.class);
-            try {
-                return of(ObjectMappers.JSON_MAPPER.convertValue(value, ProjectDetailsRiskLevelZero.class));
-            } catch (RuntimeException e) {
+            if (value instanceof Map<?, ?> && ((Map<?, ?>) value).containsKey("detail")) {
+                try {
+                    return of(ObjectMappers.JSON_MAPPER.convertValue(value, ForbiddenErrorModel.class));
+                } catch (RuntimeException e) {
+                }
             }
-            try {
-                return of(ObjectMappers.JSON_MAPPER.convertValue(value, String.class));
-            } catch (RuntimeException e) {
+            if (value instanceof Map<?, ?> && ((Map<?, ?>) value).containsKey("error")) {
+                try {
+                    return of(ObjectMappers.JSON_MAPPER.convertValue(value, ServiceError.class));
+                } catch (RuntimeException e) {
+                }
             }
             throw new JsonParseException(p, "Failed to deserialize");
         }

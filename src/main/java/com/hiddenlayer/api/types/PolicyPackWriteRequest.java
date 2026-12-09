@@ -68,7 +68,7 @@ public final class PolicyPackWriteRequest {
     }
 
     /**
-     * @return Rule packs to apply. Each rule uses the action its rule pack defines; when selected rule packs disagree, BLOCK wins. A rule listed in <code>individual_rules</code> uses that action instead.
+     * @return Rule packs to apply. The pack uses the latest version of each rule pack. Each rule uses the action its rule pack defines; when selected rule packs disagree, BLOCK wins. A rule listed in <code>individual_rules</code> uses that action instead.
      */
     @JsonProperty("rule_pack_ids")
     public Optional<List<String>> getRulePackIds() {
@@ -76,7 +76,7 @@ public final class PolicyPackWriteRequest {
     }
 
     /**
-     * @return Rules to add individually, in display order; a rule's action here overrides its rule pack's
+     * @return Rules to add individually, in display order; a rule's action here overrides its rule pack's. Each <code>detection_rule_id</code> can occur only one time.
      */
     @JsonProperty("individual_rules")
     public Optional<List<PolicyPackRuleAssignment>> getIndividualRules() {
@@ -89,7 +89,7 @@ public final class PolicyPackWriteRequest {
     }
 
     /**
-     * @return Settings categories to apply, identified by settings_id, using the existing ruleset settings payload format. The array must have one <code>aidr-genai</code> entry.
+     * @return Settings categories to apply, identified by settings_id, using the existing ruleset settings payload format. The array must have one <code>aidr-genai</code> entry. Each <code>settings_id</code> can occur only one time.
      */
     @JsonProperty("settings")
     public List<PolicyPackWriteRequestSettingsItem> getSettings() {
@@ -152,14 +152,14 @@ public final class PolicyPackWriteRequest {
         _FinalStage description(String description);
 
         /**
-         * <p>Rule packs to apply. Each rule uses the action its rule pack defines; when selected rule packs disagree, BLOCK wins. A rule listed in <code>individual_rules</code> uses that action instead.</p>
+         * <p>Rule packs to apply. The pack uses the latest version of each rule pack. Each rule uses the action its rule pack defines; when selected rule packs disagree, BLOCK wins. A rule listed in <code>individual_rules</code> uses that action instead.</p>
          */
         _FinalStage rulePackIds(Optional<List<String>> rulePackIds);
 
         _FinalStage rulePackIds(List<String> rulePackIds);
 
         /**
-         * <p>Rules to add individually, in display order; a rule's action here overrides its rule pack's</p>
+         * <p>Rules to add individually, in display order; a rule's action here overrides its rule pack's. Each <code>detection_rule_id</code> can occur only one time.</p>
          */
         _FinalStage individualRules(Optional<List<PolicyPackRuleAssignment>> individualRules);
 
@@ -170,7 +170,7 @@ public final class PolicyPackWriteRequest {
         _FinalStage redact(RedactConfig redact);
 
         /**
-         * <p>Settings categories to apply, identified by settings_id, using the existing ruleset settings payload format. The array must have one <code>aidr-genai</code> entry.</p>
+         * <p>Settings categories to apply, identified by settings_id, using the existing ruleset settings payload format. The array must have one <code>aidr-genai</code> entry. Each <code>settings_id</code> can occur only one time.</p>
          */
         _FinalStage settings(List<PolicyPackWriteRequestSettingsItem> settings);
 
@@ -220,7 +220,7 @@ public final class PolicyPackWriteRequest {
         }
 
         /**
-         * <p>Settings categories to apply, identified by settings_id, using the existing ruleset settings payload format. The array must have one <code>aidr-genai</code> entry.</p>
+         * <p>Settings categories to apply, identified by settings_id, using the existing ruleset settings payload format. The array must have one <code>aidr-genai</code> entry. Each <code>settings_id</code> can occur only one time.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -232,7 +232,7 @@ public final class PolicyPackWriteRequest {
         }
 
         /**
-         * <p>Settings categories to apply, identified by settings_id, using the existing ruleset settings payload format. The array must have one <code>aidr-genai</code> entry.</p>
+         * <p>Settings categories to apply, identified by settings_id, using the existing ruleset settings payload format. The array must have one <code>aidr-genai</code> entry. Each <code>settings_id</code> can occur only one time.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -242,7 +242,7 @@ public final class PolicyPackWriteRequest {
         }
 
         /**
-         * <p>Settings categories to apply, identified by settings_id, using the existing ruleset settings payload format. The array must have one <code>aidr-genai</code> entry.</p>
+         * <p>Settings categories to apply, identified by settings_id, using the existing ruleset settings payload format. The array must have one <code>aidr-genai</code> entry. Each <code>settings_id</code> can occur only one time.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "settings", nulls = Nulls.SKIP)
@@ -268,7 +268,7 @@ public final class PolicyPackWriteRequest {
         }
 
         /**
-         * <p>Rules to add individually, in display order; a rule's action here overrides its rule pack's</p>
+         * <p>Rules to add individually, in display order; a rule's action here overrides its rule pack's. Each <code>detection_rule_id</code> can occur only one time.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -278,7 +278,7 @@ public final class PolicyPackWriteRequest {
         }
 
         /**
-         * <p>Rules to add individually, in display order; a rule's action here overrides its rule pack's</p>
+         * <p>Rules to add individually, in display order; a rule's action here overrides its rule pack's. Each <code>detection_rule_id</code> can occur only one time.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "individual_rules", nulls = Nulls.SKIP)
@@ -288,7 +288,7 @@ public final class PolicyPackWriteRequest {
         }
 
         /**
-         * <p>Rule packs to apply. Each rule uses the action its rule pack defines; when selected rule packs disagree, BLOCK wins. A rule listed in <code>individual_rules</code> uses that action instead.</p>
+         * <p>Rule packs to apply. The pack uses the latest version of each rule pack. Each rule uses the action its rule pack defines; when selected rule packs disagree, BLOCK wins. A rule listed in <code>individual_rules</code> uses that action instead.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -298,7 +298,7 @@ public final class PolicyPackWriteRequest {
         }
 
         /**
-         * <p>Rule packs to apply. Each rule uses the action its rule pack defines; when selected rule packs disagree, BLOCK wins. A rule listed in <code>individual_rules</code> uses that action instead.</p>
+         * <p>Rule packs to apply. The pack uses the latest version of each rule pack. Each rule uses the action its rule pack defines; when selected rule packs disagree, BLOCK wins. A rule listed in <code>individual_rules</code> uses that action instead.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "rule_pack_ids", nulls = Nulls.SKIP)

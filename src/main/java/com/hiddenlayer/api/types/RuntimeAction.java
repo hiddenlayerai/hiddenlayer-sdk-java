@@ -6,24 +6,20 @@ package com.hiddenlayer.api.types;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
-public final class InteractionEvaluationOutcomeAction {
-    public static final InteractionEvaluationOutcomeAction NONE =
-            new InteractionEvaluationOutcomeAction(Value.NONE, "NONE");
+public final class RuntimeAction {
+    public static final RuntimeAction NONE = new RuntimeAction(Value.NONE, "NONE");
 
-    public static final InteractionEvaluationOutcomeAction DETECT =
-            new InteractionEvaluationOutcomeAction(Value.DETECT, "DETECT");
+    public static final RuntimeAction DETECT = new RuntimeAction(Value.DETECT, "DETECT");
 
-    public static final InteractionEvaluationOutcomeAction BLOCK =
-            new InteractionEvaluationOutcomeAction(Value.BLOCK, "BLOCK");
+    public static final RuntimeAction BLOCK = new RuntimeAction(Value.BLOCK, "BLOCK");
 
-    public static final InteractionEvaluationOutcomeAction REDACT =
-            new InteractionEvaluationOutcomeAction(Value.REDACT, "REDACT");
+    public static final RuntimeAction REDACT = new RuntimeAction(Value.REDACT, "REDACT");
 
     private final Value value;
 
     private final String string;
 
-    InteractionEvaluationOutcomeAction(Value value, String string) {
+    RuntimeAction(Value value, String string) {
         this.value = value;
         this.string = string;
     }
@@ -41,8 +37,7 @@ public final class InteractionEvaluationOutcomeAction {
     @java.lang.Override
     public boolean equals(Object other) {
         return (this == other)
-                || (other instanceof InteractionEvaluationOutcomeAction
-                        && this.string.equals(((InteractionEvaluationOutcomeAction) other).string));
+                || (other instanceof RuntimeAction && this.string.equals(((RuntimeAction) other).string));
     }
 
     @java.lang.Override
@@ -67,7 +62,7 @@ public final class InteractionEvaluationOutcomeAction {
     }
 
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
-    public static InteractionEvaluationOutcomeAction valueOf(String value) {
+    public static RuntimeAction valueOf(String value) {
         switch (value) {
             case "NONE":
                 return NONE;
@@ -78,7 +73,7 @@ public final class InteractionEvaluationOutcomeAction {
             case "REDACT":
                 return REDACT;
             default:
-                return new InteractionEvaluationOutcomeAction(Value.UNKNOWN, value);
+                return new RuntimeAction(Value.UNKNOWN, value);
         }
     }
 

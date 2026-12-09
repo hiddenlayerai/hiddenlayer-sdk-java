@@ -5,18 +5,17 @@ package com.hiddenlayer.api.types;
 
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.hiddenlayer.api.core.Nullable;
-import com.hiddenlayer.api.core.NullableNonemptyFilter;
 import com.hiddenlayer.api.core.ObjectMappers;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -25,8 +24,10 @@ import org.jetbrains.annotations.NotNull;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
 @JsonDeserialize(builder = GetRuleSetItem.Builder.class)
-public final class GetRuleSetItem implements IRuleSetId, IRuleSetDetails, ITags, IRuleSetSettingsIdCollection {
+public final class GetRuleSetItem implements IRuleSetId, IRuleSetDetails, IRuleSetSettingsIdCollection {
     private final Optional<String> ruleSetId;
+
+    private final Map<String, String> tags;
 
     private final Optional<OffsetDateTime> createdAt;
 
@@ -44,14 +45,13 @@ public final class GetRuleSetItem implements IRuleSetId, IRuleSetDetails, ITags,
 
     private final String description;
 
-    private final Optional<Map<String, String>> tags;
-
-    private final Optional<List<RuleSetSettingsIdCollectionSettingsItem>> settings;
+    private final List<RuleSetSettingsIdCollectionSettingsItem> settings;
 
     private final Map<String, Object> additionalProperties;
 
     private GetRuleSetItem(
             Optional<String> ruleSetId,
+            Map<String, String> tags,
             Optional<OffsetDateTime> createdAt,
             Optional<String> createdBy,
             Optional<OffsetDateTime> modifiedAt,
@@ -60,10 +60,10 @@ public final class GetRuleSetItem implements IRuleSetId, IRuleSetDetails, ITags,
             Optional<Boolean> isEstablished,
             String name,
             String description,
-            Optional<Map<String, String>> tags,
-            Optional<List<RuleSetSettingsIdCollectionSettingsItem>> settings,
+            List<RuleSetSettingsIdCollectionSettingsItem> settings,
             Map<String, Object> additionalProperties) {
         this.ruleSetId = ruleSetId;
+        this.tags = tags;
         this.createdAt = createdAt;
         this.createdBy = createdBy;
         this.modifiedAt = modifiedAt;
@@ -72,7 +72,6 @@ public final class GetRuleSetItem implements IRuleSetId, IRuleSetDetails, ITags,
         this.isEstablished = isEstablished;
         this.name = name;
         this.description = description;
-        this.tags = tags;
         this.settings = settings;
         this.additionalProperties = additionalProperties;
     }
@@ -83,36 +82,49 @@ public final class GetRuleSetItem implements IRuleSetId, IRuleSetDetails, ITags,
         return ruleSetId;
     }
 
+    @JsonProperty("tags")
+    @java.lang.Override
+    public Map<String, String> getTags() {
+        return tags;
+    }
+
     @JsonProperty("created_at")
     @java.lang.Override
     public Optional<OffsetDateTime> getCreatedAt() {
         return createdAt;
     }
 
-    @JsonIgnore
+    /**
+     * @return The response omits this field when the service has no user ID for the creation.
+     */
+    @JsonProperty("created_by")
     @java.lang.Override
     public Optional<String> getCreatedBy() {
-        if (createdBy == null) {
-            return Optional.empty();
-        }
         return createdBy;
     }
 
+    /**
+     * @return The latest modification time of the ruleset or of one of its settings categories.
+     */
     @JsonProperty("modified_at")
     @java.lang.Override
     public Optional<OffsetDateTime> getModifiedAt() {
         return modifiedAt;
     }
 
-    @JsonIgnore
+    /**
+     * @return The user of the latest modification of the ruleset or of one of its settings categories.
+     * The response omits this field when the service has no user ID for that modification.
+     */
+    @JsonProperty("modified_by")
     @java.lang.Override
     public Optional<String> getModifiedBy() {
-        if (modifiedBy == null) {
-            return Optional.empty();
-        }
         return modifiedBy;
     }
 
+    /**
+     * @return The value is false for a built-in ruleset.
+     */
     @JsonProperty("is_editable")
     @java.lang.Override
     public Optional<Boolean> getIsEditable() {
@@ -143,27 +155,12 @@ public final class GetRuleSetItem implements IRuleSetId, IRuleSetDetails, ITags,
         return description;
     }
 
-    @JsonProperty("tags")
-    @java.lang.Override
-    public Optional<Map<String, String>> getTags() {
-        return tags;
-    }
-
+    /**
+     * @return The settings categories that the ruleset has stored settings for.
+     */
     @JsonProperty("settings")
-    public Optional<List<RuleSetSettingsIdCollectionSettingsItem>> getSettings() {
+    public List<RuleSetSettingsIdCollectionSettingsItem> getSettings() {
         return settings;
-    }
-
-    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
-    @JsonProperty("created_by")
-    private Optional<String> _getCreatedBy() {
-        return createdBy;
-    }
-
-    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
-    @JsonProperty("modified_by")
-    private Optional<String> _getModifiedBy() {
-        return modifiedBy;
     }
 
     @java.lang.Override
@@ -179,6 +176,7 @@ public final class GetRuleSetItem implements IRuleSetId, IRuleSetDetails, ITags,
 
     private boolean equalTo(GetRuleSetItem other) {
         return ruleSetId.equals(other.ruleSetId)
+                && tags.equals(other.tags)
                 && createdAt.equals(other.createdAt)
                 && createdBy.equals(other.createdBy)
                 && modifiedAt.equals(other.modifiedAt)
@@ -187,7 +185,6 @@ public final class GetRuleSetItem implements IRuleSetId, IRuleSetDetails, ITags,
                 && isEstablished.equals(other.isEstablished)
                 && name.equals(other.name)
                 && description.equals(other.description)
-                && tags.equals(other.tags)
                 && settings.equals(other.settings);
     }
 
@@ -195,6 +192,7 @@ public final class GetRuleSetItem implements IRuleSetId, IRuleSetDetails, ITags,
     public int hashCode() {
         return Objects.hash(
                 this.ruleSetId,
+                this.tags,
                 this.createdAt,
                 this.createdBy,
                 this.modifiedAt,
@@ -203,7 +201,6 @@ public final class GetRuleSetItem implements IRuleSetId, IRuleSetDetails, ITags,
                 this.isEstablished,
                 this.name,
                 this.description,
-                this.tags,
                 this.settings);
     }
 
@@ -237,26 +234,41 @@ public final class GetRuleSetItem implements IRuleSetId, IRuleSetDetails, ITags,
 
         _FinalStage ruleSetId(String ruleSetId);
 
+        _FinalStage tags(Map<String, String> tags);
+
+        _FinalStage putAllTags(Map<String, String> tags);
+
+        _FinalStage tags(String key, String value);
+
         _FinalStage createdAt(Optional<OffsetDateTime> createdAt);
 
         _FinalStage createdAt(OffsetDateTime createdAt);
 
+        /**
+         * <p>The response omits this field when the service has no user ID for the creation.</p>
+         */
         _FinalStage createdBy(Optional<String> createdBy);
 
         _FinalStage createdBy(String createdBy);
 
-        _FinalStage createdBy(Nullable<String> createdBy);
-
+        /**
+         * <p>The latest modification time of the ruleset or of one of its settings categories.</p>
+         */
         _FinalStage modifiedAt(Optional<OffsetDateTime> modifiedAt);
 
         _FinalStage modifiedAt(OffsetDateTime modifiedAt);
 
+        /**
+         * <p>The user of the latest modification of the ruleset or of one of its settings categories.
+         * The response omits this field when the service has no user ID for that modification.</p>
+         */
         _FinalStage modifiedBy(Optional<String> modifiedBy);
 
         _FinalStage modifiedBy(String modifiedBy);
 
-        _FinalStage modifiedBy(Nullable<String> modifiedBy);
-
+        /**
+         * <p>The value is false for a built-in ruleset.</p>
+         */
         _FinalStage isEditable(Optional<Boolean> isEditable);
 
         _FinalStage isEditable(Boolean isEditable);
@@ -271,13 +283,14 @@ public final class GetRuleSetItem implements IRuleSetId, IRuleSetDetails, ITags,
 
         _FinalStage isEstablished(Boolean isEstablished);
 
-        _FinalStage tags(Optional<Map<String, String>> tags);
-
-        _FinalStage tags(Map<String, String> tags);
-
-        _FinalStage settings(Optional<List<RuleSetSettingsIdCollectionSettingsItem>> settings);
-
+        /**
+         * <p>The settings categories that the ruleset has stored settings for.</p>
+         */
         _FinalStage settings(List<RuleSetSettingsIdCollectionSettingsItem> settings);
+
+        _FinalStage addSettings(RuleSetSettingsIdCollectionSettingsItem settings);
+
+        _FinalStage addAllSettings(List<RuleSetSettingsIdCollectionSettingsItem> settings);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -286,9 +299,7 @@ public final class GetRuleSetItem implements IRuleSetId, IRuleSetDetails, ITags,
 
         private String description;
 
-        private Optional<List<RuleSetSettingsIdCollectionSettingsItem>> settings = Optional.empty();
-
-        private Optional<Map<String, String>> tags = Optional.empty();
+        private List<RuleSetSettingsIdCollectionSettingsItem> settings = new ArrayList<>();
 
         private Optional<Boolean> isEstablished = Optional.empty();
 
@@ -302,6 +313,8 @@ public final class GetRuleSetItem implements IRuleSetId, IRuleSetDetails, ITags,
 
         private Optional<OffsetDateTime> createdAt = Optional.empty();
 
+        private Map<String, String> tags = new LinkedHashMap<>();
+
         private Optional<String> ruleSetId = Optional.empty();
 
         private Map<String, Object> additionalProperties = new HashMap<>();
@@ -311,6 +324,7 @@ public final class GetRuleSetItem implements IRuleSetId, IRuleSetDetails, ITags,
         @java.lang.Override
         public Builder from(GetRuleSetItem other) {
             ruleSetId(other.getRuleSetId());
+            tags(other.getTags());
             createdAt(other.getCreatedAt());
             createdBy(other.getCreatedBy());
             modifiedAt(other.getModifiedAt());
@@ -319,7 +333,6 @@ public final class GetRuleSetItem implements IRuleSetId, IRuleSetDetails, ITags,
             isEstablished(other.getIsEstablished());
             name(other.getName());
             description(other.getDescription());
-            tags(other.getTags());
             settings(other.getSettings());
             return this;
         }
@@ -338,29 +351,38 @@ public final class GetRuleSetItem implements IRuleSetId, IRuleSetDetails, ITags,
             return this;
         }
 
+        /**
+         * <p>The settings categories that the ruleset has stored settings for.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
         @java.lang.Override
-        public _FinalStage settings(List<RuleSetSettingsIdCollectionSettingsItem> settings) {
-            this.settings = Optional.ofNullable(settings);
+        public _FinalStage addAllSettings(List<RuleSetSettingsIdCollectionSettingsItem> settings) {
+            if (settings != null) {
+                this.settings.addAll(settings);
+            }
             return this;
         }
 
+        /**
+         * <p>The settings categories that the ruleset has stored settings for.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage addSettings(RuleSetSettingsIdCollectionSettingsItem settings) {
+            this.settings.add(settings);
+            return this;
+        }
+
+        /**
+         * <p>The settings categories that the ruleset has stored settings for.</p>
+         */
         @java.lang.Override
         @JsonSetter(value = "settings", nulls = Nulls.SKIP)
-        public _FinalStage settings(Optional<List<RuleSetSettingsIdCollectionSettingsItem>> settings) {
-            this.settings = settings;
-            return this;
-        }
-
-        @java.lang.Override
-        public _FinalStage tags(Map<String, String> tags) {
-            this.tags = Optional.ofNullable(tags);
-            return this;
-        }
-
-        @java.lang.Override
-        @JsonSetter(value = "tags", nulls = Nulls.SKIP)
-        public _FinalStage tags(Optional<Map<String, String>> tags) {
-            this.tags = tags;
+        public _FinalStage settings(List<RuleSetSettingsIdCollectionSettingsItem> settings) {
+            this.settings.clear();
+            if (settings != null) {
+                this.settings.addAll(settings);
+            }
             return this;
         }
 
@@ -390,12 +412,19 @@ public final class GetRuleSetItem implements IRuleSetId, IRuleSetDetails, ITags,
             return this;
         }
 
+        /**
+         * <p>The value is false for a built-in ruleset.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
         @java.lang.Override
         public _FinalStage isEditable(Boolean isEditable) {
             this.isEditable = Optional.ofNullable(isEditable);
             return this;
         }
 
+        /**
+         * <p>The value is false for a built-in ruleset.</p>
+         */
         @java.lang.Override
         @JsonSetter(value = "is_editable", nulls = Nulls.SKIP)
         public _FinalStage isEditable(Optional<Boolean> isEditable) {
@@ -403,24 +432,21 @@ public final class GetRuleSetItem implements IRuleSetId, IRuleSetDetails, ITags,
             return this;
         }
 
-        @java.lang.Override
-        public _FinalStage modifiedBy(Nullable<String> modifiedBy) {
-            if (modifiedBy.isNull()) {
-                this.modifiedBy = null;
-            } else if (modifiedBy.isEmpty()) {
-                this.modifiedBy = Optional.empty();
-            } else {
-                this.modifiedBy = Optional.of(modifiedBy.get());
-            }
-            return this;
-        }
-
+        /**
+         * <p>The user of the latest modification of the ruleset or of one of its settings categories.
+         * The response omits this field when the service has no user ID for that modification.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
         @java.lang.Override
         public _FinalStage modifiedBy(String modifiedBy) {
             this.modifiedBy = Optional.ofNullable(modifiedBy);
             return this;
         }
 
+        /**
+         * <p>The user of the latest modification of the ruleset or of one of its settings categories.
+         * The response omits this field when the service has no user ID for that modification.</p>
+         */
         @java.lang.Override
         @JsonSetter(value = "modified_by", nulls = Nulls.SKIP)
         public _FinalStage modifiedBy(Optional<String> modifiedBy) {
@@ -428,12 +454,19 @@ public final class GetRuleSetItem implements IRuleSetId, IRuleSetDetails, ITags,
             return this;
         }
 
+        /**
+         * <p>The latest modification time of the ruleset or of one of its settings categories.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
         @java.lang.Override
         public _FinalStage modifiedAt(OffsetDateTime modifiedAt) {
             this.modifiedAt = Optional.ofNullable(modifiedAt);
             return this;
         }
 
+        /**
+         * <p>The latest modification time of the ruleset or of one of its settings categories.</p>
+         */
         @java.lang.Override
         @JsonSetter(value = "modified_at", nulls = Nulls.SKIP)
         public _FinalStage modifiedAt(Optional<OffsetDateTime> modifiedAt) {
@@ -441,24 +474,19 @@ public final class GetRuleSetItem implements IRuleSetId, IRuleSetDetails, ITags,
             return this;
         }
 
-        @java.lang.Override
-        public _FinalStage createdBy(Nullable<String> createdBy) {
-            if (createdBy.isNull()) {
-                this.createdBy = null;
-            } else if (createdBy.isEmpty()) {
-                this.createdBy = Optional.empty();
-            } else {
-                this.createdBy = Optional.of(createdBy.get());
-            }
-            return this;
-        }
-
+        /**
+         * <p>The response omits this field when the service has no user ID for the creation.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
         @java.lang.Override
         public _FinalStage createdBy(String createdBy) {
             this.createdBy = Optional.ofNullable(createdBy);
             return this;
         }
 
+        /**
+         * <p>The response omits this field when the service has no user ID for the creation.</p>
+         */
         @java.lang.Override
         @JsonSetter(value = "created_by", nulls = Nulls.SKIP)
         public _FinalStage createdBy(Optional<String> createdBy) {
@@ -480,6 +508,30 @@ public final class GetRuleSetItem implements IRuleSetId, IRuleSetDetails, ITags,
         }
 
         @java.lang.Override
+        public _FinalStage tags(String key, String value) {
+            this.tags.put(key, value);
+            return this;
+        }
+
+        @java.lang.Override
+        public _FinalStage putAllTags(Map<String, String> tags) {
+            if (tags != null) {
+                this.tags.putAll(tags);
+            }
+            return this;
+        }
+
+        @java.lang.Override
+        @JsonSetter(value = "tags", nulls = Nulls.SKIP)
+        public _FinalStage tags(Map<String, String> tags) {
+            this.tags.clear();
+            if (tags != null) {
+                this.tags.putAll(tags);
+            }
+            return this;
+        }
+
+        @java.lang.Override
         public _FinalStage ruleSetId(String ruleSetId) {
             this.ruleSetId = Optional.ofNullable(ruleSetId);
             return this;
@@ -496,6 +548,7 @@ public final class GetRuleSetItem implements IRuleSetId, IRuleSetDetails, ITags,
         public GetRuleSetItem build() {
             return new GetRuleSetItem(
                     ruleSetId,
+                    tags,
                     createdAt,
                     createdBy,
                     modifiedAt,
@@ -504,7 +557,6 @@ public final class GetRuleSetItem implements IRuleSetId, IRuleSetDetails, ITags,
                     isEstablished,
                     name,
                     description,
-                    tags,
                     settings,
                     additionalProperties);
         }
@@ -512,6 +564,7 @@ public final class GetRuleSetItem implements IRuleSetId, IRuleSetDetails, ITags,
         @JsonAnySetter
         private void putAdditionalPropertyFromJson(String key, Object value) {
             if (key.equalsIgnoreCase("rule_set_id")
+                    || key.equalsIgnoreCase("tags")
                     || key.equalsIgnoreCase("created_at")
                     || key.equalsIgnoreCase("created_by")
                     || key.equalsIgnoreCase("modified_at")
@@ -520,7 +573,6 @@ public final class GetRuleSetItem implements IRuleSetId, IRuleSetDetails, ITags,
                     || key.equalsIgnoreCase("is_established")
                     || key.equalsIgnoreCase("name")
                     || key.equalsIgnoreCase("description")
-                    || key.equalsIgnoreCase("tags")
                     || key.equalsIgnoreCase("settings")) {
                 return;
             }

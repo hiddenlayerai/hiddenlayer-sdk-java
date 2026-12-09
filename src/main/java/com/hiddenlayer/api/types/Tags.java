@@ -19,7 +19,7 @@ import java.util.Optional;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
 @JsonDeserialize(builder = Tags.Builder.class)
-public final class Tags implements ITags {
+public final class Tags {
     private final Optional<Map<String, String>> tags;
 
     private final Map<String, Object> additionalProperties;
@@ -30,7 +30,6 @@ public final class Tags implements ITags {
     }
 
     @JsonProperty("tags")
-    @java.lang.Override
     public Optional<Map<String, String>> getTags() {
         return tags;
     }

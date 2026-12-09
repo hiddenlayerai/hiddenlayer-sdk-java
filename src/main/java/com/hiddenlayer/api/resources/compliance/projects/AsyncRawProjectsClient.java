@@ -4,6 +4,7 @@
 package com.hiddenlayer.api.resources.compliance.projects;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.hiddenlayer.api.core.BaseHiddenLayerClientHttpResponse;
 import com.hiddenlayer.api.core.BodyProperties;
 import com.hiddenlayer.api.core.ClientOptions;
@@ -17,6 +18,7 @@ import com.hiddenlayer.api.core.RetryInterceptor;
 import com.hiddenlayer.api.core.pagination.SyncPagingIterable;
 import com.hiddenlayer.api.errors.BadRequestError;
 import com.hiddenlayer.api.errors.ConflictError;
+import com.hiddenlayer.api.errors.ForbiddenError;
 import com.hiddenlayer.api.errors.InternalServerError;
 import com.hiddenlayer.api.errors.NotFoundError;
 import com.hiddenlayer.api.errors.PreconditionFailedError;
@@ -27,12 +29,12 @@ import com.hiddenlayer.api.resources.compliance.projects.requests.DeleteProjects
 import com.hiddenlayer.api.resources.compliance.projects.requests.GetProjectsRequest;
 import com.hiddenlayer.api.resources.compliance.projects.requests.ListProjectsRequest;
 import com.hiddenlayer.api.resources.compliance.projects.requests.UpdateProjectsRequest;
-import com.hiddenlayer.api.resources.compliance.projects.types.GetProjectsResponse;
 import com.hiddenlayer.api.resources.compliance.projects.types.ListProjectsResponse;
 import com.hiddenlayer.api.types.GetProjectItem;
 import com.hiddenlayer.api.types.ProjectId;
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import okhttp3.Call;
@@ -54,20 +56,32 @@ public class AsyncRawProjectsClient {
         this.clientOptions = clientOptions;
     }
 
+    /**
+     * To get more than one page, set <code>sort</code>. Then send only the <code>cursor</code> value from the response to get the next page.
+     */
     public CompletableFuture<BaseHiddenLayerClientHttpResponse<SyncPagingIterable<GetProjectItem>>> list() {
         return list(ListProjectsRequest.builder().build());
     }
 
+    /**
+     * To get more than one page, set <code>sort</code>. Then send only the <code>cursor</code> value from the response to get the next page.
+     */
     public CompletableFuture<BaseHiddenLayerClientHttpResponse<SyncPagingIterable<GetProjectItem>>> list(
             RequestOptions requestOptions) {
         return list(ListProjectsRequest.builder().build(), requestOptions);
     }
 
+    /**
+     * To get more than one page, set <code>sort</code>. Then send only the <code>cursor</code> value from the response to get the next page.
+     */
     public CompletableFuture<BaseHiddenLayerClientHttpResponse<SyncPagingIterable<GetProjectItem>>> list(
             ListProjectsRequest request) {
         return list(request, null);
     }
 
+    /**
+     * To get more than one page, set <code>sort</code>. Then send only the <code>cursor</code> value from the response to get the next page.
+     */
     public CompletableFuture<BaseHiddenLayerClientHttpResponse<SyncPagingIterable<GetProjectItem>>> list(
             ListProjectsRequest request, RequestOptions requestOptions) {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
@@ -77,8 +91,13 @@ public class AsyncRawProjectsClient {
             QueryStringMapper.addQueryParameter(
                     httpUrl, "name", request.getName().get(), false);
         }
-        if (request.getQ().isPresent()) {
-            QueryStringMapper.addQueryParameter(httpUrl, "q", request.getQ().get(), false);
+        if (request.getAlias().isPresent()) {
+            QueryStringMapper.addQueryParameter(
+                    httpUrl, "alias", request.getAlias().get(), false);
+        }
+        if (request.getRiskLevel().isPresent()) {
+            QueryStringMapper.addQueryParameter(
+                    httpUrl, "risk_level", request.getRiskLevel().get(), false);
         }
         if (request.getDefault().isPresent()) {
             QueryStringMapper.addQueryParameter(
@@ -177,6 +196,11 @@ public class AsyncRawProjectsClient {
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
+                            case 403:
+                                future.completeExceptionally(new ForbiddenError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
                             case 422:
                                 future.completeExceptionally(new UnprocessableEntityError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
@@ -222,28 +246,28 @@ public class AsyncRawProjectsClient {
     }
 
     /**
-     * Returns the new project ID; retrieve the project by ID to read its settings.
+     * Returns the new project ID. Get the project to read the ruleset, the policy, and the policy pack that the service assigned.
      */
     public CompletableFuture<BaseHiddenLayerClientHttpResponse<ProjectId>> create() {
         return create(CreateProjectsRequest.builder().build());
     }
 
     /**
-     * Returns the new project ID; retrieve the project by ID to read its settings.
+     * Returns the new project ID. Get the project to read the ruleset, the policy, and the policy pack that the service assigned.
      */
     public CompletableFuture<BaseHiddenLayerClientHttpResponse<ProjectId>> create(RequestOptions requestOptions) {
         return create(CreateProjectsRequest.builder().build(), requestOptions);
     }
 
     /**
-     * Returns the new project ID; retrieve the project by ID to read its settings.
+     * Returns the new project ID. Get the project to read the ruleset, the policy, and the policy pack that the service assigned.
      */
     public CompletableFuture<BaseHiddenLayerClientHttpResponse<ProjectId>> create(CreateProjectsRequest request) {
         return create(request, null);
     }
 
     /**
-     * Returns the new project ID; retrieve the project by ID to read its settings.
+     * Returns the new project ID. Get the project to read the ruleset, the policy, and the policy pack that the service assigned.
      */
     public CompletableFuture<BaseHiddenLayerClientHttpResponse<ProjectId>> create(
             CreateProjectsRequest request, RequestOptions requestOptions) {
@@ -303,6 +327,11 @@ public class AsyncRawProjectsClient {
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
+                            case 403:
+                                future.completeExceptionally(new ForbiddenError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
                             case 409:
                                 future.completeExceptionally(new ConflictError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
@@ -352,21 +381,21 @@ public class AsyncRawProjectsClient {
         return future;
     }
 
-    public CompletableFuture<BaseHiddenLayerClientHttpResponse<GetProjectsResponse>> get(String id) {
+    public CompletableFuture<BaseHiddenLayerClientHttpResponse<GetProjectItem>> get(String id) {
         return get(id, GetProjectsRequest.builder().build());
     }
 
-    public CompletableFuture<BaseHiddenLayerClientHttpResponse<GetProjectsResponse>> get(
+    public CompletableFuture<BaseHiddenLayerClientHttpResponse<GetProjectItem>> get(
             String id, RequestOptions requestOptions) {
         return get(id, GetProjectsRequest.builder().build(), requestOptions);
     }
 
-    public CompletableFuture<BaseHiddenLayerClientHttpResponse<GetProjectsResponse>> get(
+    public CompletableFuture<BaseHiddenLayerClientHttpResponse<GetProjectItem>> get(
             String id, GetProjectsRequest request) {
         return get(id, request, null);
     }
 
-    public CompletableFuture<BaseHiddenLayerClientHttpResponse<GetProjectsResponse>> get(
+    public CompletableFuture<BaseHiddenLayerClientHttpResponse<GetProjectItem>> get(
             String id, GetProjectsRequest request, RequestOptions requestOptions) {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
                 .newBuilder()
@@ -396,7 +425,7 @@ public class AsyncRawProjectsClient {
                                     requestOptions.getMaxRetries().get()))
                     .build();
         }
-        CompletableFuture<BaseHiddenLayerClientHttpResponse<GetProjectsResponse>> future = new CompletableFuture<>();
+        CompletableFuture<BaseHiddenLayerClientHttpResponse<GetProjectItem>> future = new CompletableFuture<>();
         RetryInterceptor.AsyncCall okhttpCall = RetryInterceptor.newAsyncCall(client, okhttpRequest);
         okhttpCall.enqueue(new Callback() {
             @Override
@@ -405,7 +434,7 @@ public class AsyncRawProjectsClient {
                     String responseBodyString = responseBody != null ? responseBody.string() : "{}";
                     if (response.isSuccessful()) {
                         future.complete(new BaseHiddenLayerClientHttpResponse<>(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, GetProjectsResponse.class),
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, GetProjectItem.class),
                                 response));
                         return;
                     }
@@ -413,6 +442,11 @@ public class AsyncRawProjectsClient {
                         switch (response.code()) {
                             case 400:
                                 future.completeExceptionally(new BadRequestError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                            case 403:
+                                future.completeExceptionally(new ForbiddenError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
@@ -461,14 +495,16 @@ public class AsyncRawProjectsClient {
     }
 
     /**
-     * Updates an existing project and returns its ID; retrieve the project by ID to read its settings. A missing project returns 404.
+     * Returns the project ID. The update replaces <code>project_alias</code>, <code>escalation_details</code>, and <code>risk_level</code>, so an omitted value of these fields becomes empty.
+     * An omitted <code>rule_set_id</code>, <code>policy_id</code>, <code>policy_pack_id</code>, or <code>monitor_mode</code> keeps its stored value.
      */
     public CompletableFuture<BaseHiddenLayerClientHttpResponse<ProjectId>> update(String id) {
         return update(id, UpdateProjectsRequest.builder().build());
     }
 
     /**
-     * Updates an existing project and returns its ID; retrieve the project by ID to read its settings. A missing project returns 404.
+     * Returns the project ID. The update replaces <code>project_alias</code>, <code>escalation_details</code>, and <code>risk_level</code>, so an omitted value of these fields becomes empty.
+     * An omitted <code>rule_set_id</code>, <code>policy_id</code>, <code>policy_pack_id</code>, or <code>monitor_mode</code> keeps its stored value.
      */
     public CompletableFuture<BaseHiddenLayerClientHttpResponse<ProjectId>> update(
             String id, RequestOptions requestOptions) {
@@ -476,7 +512,8 @@ public class AsyncRawProjectsClient {
     }
 
     /**
-     * Updates an existing project and returns its ID; retrieve the project by ID to read its settings. A missing project returns 404.
+     * Returns the project ID. The update replaces <code>project_alias</code>, <code>escalation_details</code>, and <code>risk_level</code>, so an omitted value of these fields becomes empty.
+     * An omitted <code>rule_set_id</code>, <code>policy_id</code>, <code>policy_pack_id</code>, or <code>monitor_mode</code> keeps its stored value.
      */
     public CompletableFuture<BaseHiddenLayerClientHttpResponse<ProjectId>> update(
             String id, UpdateProjectsRequest request) {
@@ -484,7 +521,8 @@ public class AsyncRawProjectsClient {
     }
 
     /**
-     * Updates an existing project and returns its ID; retrieve the project by ID to read its settings. A missing project returns 404.
+     * Returns the project ID. The update replaces <code>project_alias</code>, <code>escalation_details</code>, and <code>risk_level</code>, so an omitted value of these fields becomes empty.
+     * An omitted <code>rule_set_id</code>, <code>policy_id</code>, <code>policy_pack_id</code>, or <code>monitor_mode</code> keeps its stored value.
      */
     public CompletableFuture<BaseHiddenLayerClientHttpResponse<ProjectId>> update(
             String id, UpdateProjectsRequest request, RequestOptions requestOptions) {
@@ -549,6 +587,11 @@ public class AsyncRawProjectsClient {
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
+                            case 403:
+                                future.completeExceptionally(new ForbiddenError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
                             case 404:
                                 future.completeExceptionally(new NotFoundError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
@@ -608,19 +651,33 @@ public class AsyncRawProjectsClient {
         return future;
     }
 
-    public CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> delete(String id) {
+    /**
+     * A project ID that does not exist returns 200. An alias that does not exist returns 404.
+     */
+    public CompletableFuture<BaseHiddenLayerClientHttpResponse<Map<String, Object>>> delete(String id) {
         return delete(id, DeleteProjectsRequest.builder().build());
     }
 
-    public CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> delete(String id, RequestOptions requestOptions) {
+    /**
+     * A project ID that does not exist returns 200. An alias that does not exist returns 404.
+     */
+    public CompletableFuture<BaseHiddenLayerClientHttpResponse<Map<String, Object>>> delete(
+            String id, RequestOptions requestOptions) {
         return delete(id, DeleteProjectsRequest.builder().build(), requestOptions);
     }
 
-    public CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> delete(String id, DeleteProjectsRequest request) {
+    /**
+     * A project ID that does not exist returns 200. An alias that does not exist returns 404.
+     */
+    public CompletableFuture<BaseHiddenLayerClientHttpResponse<Map<String, Object>>> delete(
+            String id, DeleteProjectsRequest request) {
         return delete(id, request, null);
     }
 
-    public CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> delete(
+    /**
+     * A project ID that does not exist returns 200. An alias that does not exist returns 404.
+     */
+    public CompletableFuture<BaseHiddenLayerClientHttpResponse<Map<String, Object>>> delete(
             String id, DeleteProjectsRequest request, RequestOptions requestOptions) {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
                 .newBuilder()
@@ -653,21 +710,29 @@ public class AsyncRawProjectsClient {
                                     requestOptions.getMaxRetries().get()))
                     .build();
         }
-        CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> future = new CompletableFuture<>();
+        CompletableFuture<BaseHiddenLayerClientHttpResponse<Map<String, Object>>> future = new CompletableFuture<>();
         RetryInterceptor.AsyncCall okhttpCall = RetryInterceptor.newAsyncCall(client, okhttpRequest);
         okhttpCall.enqueue(new Callback() {
             @Override
             public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
                 try (ResponseBody responseBody = response.body()) {
+                    String responseBodyString = responseBody != null ? responseBody.string() : "{}";
                     if (response.isSuccessful()) {
-                        future.complete(new BaseHiddenLayerClientHttpResponse<>(null, response));
+                        future.complete(new BaseHiddenLayerClientHttpResponse<>(
+                                ObjectMappers.JSON_MAPPER.readValue(
+                                        responseBodyString, new TypeReference<Map<String, Object>>() {}),
+                                response));
                         return;
                     }
-                    String responseBodyString = responseBody != null ? responseBody.string() : "{}";
                     try {
                         switch (response.code()) {
                             case 400:
                                 future.completeExceptionally(new BadRequestError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                            case 403:
+                                future.completeExceptionally(new ForbiddenError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;

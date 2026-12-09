@@ -12,9 +12,11 @@ import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.hiddenlayer.api.core.ObjectMappers;
+import com.hiddenlayer.api.types.ListProjectsRequestAlias;
 import com.hiddenlayer.api.types.ListProjectsRequestName;
 import com.hiddenlayer.api.types.ListProjectsRequestPolicyId;
 import com.hiddenlayer.api.types.ListProjectsRequestPolicyPackId;
+import com.hiddenlayer.api.types.ListProjectsRequestRiskLevel;
 import com.hiddenlayer.api.types.ListProjectsRequestRuleSetId;
 import java.time.OffsetDateTime;
 import java.util.HashMap;
@@ -27,7 +29,9 @@ import java.util.Optional;
 public final class ListProjectsRequest {
     private final Optional<ListProjectsRequestName> name;
 
-    private final Optional<String> q;
+    private final Optional<ListProjectsRequestAlias> alias;
+
+    private final Optional<ListProjectsRequestRiskLevel> riskLevel;
 
     private final Optional<String> default_;
 
@@ -49,7 +53,8 @@ public final class ListProjectsRequest {
 
     private ListProjectsRequest(
             Optional<ListProjectsRequestName> name,
-            Optional<String> q,
+            Optional<ListProjectsRequestAlias> alias,
+            Optional<ListProjectsRequestRiskLevel> riskLevel,
             Optional<String> default_,
             Optional<ListProjectsRequestRuleSetId> ruleSetId,
             Optional<ListProjectsRequestPolicyId> policyId,
@@ -60,7 +65,8 @@ public final class ListProjectsRequest {
             Optional<OffsetDateTime> detectionCountStartAt,
             Map<String, Object> additionalProperties) {
         this.name = name;
-        this.q = q;
+        this.alias = alias;
+        this.riskLevel = riskLevel;
         this.default_ = default_;
         this.ruleSetId = ruleSetId;
         this.policyId = policyId;
@@ -73,7 +79,7 @@ public final class ListProjectsRequest {
     }
 
     /**
-     * @return filter by the name
+     * @return Filter by project name, without regard to case. <code>contains</code> matches a part of the name.
      */
     @JsonProperty("name")
     public Optional<ListProjectsRequestName> getName() {
@@ -81,15 +87,23 @@ public final class ListProjectsRequest {
     }
 
     /**
-     * @return Default search parameter for general searching
+     * @return Filter by project alias, without regard to case. <code>contains</code> matches a part of the alias.
      */
-    @JsonProperty("q")
-    public Optional<String> getQ() {
-        return q;
+    @JsonProperty("alias")
+    public Optional<ListProjectsRequestAlias> getAlias() {
+        return alias;
     }
 
     /**
-     * @return Return only the default project for the querying tenant
+     * @return Deprecated. Filter by risk level. For <code>in</code>, separate the values with commas in one parameter.
+     */
+    @JsonProperty("risk_level")
+    public Optional<ListProjectsRequestRiskLevel> getRiskLevel() {
+        return riskLevel;
+    }
+
+    /**
+     * @return Return only the default project of the tenant. The service uses the presence of this parameter and ignores its value.
      */
     @JsonProperty("default")
     public Optional<String> getDefault() {
@@ -97,7 +111,7 @@ public final class ListProjectsRequest {
     }
 
     /**
-     * @return filter by rule set ID
+     * @return Filter by ruleset ID. For <code>in</code>, separate the values with commas in one parameter.
      */
     @JsonProperty("rule_set_id")
     public Optional<ListProjectsRequestRuleSetId> getRuleSetId() {
@@ -105,7 +119,7 @@ public final class ListProjectsRequest {
     }
 
     /**
-     * @return filter by policy ID
+     * @return Filter by policy ID. For <code>in</code>, separate the values with commas in one parameter.
      */
     @JsonProperty("policy_id")
     public Optional<ListProjectsRequestPolicyId> getPolicyId() {
@@ -113,7 +127,7 @@ public final class ListProjectsRequest {
     }
 
     /**
-     * @return filter by policy pack ID
+     * @return Filter by policy pack ID. For <code>in</code>, separate the values with commas in one parameter.
      */
     @JsonProperty("policy_pack_id")
     public Optional<ListProjectsRequestPolicyPackId> getPolicyPackId() {
@@ -121,7 +135,7 @@ public final class ListProjectsRequest {
     }
 
     /**
-     * @return Limit the number of items returned
+     * @return The maximum number of projects in the page. A value of 0 or less gives the default value.
      */
     @JsonProperty("limit")
     public Optional<Integer> getLimit() {
@@ -129,7 +143,9 @@ public final class ListProjectsRequest {
     }
 
     /**
-     * @return Cursor for pagination, used to navigate through pages of results
+     * @return A <code>first</code>, <code>prev</code>, or <code>next</code> value from a previous response.
+     * The cursor keeps the filters, <code>sort</code>, and <code>limit</code> of the first request.
+     * In a request that has a cursor, the service ignores all other query parameters, except <code>default</code>.
      */
     @JsonProperty("cursor")
     public Optional<String> getCursor() {
@@ -137,7 +153,12 @@ public final class ListProjectsRequest {
     }
 
     /**
-     * @return allow sorting by name, modified_at or detection_count, ascending (+) or the default descending (-). detection_count is the number of the project's events from <code>POST /api/v2/events/query</code> with severity HIGH, MEDIUM or LOW between the response's <code>detection_count_start_at</code> and <code>detection_count_end_at</code>, 0 when it has none; ties sort by name, then project ID. Every page of one listing keeps the first page's window; a detection that arrives late but is dated inside it can still move a project between pages.
+     * @return Sort by <code>name</code>, <code>modified_at</code>, or <code>detection_count</code>. A <code>+</code> prefix sorts in ascending order. A <code>-</code> prefix or no prefix sorts in descending order.
+     * Without this parameter, the service sorts by name in ascending order.
+     * <code>detection_count</code> is the number of the project's events from <code>POST /api/v2/events/query</code> with severity HIGH, MEDIUM, or LOW between
+     * <code>detection_count_start_at</code> and <code>detection_count_end_at</code> in the response. A project with no events has a count of 0.
+     * Ties sort by name, then by project ID. Each page of one listing uses the window of the first page.
+     * A detection that arrives late, but has a time inside the window, can move a project to a different page.
      */
     @JsonProperty("sort")
     public Optional<String> getSort() {
@@ -145,7 +166,9 @@ public final class ListProjectsRequest {
     }
 
     /**
-     * @return Start of the detection_count window; used only when sorting by detection_count. Must not be in the future or more than 8 days ago; fractional seconds are dropped. Defaults to midnight UTC 6 days ago.
+     * @return The start of the <code>detection_count</code> window. The service uses this parameter only when it sorts by <code>detection_count</code>.
+     * The value must not be in the future or more than 8 days ago. The service removes fractional seconds.
+     * The default is midnight UTC 6 days ago.
      */
     @JsonProperty("detection_count_start_at")
     public Optional<OffsetDateTime> getDetectionCountStartAt() {
@@ -165,7 +188,8 @@ public final class ListProjectsRequest {
 
     private boolean equalTo(ListProjectsRequest other) {
         return name.equals(other.name)
-                && q.equals(other.q)
+                && alias.equals(other.alias)
+                && riskLevel.equals(other.riskLevel)
                 && default_.equals(other.default_)
                 && ruleSetId.equals(other.ruleSetId)
                 && policyId.equals(other.policyId)
@@ -180,7 +204,8 @@ public final class ListProjectsRequest {
     public int hashCode() {
         return Objects.hash(
                 this.name,
-                this.q,
+                this.alias,
+                this.riskLevel,
                 this.default_,
                 this.ruleSetId,
                 this.policyId,
@@ -204,7 +229,9 @@ public final class ListProjectsRequest {
     public static final class Builder {
         private Optional<ListProjectsRequestName> name = Optional.empty();
 
-        private Optional<String> q = Optional.empty();
+        private Optional<ListProjectsRequestAlias> alias = Optional.empty();
+
+        private Optional<ListProjectsRequestRiskLevel> riskLevel = Optional.empty();
 
         private Optional<String> default_ = Optional.empty();
 
@@ -228,7 +255,8 @@ public final class ListProjectsRequest {
 
         public Builder from(ListProjectsRequest other) {
             name(other.getName());
-            q(other.getQ());
+            alias(other.getAlias());
+            riskLevel(other.getRiskLevel());
             default_(other.getDefault());
             ruleSetId(other.getRuleSetId());
             policyId(other.getPolicyId());
@@ -241,7 +269,7 @@ public final class ListProjectsRequest {
         }
 
         /**
-         * <p>filter by the name</p>
+         * <p>Filter by project name, without regard to case. <code>contains</code> matches a part of the name.</p>
          */
         @JsonSetter(value = "name", nulls = Nulls.SKIP)
         public Builder name(Optional<ListProjectsRequestName> name) {
@@ -255,21 +283,35 @@ public final class ListProjectsRequest {
         }
 
         /**
-         * <p>Default search parameter for general searching</p>
+         * <p>Filter by project alias, without regard to case. <code>contains</code> matches a part of the alias.</p>
          */
-        @JsonSetter(value = "q", nulls = Nulls.SKIP)
-        public Builder q(Optional<String> q) {
-            this.q = q;
+        @JsonSetter(value = "alias", nulls = Nulls.SKIP)
+        public Builder alias(Optional<ListProjectsRequestAlias> alias) {
+            this.alias = alias;
             return this;
         }
 
-        public Builder q(String q) {
-            this.q = Optional.ofNullable(q);
+        public Builder alias(ListProjectsRequestAlias alias) {
+            this.alias = Optional.ofNullable(alias);
             return this;
         }
 
         /**
-         * <p>Return only the default project for the querying tenant</p>
+         * <p>Deprecated. Filter by risk level. For <code>in</code>, separate the values with commas in one parameter.</p>
+         */
+        @JsonSetter(value = "risk_level", nulls = Nulls.SKIP)
+        public Builder riskLevel(Optional<ListProjectsRequestRiskLevel> riskLevel) {
+            this.riskLevel = riskLevel;
+            return this;
+        }
+
+        public Builder riskLevel(ListProjectsRequestRiskLevel riskLevel) {
+            this.riskLevel = Optional.ofNullable(riskLevel);
+            return this;
+        }
+
+        /**
+         * <p>Return only the default project of the tenant. The service uses the presence of this parameter and ignores its value.</p>
          */
         @JsonSetter(value = "default", nulls = Nulls.SKIP)
         public Builder default_(Optional<String> default_) {
@@ -283,7 +325,7 @@ public final class ListProjectsRequest {
         }
 
         /**
-         * <p>filter by rule set ID</p>
+         * <p>Filter by ruleset ID. For <code>in</code>, separate the values with commas in one parameter.</p>
          */
         @JsonSetter(value = "rule_set_id", nulls = Nulls.SKIP)
         public Builder ruleSetId(Optional<ListProjectsRequestRuleSetId> ruleSetId) {
@@ -297,7 +339,7 @@ public final class ListProjectsRequest {
         }
 
         /**
-         * <p>filter by policy ID</p>
+         * <p>Filter by policy ID. For <code>in</code>, separate the values with commas in one parameter.</p>
          */
         @JsonSetter(value = "policy_id", nulls = Nulls.SKIP)
         public Builder policyId(Optional<ListProjectsRequestPolicyId> policyId) {
@@ -311,7 +353,7 @@ public final class ListProjectsRequest {
         }
 
         /**
-         * <p>filter by policy pack ID</p>
+         * <p>Filter by policy pack ID. For <code>in</code>, separate the values with commas in one parameter.</p>
          */
         @JsonSetter(value = "policy_pack_id", nulls = Nulls.SKIP)
         public Builder policyPackId(Optional<ListProjectsRequestPolicyPackId> policyPackId) {
@@ -325,7 +367,7 @@ public final class ListProjectsRequest {
         }
 
         /**
-         * <p>Limit the number of items returned</p>
+         * <p>The maximum number of projects in the page. A value of 0 or less gives the default value.</p>
          */
         @JsonSetter(value = "limit", nulls = Nulls.SKIP)
         public Builder limit(Optional<Integer> limit) {
@@ -339,7 +381,9 @@ public final class ListProjectsRequest {
         }
 
         /**
-         * <p>Cursor for pagination, used to navigate through pages of results</p>
+         * <p>A <code>first</code>, <code>prev</code>, or <code>next</code> value from a previous response.
+         * The cursor keeps the filters, <code>sort</code>, and <code>limit</code> of the first request.
+         * In a request that has a cursor, the service ignores all other query parameters, except <code>default</code>.</p>
          */
         @JsonSetter(value = "cursor", nulls = Nulls.SKIP)
         public Builder cursor(Optional<String> cursor) {
@@ -353,7 +397,12 @@ public final class ListProjectsRequest {
         }
 
         /**
-         * <p>allow sorting by name, modified_at or detection_count, ascending (+) or the default descending (-). detection_count is the number of the project's events from <code>POST /api/v2/events/query</code> with severity HIGH, MEDIUM or LOW between the response's <code>detection_count_start_at</code> and <code>detection_count_end_at</code>, 0 when it has none; ties sort by name, then project ID. Every page of one listing keeps the first page's window; a detection that arrives late but is dated inside it can still move a project between pages.</p>
+         * <p>Sort by <code>name</code>, <code>modified_at</code>, or <code>detection_count</code>. A <code>+</code> prefix sorts in ascending order. A <code>-</code> prefix or no prefix sorts in descending order.
+         * Without this parameter, the service sorts by name in ascending order.
+         * <code>detection_count</code> is the number of the project's events from <code>POST /api/v2/events/query</code> with severity HIGH, MEDIUM, or LOW between
+         * <code>detection_count_start_at</code> and <code>detection_count_end_at</code> in the response. A project with no events has a count of 0.
+         * Ties sort by name, then by project ID. Each page of one listing uses the window of the first page.
+         * A detection that arrives late, but has a time inside the window, can move a project to a different page.</p>
          */
         @JsonSetter(value = "sort", nulls = Nulls.SKIP)
         public Builder sort(Optional<String> sort) {
@@ -367,7 +416,9 @@ public final class ListProjectsRequest {
         }
 
         /**
-         * <p>Start of the detection_count window; used only when sorting by detection_count. Must not be in the future or more than 8 days ago; fractional seconds are dropped. Defaults to midnight UTC 6 days ago.</p>
+         * <p>The start of the <code>detection_count</code> window. The service uses this parameter only when it sorts by <code>detection_count</code>.
+         * The value must not be in the future or more than 8 days ago. The service removes fractional seconds.
+         * The default is midnight UTC 6 days ago.</p>
          */
         @JsonSetter(value = "detection_count_start_at", nulls = Nulls.SKIP)
         public Builder detectionCountStartAt(Optional<OffsetDateTime> detectionCountStartAt) {
@@ -383,7 +434,8 @@ public final class ListProjectsRequest {
         public ListProjectsRequest build() {
             return new ListProjectsRequest(
                     name,
-                    q,
+                    alias,
+                    riskLevel,
                     default_,
                     ruleSetId,
                     policyId,
@@ -398,7 +450,8 @@ public final class ListProjectsRequest {
         @JsonAnySetter
         private void putAdditionalPropertyFromJson(String key, Object value) {
             if (key.equalsIgnoreCase("name")
-                    || key.equalsIgnoreCase("q")
+                    || key.equalsIgnoreCase("alias")
+                    || key.equalsIgnoreCase("risk_level")
                     || key.equalsIgnoreCase("default")
                     || key.equalsIgnoreCase("rule_set_id")
                     || key.equalsIgnoreCase("policy_id")

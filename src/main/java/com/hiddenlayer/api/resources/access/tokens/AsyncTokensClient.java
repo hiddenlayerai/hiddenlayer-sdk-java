@@ -28,6 +28,8 @@ public class AsyncTokensClient {
 
     /**
      * Exchange a valid user access token for a short-lived JWT with minimal scopes. This endpoint is suitable for scenarios where a long-lived or broad-scope token is inappropriate. A typical use case is authenticating WebSocket connections, where the token may be passed via query parameters.
+     * <p>The short-lived token contains no permission scopes. It contains the tenant from the <code>X-Tenant-Id</code> header. The token has a default lifetime of 30 seconds.</p>
+     * <p>Only a user can call this operation. The operation returns 403 for a Static API Key. It returns 401 when the tenant does not exist.</p>
      */
     public CompletableFuture<ShortLivedTokenResponse> shortLived() {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<ShortLivedTokenResponse>> rawFuture =
@@ -43,6 +45,8 @@ public class AsyncTokensClient {
 
     /**
      * Exchange a valid user access token for a short-lived JWT with minimal scopes. This endpoint is suitable for scenarios where a long-lived or broad-scope token is inappropriate. A typical use case is authenticating WebSocket connections, where the token may be passed via query parameters.
+     * <p>The short-lived token contains no permission scopes. It contains the tenant from the <code>X-Tenant-Id</code> header. The token has a default lifetime of 30 seconds.</p>
+     * <p>Only a user can call this operation. The operation returns 403 for a Static API Key. It returns 401 when the tenant does not exist.</p>
      */
     public CompletableFuture<ShortLivedTokenResponse> shortLived(RequestOptions requestOptions) {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<ShortLivedTokenResponse>> rawFuture =

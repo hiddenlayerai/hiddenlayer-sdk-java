@@ -12,9 +12,9 @@ import com.hiddenlayer.api.resources.compliance.projects.requests.DeleteProjects
 import com.hiddenlayer.api.resources.compliance.projects.requests.GetProjectsRequest;
 import com.hiddenlayer.api.resources.compliance.projects.requests.ListProjectsRequest;
 import com.hiddenlayer.api.resources.compliance.projects.requests.UpdateProjectsRequest;
-import com.hiddenlayer.api.resources.compliance.projects.types.GetProjectsResponse;
 import com.hiddenlayer.api.types.GetProjectItem;
 import com.hiddenlayer.api.types.ProjectId;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 public class AsyncProjectsClient {
@@ -34,6 +34,9 @@ public class AsyncProjectsClient {
         return this.rawClient;
     }
 
+    /**
+     * To get more than one page, set <code>sort</code>. Then send only the <code>cursor</code> value from the response to get the next page.
+     */
     public CompletableFuture<SyncPagingIterable<GetProjectItem>> list() {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<SyncPagingIterable<GetProjectItem>>> rawFuture =
                 this.rawClient.list();
@@ -46,6 +49,9 @@ public class AsyncProjectsClient {
         return future;
     }
 
+    /**
+     * To get more than one page, set <code>sort</code>. Then send only the <code>cursor</code> value from the response to get the next page.
+     */
     public CompletableFuture<SyncPagingIterable<GetProjectItem>> list(RequestOptions requestOptions) {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<SyncPagingIterable<GetProjectItem>>> rawFuture =
                 this.rawClient.list(requestOptions);
@@ -58,6 +64,9 @@ public class AsyncProjectsClient {
         return future;
     }
 
+    /**
+     * To get more than one page, set <code>sort</code>. Then send only the <code>cursor</code> value from the response to get the next page.
+     */
     public CompletableFuture<SyncPagingIterable<GetProjectItem>> list(ListProjectsRequest request) {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<SyncPagingIterable<GetProjectItem>>> rawFuture =
                 this.rawClient.list(request);
@@ -70,6 +79,9 @@ public class AsyncProjectsClient {
         return future;
     }
 
+    /**
+     * To get more than one page, set <code>sort</code>. Then send only the <code>cursor</code> value from the response to get the next page.
+     */
     public CompletableFuture<SyncPagingIterable<GetProjectItem>> list(
             ListProjectsRequest request, RequestOptions requestOptions) {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<SyncPagingIterable<GetProjectItem>>> rawFuture =
@@ -84,7 +96,7 @@ public class AsyncProjectsClient {
     }
 
     /**
-     * Returns the new project ID; retrieve the project by ID to read its settings.
+     * Returns the new project ID. Get the project to read the ruleset, the policy, and the policy pack that the service assigned.
      */
     public CompletableFuture<ProjectId> create() {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<ProjectId>> rawFuture = this.rawClient.create();
@@ -98,7 +110,7 @@ public class AsyncProjectsClient {
     }
 
     /**
-     * Returns the new project ID; retrieve the project by ID to read its settings.
+     * Returns the new project ID. Get the project to read the ruleset, the policy, and the policy pack that the service assigned.
      */
     public CompletableFuture<ProjectId> create(RequestOptions requestOptions) {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<ProjectId>> rawFuture =
@@ -113,7 +125,7 @@ public class AsyncProjectsClient {
     }
 
     /**
-     * Returns the new project ID; retrieve the project by ID to read its settings.
+     * Returns the new project ID. Get the project to read the ruleset, the policy, and the policy pack that the service assigned.
      */
     public CompletableFuture<ProjectId> create(CreateProjectsRequest request) {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<ProjectId>> rawFuture = this.rawClient.create(request);
@@ -127,7 +139,7 @@ public class AsyncProjectsClient {
     }
 
     /**
-     * Returns the new project ID; retrieve the project by ID to read its settings.
+     * Returns the new project ID. Get the project to read the ruleset, the policy, and the policy pack that the service assigned.
      */
     public CompletableFuture<ProjectId> create(CreateProjectsRequest request, RequestOptions requestOptions) {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<ProjectId>> rawFuture =
@@ -141,9 +153,9 @@ public class AsyncProjectsClient {
         return future;
     }
 
-    public CompletableFuture<GetProjectsResponse> get(String id) {
-        CompletableFuture<BaseHiddenLayerClientHttpResponse<GetProjectsResponse>> rawFuture = this.rawClient.get(id);
-        CompletableFuture<GetProjectsResponse> future = rawFuture.thenApply(response -> response.body());
+    public CompletableFuture<GetProjectItem> get(String id) {
+        CompletableFuture<BaseHiddenLayerClientHttpResponse<GetProjectItem>> rawFuture = this.rawClient.get(id);
+        CompletableFuture<GetProjectItem> future = rawFuture.thenApply(response -> response.body());
         future.whenComplete((result_, throwable_) -> {
             if (future.isCancelled()) {
                 rawFuture.cancel(true);
@@ -152,10 +164,10 @@ public class AsyncProjectsClient {
         return future;
     }
 
-    public CompletableFuture<GetProjectsResponse> get(String id, RequestOptions requestOptions) {
-        CompletableFuture<BaseHiddenLayerClientHttpResponse<GetProjectsResponse>> rawFuture =
+    public CompletableFuture<GetProjectItem> get(String id, RequestOptions requestOptions) {
+        CompletableFuture<BaseHiddenLayerClientHttpResponse<GetProjectItem>> rawFuture =
                 this.rawClient.get(id, requestOptions);
-        CompletableFuture<GetProjectsResponse> future = rawFuture.thenApply(response -> response.body());
+        CompletableFuture<GetProjectItem> future = rawFuture.thenApply(response -> response.body());
         future.whenComplete((result_, throwable_) -> {
             if (future.isCancelled()) {
                 rawFuture.cancel(true);
@@ -164,10 +176,10 @@ public class AsyncProjectsClient {
         return future;
     }
 
-    public CompletableFuture<GetProjectsResponse> get(String id, GetProjectsRequest request) {
-        CompletableFuture<BaseHiddenLayerClientHttpResponse<GetProjectsResponse>> rawFuture =
+    public CompletableFuture<GetProjectItem> get(String id, GetProjectsRequest request) {
+        CompletableFuture<BaseHiddenLayerClientHttpResponse<GetProjectItem>> rawFuture =
                 this.rawClient.get(id, request);
-        CompletableFuture<GetProjectsResponse> future = rawFuture.thenApply(response -> response.body());
+        CompletableFuture<GetProjectItem> future = rawFuture.thenApply(response -> response.body());
         future.whenComplete((result_, throwable_) -> {
             if (future.isCancelled()) {
                 rawFuture.cancel(true);
@@ -176,11 +188,10 @@ public class AsyncProjectsClient {
         return future;
     }
 
-    public CompletableFuture<GetProjectsResponse> get(
-            String id, GetProjectsRequest request, RequestOptions requestOptions) {
-        CompletableFuture<BaseHiddenLayerClientHttpResponse<GetProjectsResponse>> rawFuture =
+    public CompletableFuture<GetProjectItem> get(String id, GetProjectsRequest request, RequestOptions requestOptions) {
+        CompletableFuture<BaseHiddenLayerClientHttpResponse<GetProjectItem>> rawFuture =
                 this.rawClient.get(id, request, requestOptions);
-        CompletableFuture<GetProjectsResponse> future = rawFuture.thenApply(response -> response.body());
+        CompletableFuture<GetProjectItem> future = rawFuture.thenApply(response -> response.body());
         future.whenComplete((result_, throwable_) -> {
             if (future.isCancelled()) {
                 rawFuture.cancel(true);
@@ -190,7 +201,8 @@ public class AsyncProjectsClient {
     }
 
     /**
-     * Updates an existing project and returns its ID; retrieve the project by ID to read its settings. A missing project returns 404.
+     * Returns the project ID. The update replaces <code>project_alias</code>, <code>escalation_details</code>, and <code>risk_level</code>, so an omitted value of these fields becomes empty.
+     * An omitted <code>rule_set_id</code>, <code>policy_id</code>, <code>policy_pack_id</code>, or <code>monitor_mode</code> keeps its stored value.
      */
     public CompletableFuture<ProjectId> update(String id) {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<ProjectId>> rawFuture = this.rawClient.update(id);
@@ -204,7 +216,8 @@ public class AsyncProjectsClient {
     }
 
     /**
-     * Updates an existing project and returns its ID; retrieve the project by ID to read its settings. A missing project returns 404.
+     * Returns the project ID. The update replaces <code>project_alias</code>, <code>escalation_details</code>, and <code>risk_level</code>, so an omitted value of these fields becomes empty.
+     * An omitted <code>rule_set_id</code>, <code>policy_id</code>, <code>policy_pack_id</code>, or <code>monitor_mode</code> keeps its stored value.
      */
     public CompletableFuture<ProjectId> update(String id, RequestOptions requestOptions) {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<ProjectId>> rawFuture =
@@ -219,7 +232,8 @@ public class AsyncProjectsClient {
     }
 
     /**
-     * Updates an existing project and returns its ID; retrieve the project by ID to read its settings. A missing project returns 404.
+     * Returns the project ID. The update replaces <code>project_alias</code>, <code>escalation_details</code>, and <code>risk_level</code>, so an omitted value of these fields becomes empty.
+     * An omitted <code>rule_set_id</code>, <code>policy_id</code>, <code>policy_pack_id</code>, or <code>monitor_mode</code> keeps its stored value.
      */
     public CompletableFuture<ProjectId> update(String id, UpdateProjectsRequest request) {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<ProjectId>> rawFuture = this.rawClient.update(id, request);
@@ -233,7 +247,8 @@ public class AsyncProjectsClient {
     }
 
     /**
-     * Updates an existing project and returns its ID; retrieve the project by ID to read its settings. A missing project returns 404.
+     * Returns the project ID. The update replaces <code>project_alias</code>, <code>escalation_details</code>, and <code>risk_level</code>, so an omitted value of these fields becomes empty.
+     * An omitted <code>rule_set_id</code>, <code>policy_id</code>, <code>policy_pack_id</code>, or <code>monitor_mode</code> keeps its stored value.
      */
     public CompletableFuture<ProjectId> update(
             String id, UpdateProjectsRequest request, RequestOptions requestOptions) {
@@ -248,9 +263,12 @@ public class AsyncProjectsClient {
         return future;
     }
 
-    public CompletableFuture<Void> delete(String id) {
-        CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> rawFuture = this.rawClient.delete(id);
-        CompletableFuture<Void> future = rawFuture.thenApply(response -> response.body());
+    /**
+     * A project ID that does not exist returns 200. An alias that does not exist returns 404.
+     */
+    public CompletableFuture<Map<String, Object>> delete(String id) {
+        CompletableFuture<BaseHiddenLayerClientHttpResponse<Map<String, Object>>> rawFuture = this.rawClient.delete(id);
+        CompletableFuture<Map<String, Object>> future = rawFuture.thenApply(response -> response.body());
         future.whenComplete((result_, throwable_) -> {
             if (future.isCancelled()) {
                 rawFuture.cancel(true);
@@ -259,10 +277,13 @@ public class AsyncProjectsClient {
         return future;
     }
 
-    public CompletableFuture<Void> delete(String id, RequestOptions requestOptions) {
-        CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> rawFuture =
+    /**
+     * A project ID that does not exist returns 200. An alias that does not exist returns 404.
+     */
+    public CompletableFuture<Map<String, Object>> delete(String id, RequestOptions requestOptions) {
+        CompletableFuture<BaseHiddenLayerClientHttpResponse<Map<String, Object>>> rawFuture =
                 this.rawClient.delete(id, requestOptions);
-        CompletableFuture<Void> future = rawFuture.thenApply(response -> response.body());
+        CompletableFuture<Map<String, Object>> future = rawFuture.thenApply(response -> response.body());
         future.whenComplete((result_, throwable_) -> {
             if (future.isCancelled()) {
                 rawFuture.cancel(true);
@@ -271,9 +292,13 @@ public class AsyncProjectsClient {
         return future;
     }
 
-    public CompletableFuture<Void> delete(String id, DeleteProjectsRequest request) {
-        CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> rawFuture = this.rawClient.delete(id, request);
-        CompletableFuture<Void> future = rawFuture.thenApply(response -> response.body());
+    /**
+     * A project ID that does not exist returns 200. An alias that does not exist returns 404.
+     */
+    public CompletableFuture<Map<String, Object>> delete(String id, DeleteProjectsRequest request) {
+        CompletableFuture<BaseHiddenLayerClientHttpResponse<Map<String, Object>>> rawFuture =
+                this.rawClient.delete(id, request);
+        CompletableFuture<Map<String, Object>> future = rawFuture.thenApply(response -> response.body());
         future.whenComplete((result_, throwable_) -> {
             if (future.isCancelled()) {
                 rawFuture.cancel(true);
@@ -282,10 +307,14 @@ public class AsyncProjectsClient {
         return future;
     }
 
-    public CompletableFuture<Void> delete(String id, DeleteProjectsRequest request, RequestOptions requestOptions) {
-        CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> rawFuture =
+    /**
+     * A project ID that does not exist returns 200. An alias that does not exist returns 404.
+     */
+    public CompletableFuture<Map<String, Object>> delete(
+            String id, DeleteProjectsRequest request, RequestOptions requestOptions) {
+        CompletableFuture<BaseHiddenLayerClientHttpResponse<Map<String, Object>>> rawFuture =
                 this.rawClient.delete(id, request, requestOptions);
-        CompletableFuture<Void> future = rawFuture.thenApply(response -> response.body());
+        CompletableFuture<Map<String, Object>> future = rawFuture.thenApply(response -> response.body());
         future.whenComplete((result_, throwable_) -> {
             if (future.isCancelled()) {
                 rawFuture.cancel(true);

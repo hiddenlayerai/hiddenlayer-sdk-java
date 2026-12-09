@@ -12,18 +12,14 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.hiddenlayer.api.core.Nullable;
-import com.hiddenlayer.api.core.NullableNonemptyFilter;
 import com.hiddenlayer.api.core.ObjectMappers;
-import com.hiddenlayer.api.types.AssetId;
 import com.hiddenlayer.api.types.IProjectAlias;
 import com.hiddenlayer.api.types.IProjectDetails;
 import com.hiddenlayer.api.types.ProjectDetailsEscalationDetails;
-import com.hiddenlayer.api.types.ProjectDetailsRiskLevel;
 import com.hiddenlayer.api.types.ProjectPolicyPack;
+import com.hiddenlayer.api.types.ProjectRiskLevel;
 import java.time.OffsetDateTime;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -33,11 +29,7 @@ import java.util.Optional;
 public final class UpdateProjectsRequest implements IProjectAlias, IProjectDetails {
     private final Optional<String> projectAlias;
 
-    private final Optional<Map<String, String>> tags;
-
     private final Optional<Map<String, String>> systemAnnotations;
-
-    private final Optional<List<AssetId>> assets;
 
     private final Optional<OffsetDateTime> createdAt;
 
@@ -59,11 +51,13 @@ public final class UpdateProjectsRequest implements IProjectAlias, IProjectDetai
 
     private final Optional<Boolean> monitorMode;
 
+    private final Optional<Boolean> isDefault;
+
     private final Optional<Boolean> isEditable;
 
     private final Optional<ProjectDetailsEscalationDetails> escalationDetails;
 
-    private final Optional<ProjectDetailsRiskLevel> riskLevel;
+    private final Optional<ProjectRiskLevel> riskLevel;
 
     private final Optional<String> ifUnmodifiedSince;
 
@@ -71,9 +65,7 @@ public final class UpdateProjectsRequest implements IProjectAlias, IProjectDetai
 
     private UpdateProjectsRequest(
             Optional<String> projectAlias,
-            Optional<Map<String, String>> tags,
             Optional<Map<String, String>> systemAnnotations,
-            Optional<List<AssetId>> assets,
             Optional<OffsetDateTime> createdAt,
             Optional<String> createdBy,
             Optional<OffsetDateTime> modifiedAt,
@@ -84,15 +76,14 @@ public final class UpdateProjectsRequest implements IProjectAlias, IProjectDetai
             Optional<String> policyPackId,
             Optional<ProjectPolicyPack> policyPack,
             Optional<Boolean> monitorMode,
+            Optional<Boolean> isDefault,
             Optional<Boolean> isEditable,
             Optional<ProjectDetailsEscalationDetails> escalationDetails,
-            Optional<ProjectDetailsRiskLevel> riskLevel,
+            Optional<ProjectRiskLevel> riskLevel,
             Optional<String> ifUnmodifiedSince,
             Map<String, Object> additionalProperties) {
         this.projectAlias = projectAlias;
-        this.tags = tags;
         this.systemAnnotations = systemAnnotations;
-        this.assets = assets;
         this.createdAt = createdAt;
         this.createdBy = createdBy;
         this.modifiedAt = modifiedAt;
@@ -103,6 +94,7 @@ public final class UpdateProjectsRequest implements IProjectAlias, IProjectDetai
         this.policyPackId = policyPackId;
         this.policyPack = policyPack;
         this.monitorMode = monitorMode;
+        this.isDefault = isDefault;
         this.isEditable = isEditable;
         this.escalationDetails = escalationDetails;
         this.riskLevel = riskLevel;
@@ -111,21 +103,13 @@ public final class UpdateProjectsRequest implements IProjectAlias, IProjectDetai
     }
 
     /**
-     * @return Alias to the project ID
+     * @return Alias to the project ID. An empty value means that the project has no alias.
+     * The alias cannot be the ID of a different project. On update, an omitted value removes the alias.
      */
     @JsonProperty("project_alias")
     @java.lang.Override
     public Optional<String> getProjectAlias() {
         return projectAlias;
-    }
-
-    /**
-     * @return Deprecated - use system_annotations to read system-assigned project metadata.
-     */
-    @JsonProperty("tags")
-    @java.lang.Override
-    public Optional<Map<String, String>> getTags() {
-        return tags;
     }
 
     /**
@@ -137,24 +121,18 @@ public final class UpdateProjectsRequest implements IProjectAlias, IProjectDetai
         return systemAnnotations;
     }
 
-    @JsonProperty("assets")
-    @java.lang.Override
-    public Optional<List<AssetId>> getAssets() {
-        return assets;
-    }
-
     @JsonProperty("created_at")
     @java.lang.Override
     public Optional<OffsetDateTime> getCreatedAt() {
         return createdAt;
     }
 
-    @JsonIgnore
+    /**
+     * @return The response omits this field when the service has no user ID for the creation.
+     */
+    @JsonProperty("created_by")
     @java.lang.Override
     public Optional<String> getCreatedBy() {
-        if (createdBy == null) {
-            return Optional.empty();
-        }
         return createdBy;
     }
 
@@ -164,12 +142,12 @@ public final class UpdateProjectsRequest implements IProjectAlias, IProjectDetai
         return modifiedAt;
     }
 
-    @JsonIgnore
+    /**
+     * @return The response omits this field when the service has no user ID for the last modification.
+     */
+    @JsonProperty("modified_by")
     @java.lang.Override
     public Optional<String> getModifiedBy() {
-        if (modifiedBy == null) {
-            return Optional.empty();
-        }
         return modifiedBy;
     }
 
@@ -181,8 +159,14 @@ public final class UpdateProjectsRequest implements IProjectAlias, IProjectDetai
 
     /**
      * @return Deprecated - use policy_pack_id to assign a project's ruleset and policy.
-     * When creating a project, omitting this  field causes the project to inherit the default project's ruleset unless the project has a selected policy pack (in which case the policy pack takes precedence).
-     * On update, supplying this field with policy_pack_id returns 422. Otherwise, rule_set_id and policy_id replace the stored assignment, and an omitted one keeps its stored value. If the result differs from the stored ruleset and policy, the project's policy pack is removed; if it matches, the pack is kept.
+     * On create, an omitted value gives the ruleset of the default project. On update, an omitted value keeps the stored ruleset.
+     * A request that has <code>policy_pack_id</code> ignores this field on create. On update, it returns 422.
+     * Without <code>policy_pack_id</code>, the service assigns a policy pack that has this ruleset and the policy of the project.
+     * It uses a tenant pack or a built-in pack with the same ruleset and policy, or it creates a CUSTOM pack.
+     * For the default project, the service changes the tenant's Default pack to the ruleset and the policy.
+     * The projects that use the Default pack also get the ruleset and the policy.
+     * A ruleset that the tenant cannot read returns 400.
+     * The response omits this field when the project has no ruleset.
      */
     @JsonProperty("rule_set_id")
     @java.lang.Override
@@ -192,8 +176,12 @@ public final class UpdateProjectsRequest implements IProjectAlias, IProjectDetai
 
     /**
      * @return Deprecated - use policy_pack_id to assign a project's ruleset and policy.
-     * On creation, omission inherits the default project's policy and returns 422 if no policy is available; a selected policy pack takes precedence over this field.
-     * On update, supplying this field with policy_pack_id returns 422. Otherwise, it is applied with or without rule_set_id, as described for rule_set_id; omission preserves the current policy.
+     * On create, an omitted value gives the policy of the default project. If no policy is available, the request returns 422.
+     * On update, an omitted value keeps the stored policy.
+     * A request that has <code>policy_pack_id</code> ignores this field on create. On update, it returns 422.
+     * The service assigns a policy pack for this policy and the ruleset of the project, as <code>rule_set_id</code> describes.
+     * A policy that the tenant cannot read returns 400.
+     * The response omits this field when the project has no policy.
      */
     @JsonProperty("policy_id")
     @java.lang.Override
@@ -202,11 +190,11 @@ public final class UpdateProjectsRequest implements IProjectAlias, IProjectDetai
     }
 
     /**
-     * @return Selecting a policy pack applies its ruleset and policy.
-     * On creation, a selected pack takes precedence over rule_set_id and policy_id. Omission inherits the default project's pack only when rule_set_id and policy_id are also omitted.
-     * On update, an explicit pack ID selects or switches packs and replaces the project's ruleset and policy with the pack's values. Supplying rule_set_id or policy_id alongside it returns 422.
-     * Supplying a rule_set_id or policy_id that differs from the stored value removes the project's pack. The tenant's default project always has a pack: when a change leaves it without one, the built-in Default pack is updated to its ruleset and policy and assigned to it, and projects assigned to the Default pack follow the same change.
-     * Omitting policy_pack_id, rule_set_id, and policy_id preserves the stored assignment.
+     * @return The policy pack sets the ruleset and the policy of the project.
+     * On create, this field has priority over <code>rule_set_id</code> and <code>policy_id</code>. A request without the three fields gives the policy pack of the default project.
+     * On update, this field replaces the ruleset and the policy with the values of the pack. A request without the three fields keeps the stored values.
+     * A policy pack that the tenant cannot read returns 422.
+     * The response omits this field when the project has no policy pack.
      */
     @JsonProperty("policy_pack_id")
     @java.lang.Override
@@ -231,12 +219,25 @@ public final class UpdateProjectsRequest implements IProjectAlias, IProjectDetai
         return monitorMode;
     }
 
+    /**
+     * @return In a request, <code>true</code> makes the project the default project of the tenant, and <code>false</code> has no effect.
+     * In a response, the value shows whether the project is the default project of the tenant.
+     */
+    @JsonProperty("is_default")
+    @java.lang.Override
+    public Optional<Boolean> getIsDefault() {
+        return isDefault;
+    }
+
     @JsonProperty("is_editable")
     @java.lang.Override
     public Optional<Boolean> getIsEditable() {
         return isEditable;
     }
 
+    /**
+     * @return On update, an omitted object removes the stored values.
+     */
     @JsonProperty("escalation_details")
     public Optional<ProjectDetailsEscalationDetails> getEscalationDetails() {
         return escalationDetails;
@@ -244,9 +245,11 @@ public final class UpdateProjectsRequest implements IProjectAlias, IProjectDetai
 
     /**
      * @return Deprecated - this field will be removed. Do not send it, and do not depend on it in responses.
+     * On update, an omitted value removes the stored value. The response omits this field when the project has no risk level.
      */
     @JsonProperty("risk_level")
-    public Optional<ProjectDetailsRiskLevel> getRiskLevel() {
+    @java.lang.Override
+    public Optional<ProjectRiskLevel> getRiskLevel() {
         return riskLevel;
     }
 
@@ -263,18 +266,6 @@ public final class UpdateProjectsRequest implements IProjectAlias, IProjectDetai
         return ifUnmodifiedSince;
     }
 
-    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
-    @JsonProperty("created_by")
-    private Optional<String> _getCreatedBy() {
-        return createdBy;
-    }
-
-    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
-    @JsonProperty("modified_by")
-    private Optional<String> _getModifiedBy() {
-        return modifiedBy;
-    }
-
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -288,9 +279,7 @@ public final class UpdateProjectsRequest implements IProjectAlias, IProjectDetai
 
     private boolean equalTo(UpdateProjectsRequest other) {
         return projectAlias.equals(other.projectAlias)
-                && tags.equals(other.tags)
                 && systemAnnotations.equals(other.systemAnnotations)
-                && assets.equals(other.assets)
                 && createdAt.equals(other.createdAt)
                 && createdBy.equals(other.createdBy)
                 && modifiedAt.equals(other.modifiedAt)
@@ -301,6 +290,7 @@ public final class UpdateProjectsRequest implements IProjectAlias, IProjectDetai
                 && policyPackId.equals(other.policyPackId)
                 && policyPack.equals(other.policyPack)
                 && monitorMode.equals(other.monitorMode)
+                && isDefault.equals(other.isDefault)
                 && isEditable.equals(other.isEditable)
                 && escalationDetails.equals(other.escalationDetails)
                 && riskLevel.equals(other.riskLevel)
@@ -311,9 +301,7 @@ public final class UpdateProjectsRequest implements IProjectAlias, IProjectDetai
     public int hashCode() {
         return Objects.hash(
                 this.projectAlias,
-                this.tags,
                 this.systemAnnotations,
-                this.assets,
                 this.createdAt,
                 this.createdBy,
                 this.modifiedAt,
@@ -324,6 +312,7 @@ public final class UpdateProjectsRequest implements IProjectAlias, IProjectDetai
                 this.policyPackId,
                 this.policyPack,
                 this.monitorMode,
+                this.isDefault,
                 this.isEditable,
                 this.escalationDetails,
                 this.riskLevel,
@@ -343,11 +332,7 @@ public final class UpdateProjectsRequest implements IProjectAlias, IProjectDetai
     public static final class Builder {
         private Optional<String> projectAlias = Optional.empty();
 
-        private Optional<Map<String, String>> tags = Optional.empty();
-
         private Optional<Map<String, String>> systemAnnotations = Optional.empty();
-
-        private Optional<List<AssetId>> assets = Optional.empty();
 
         private Optional<OffsetDateTime> createdAt = Optional.empty();
 
@@ -369,11 +354,13 @@ public final class UpdateProjectsRequest implements IProjectAlias, IProjectDetai
 
         private Optional<Boolean> monitorMode = Optional.empty();
 
+        private Optional<Boolean> isDefault = Optional.empty();
+
         private Optional<Boolean> isEditable = Optional.empty();
 
         private Optional<ProjectDetailsEscalationDetails> escalationDetails = Optional.empty();
 
-        private Optional<ProjectDetailsRiskLevel> riskLevel = Optional.empty();
+        private Optional<ProjectRiskLevel> riskLevel = Optional.empty();
 
         private Optional<String> ifUnmodifiedSince = Optional.empty();
 
@@ -383,9 +370,7 @@ public final class UpdateProjectsRequest implements IProjectAlias, IProjectDetai
 
         public Builder from(UpdateProjectsRequest other) {
             projectAlias(other.getProjectAlias());
-            tags(other.getTags());
             systemAnnotations(other.getSystemAnnotations());
-            assets(other.getAssets());
             createdAt(other.getCreatedAt());
             createdBy(other.getCreatedBy());
             modifiedAt(other.getModifiedAt());
@@ -396,6 +381,7 @@ public final class UpdateProjectsRequest implements IProjectAlias, IProjectDetai
             policyPackId(other.getPolicyPackId());
             policyPack(other.getPolicyPack());
             monitorMode(other.getMonitorMode());
+            isDefault(other.getIsDefault());
             isEditable(other.getIsEditable());
             escalationDetails(other.getEscalationDetails());
             riskLevel(other.getRiskLevel());
@@ -404,7 +390,8 @@ public final class UpdateProjectsRequest implements IProjectAlias, IProjectDetai
         }
 
         /**
-         * <p>Alias to the project ID</p>
+         * <p>Alias to the project ID. An empty value means that the project has no alias.
+         * The alias cannot be the ID of a different project. On update, an omitted value removes the alias.</p>
          */
         @JsonSetter(value = "project_alias", nulls = Nulls.SKIP)
         public Builder projectAlias(Optional<String> projectAlias) {
@@ -414,20 +401,6 @@ public final class UpdateProjectsRequest implements IProjectAlias, IProjectDetai
 
         public Builder projectAlias(String projectAlias) {
             this.projectAlias = Optional.ofNullable(projectAlias);
-            return this;
-        }
-
-        /**
-         * <p>Deprecated - use system_annotations to read system-assigned project metadata.</p>
-         */
-        @JsonSetter(value = "tags", nulls = Nulls.SKIP)
-        public Builder tags(Optional<Map<String, String>> tags) {
-            this.tags = tags;
-            return this;
-        }
-
-        public Builder tags(Map<String, String> tags) {
-            this.tags = Optional.ofNullable(tags);
             return this;
         }
 
@@ -445,17 +418,6 @@ public final class UpdateProjectsRequest implements IProjectAlias, IProjectDetai
             return this;
         }
 
-        @JsonSetter(value = "assets", nulls = Nulls.SKIP)
-        public Builder assets(Optional<List<AssetId>> assets) {
-            this.assets = assets;
-            return this;
-        }
-
-        public Builder assets(List<AssetId> assets) {
-            this.assets = Optional.ofNullable(assets);
-            return this;
-        }
-
         @JsonSetter(value = "created_at", nulls = Nulls.SKIP)
         public Builder createdAt(Optional<OffsetDateTime> createdAt) {
             this.createdAt = createdAt;
@@ -467,6 +429,9 @@ public final class UpdateProjectsRequest implements IProjectAlias, IProjectDetai
             return this;
         }
 
+        /**
+         * <p>The response omits this field when the service has no user ID for the creation.</p>
+         */
         @JsonSetter(value = "created_by", nulls = Nulls.SKIP)
         public Builder createdBy(Optional<String> createdBy) {
             this.createdBy = createdBy;
@@ -475,17 +440,6 @@ public final class UpdateProjectsRequest implements IProjectAlias, IProjectDetai
 
         public Builder createdBy(String createdBy) {
             this.createdBy = Optional.ofNullable(createdBy);
-            return this;
-        }
-
-        public Builder createdBy(Nullable<String> createdBy) {
-            if (createdBy.isNull()) {
-                this.createdBy = null;
-            } else if (createdBy.isEmpty()) {
-                this.createdBy = Optional.empty();
-            } else {
-                this.createdBy = Optional.of(createdBy.get());
-            }
             return this;
         }
 
@@ -500,6 +454,9 @@ public final class UpdateProjectsRequest implements IProjectAlias, IProjectDetai
             return this;
         }
 
+        /**
+         * <p>The response omits this field when the service has no user ID for the last modification.</p>
+         */
         @JsonSetter(value = "modified_by", nulls = Nulls.SKIP)
         public Builder modifiedBy(Optional<String> modifiedBy) {
             this.modifiedBy = modifiedBy;
@@ -508,17 +465,6 @@ public final class UpdateProjectsRequest implements IProjectAlias, IProjectDetai
 
         public Builder modifiedBy(String modifiedBy) {
             this.modifiedBy = Optional.ofNullable(modifiedBy);
-            return this;
-        }
-
-        public Builder modifiedBy(Nullable<String> modifiedBy) {
-            if (modifiedBy.isNull()) {
-                this.modifiedBy = null;
-            } else if (modifiedBy.isEmpty()) {
-                this.modifiedBy = Optional.empty();
-            } else {
-                this.modifiedBy = Optional.of(modifiedBy.get());
-            }
             return this;
         }
 
@@ -535,8 +481,14 @@ public final class UpdateProjectsRequest implements IProjectAlias, IProjectDetai
 
         /**
          * <p>Deprecated - use policy_pack_id to assign a project's ruleset and policy.
-         * When creating a project, omitting this  field causes the project to inherit the default project's ruleset unless the project has a selected policy pack (in which case the policy pack takes precedence).
-         * On update, supplying this field with policy_pack_id returns 422. Otherwise, rule_set_id and policy_id replace the stored assignment, and an omitted one keeps its stored value. If the result differs from the stored ruleset and policy, the project's policy pack is removed; if it matches, the pack is kept.</p>
+         * On create, an omitted value gives the ruleset of the default project. On update, an omitted value keeps the stored ruleset.
+         * A request that has <code>policy_pack_id</code> ignores this field on create. On update, it returns 422.
+         * Without <code>policy_pack_id</code>, the service assigns a policy pack that has this ruleset and the policy of the project.
+         * It uses a tenant pack or a built-in pack with the same ruleset and policy, or it creates a CUSTOM pack.
+         * For the default project, the service changes the tenant's Default pack to the ruleset and the policy.
+         * The projects that use the Default pack also get the ruleset and the policy.
+         * A ruleset that the tenant cannot read returns 400.
+         * The response omits this field when the project has no ruleset.</p>
          */
         @JsonSetter(value = "rule_set_id", nulls = Nulls.SKIP)
         public Builder ruleSetId(Optional<String> ruleSetId) {
@@ -551,8 +503,12 @@ public final class UpdateProjectsRequest implements IProjectAlias, IProjectDetai
 
         /**
          * <p>Deprecated - use policy_pack_id to assign a project's ruleset and policy.
-         * On creation, omission inherits the default project's policy and returns 422 if no policy is available; a selected policy pack takes precedence over this field.
-         * On update, supplying this field with policy_pack_id returns 422. Otherwise, it is applied with or without rule_set_id, as described for rule_set_id; omission preserves the current policy.</p>
+         * On create, an omitted value gives the policy of the default project. If no policy is available, the request returns 422.
+         * On update, an omitted value keeps the stored policy.
+         * A request that has <code>policy_pack_id</code> ignores this field on create. On update, it returns 422.
+         * The service assigns a policy pack for this policy and the ruleset of the project, as <code>rule_set_id</code> describes.
+         * A policy that the tenant cannot read returns 400.
+         * The response omits this field when the project has no policy.</p>
          */
         @JsonSetter(value = "policy_id", nulls = Nulls.SKIP)
         public Builder policyId(Optional<String> policyId) {
@@ -566,11 +522,11 @@ public final class UpdateProjectsRequest implements IProjectAlias, IProjectDetai
         }
 
         /**
-         * <p>Selecting a policy pack applies its ruleset and policy.
-         * On creation, a selected pack takes precedence over rule_set_id and policy_id. Omission inherits the default project's pack only when rule_set_id and policy_id are also omitted.
-         * On update, an explicit pack ID selects or switches packs and replaces the project's ruleset and policy with the pack's values. Supplying rule_set_id or policy_id alongside it returns 422.
-         * Supplying a rule_set_id or policy_id that differs from the stored value removes the project's pack. The tenant's default project always has a pack: when a change leaves it without one, the built-in Default pack is updated to its ruleset and policy and assigned to it, and projects assigned to the Default pack follow the same change.
-         * Omitting policy_pack_id, rule_set_id, and policy_id preserves the stored assignment.</p>
+         * <p>The policy pack sets the ruleset and the policy of the project.
+         * On create, this field has priority over <code>rule_set_id</code> and <code>policy_id</code>. A request without the three fields gives the policy pack of the default project.
+         * On update, this field replaces the ruleset and the policy with the values of the pack. A request without the three fields keeps the stored values.
+         * A policy pack that the tenant cannot read returns 422.
+         * The response omits this field when the project has no policy pack.</p>
          */
         @JsonSetter(value = "policy_pack_id", nulls = Nulls.SKIP)
         public Builder policyPackId(Optional<String> policyPackId) {
@@ -610,6 +566,21 @@ public final class UpdateProjectsRequest implements IProjectAlias, IProjectDetai
             return this;
         }
 
+        /**
+         * <p>In a request, <code>true</code> makes the project the default project of the tenant, and <code>false</code> has no effect.
+         * In a response, the value shows whether the project is the default project of the tenant.</p>
+         */
+        @JsonSetter(value = "is_default", nulls = Nulls.SKIP)
+        public Builder isDefault(Optional<Boolean> isDefault) {
+            this.isDefault = isDefault;
+            return this;
+        }
+
+        public Builder isDefault(Boolean isDefault) {
+            this.isDefault = Optional.ofNullable(isDefault);
+            return this;
+        }
+
         @JsonSetter(value = "is_editable", nulls = Nulls.SKIP)
         public Builder isEditable(Optional<Boolean> isEditable) {
             this.isEditable = isEditable;
@@ -621,6 +592,9 @@ public final class UpdateProjectsRequest implements IProjectAlias, IProjectDetai
             return this;
         }
 
+        /**
+         * <p>On update, an omitted object removes the stored values.</p>
+         */
         @JsonSetter(value = "escalation_details", nulls = Nulls.SKIP)
         public Builder escalationDetails(Optional<ProjectDetailsEscalationDetails> escalationDetails) {
             this.escalationDetails = escalationDetails;
@@ -633,15 +607,16 @@ public final class UpdateProjectsRequest implements IProjectAlias, IProjectDetai
         }
 
         /**
-         * <p>Deprecated - this field will be removed. Do not send it, and do not depend on it in responses.</p>
+         * <p>Deprecated - this field will be removed. Do not send it, and do not depend on it in responses.
+         * On update, an omitted value removes the stored value. The response omits this field when the project has no risk level.</p>
          */
         @JsonSetter(value = "risk_level", nulls = Nulls.SKIP)
-        public Builder riskLevel(Optional<ProjectDetailsRiskLevel> riskLevel) {
+        public Builder riskLevel(Optional<ProjectRiskLevel> riskLevel) {
             this.riskLevel = riskLevel;
             return this;
         }
 
-        public Builder riskLevel(ProjectDetailsRiskLevel riskLevel) {
+        public Builder riskLevel(ProjectRiskLevel riskLevel) {
             this.riskLevel = Optional.ofNullable(riskLevel);
             return this;
         }
@@ -667,9 +642,7 @@ public final class UpdateProjectsRequest implements IProjectAlias, IProjectDetai
         public UpdateProjectsRequest build() {
             return new UpdateProjectsRequest(
                     projectAlias,
-                    tags,
                     systemAnnotations,
-                    assets,
                     createdAt,
                     createdBy,
                     modifiedAt,
@@ -680,6 +653,7 @@ public final class UpdateProjectsRequest implements IProjectAlias, IProjectDetai
                     policyPackId,
                     policyPack,
                     monitorMode,
+                    isDefault,
                     isEditable,
                     escalationDetails,
                     riskLevel,
@@ -690,9 +664,7 @@ public final class UpdateProjectsRequest implements IProjectAlias, IProjectDetai
         @JsonAnySetter
         private void putAdditionalPropertyFromJson(String key, Object value) {
             if (key.equalsIgnoreCase("project_alias")
-                    || key.equalsIgnoreCase("tags")
                     || key.equalsIgnoreCase("system_annotations")
-                    || key.equalsIgnoreCase("assets")
                     || key.equalsIgnoreCase("created_at")
                     || key.equalsIgnoreCase("created_by")
                     || key.equalsIgnoreCase("modified_at")
@@ -703,6 +675,7 @@ public final class UpdateProjectsRequest implements IProjectAlias, IProjectDetai
                     || key.equalsIgnoreCase("policy_pack_id")
                     || key.equalsIgnoreCase("policy_pack")
                     || key.equalsIgnoreCase("monitor_mode")
+                    || key.equalsIgnoreCase("is_default")
                     || key.equalsIgnoreCase("is_editable")
                     || key.equalsIgnoreCase("escalation_details")
                     || key.equalsIgnoreCase("risk_level")) {

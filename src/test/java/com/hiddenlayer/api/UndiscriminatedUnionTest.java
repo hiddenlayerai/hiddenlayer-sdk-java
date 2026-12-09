@@ -7,13 +7,31 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.hiddenlayer.api.core.ObjectMappers;
 import com.hiddenlayer.api.types.FileDetailsV3FileTypeDetails;
+import com.hiddenlayer.api.types.ForbiddenErrorBody;
+import com.hiddenlayer.api.types.ForbiddenErrorModel;
 import com.hiddenlayer.api.types.GgufFileAttributes;
+import com.hiddenlayer.api.types.ServiceError;
 import com.hiddenlayer.api.types.TriageIssuePatch;
 import com.hiddenlayer.api.types.TriageIssuePatchSeverity;
 import com.hiddenlayer.api.types.TriageIssuePatchStatus;
 import org.junit.jupiter.api.Test;
 
 public final class UndiscriminatedUnionTest {
+    @Test
+    public void testForbiddenErrorBody_ForbiddenErrorModel() throws Exception {
+        String json = "{\"detail\":\"test\"}";
+        ForbiddenErrorBody union = ObjectMappers.JSON_MAPPER.readValue(json, ForbiddenErrorBody.class);
+        assertTrue(
+                union.get() instanceof ForbiddenErrorModel, "Expected ForbiddenErrorModel but got different variant");
+    }
+
+    @Test
+    public void testForbiddenErrorBody_ServiceError() throws Exception {
+        String json = "{\"error\":\"test\"}";
+        ForbiddenErrorBody union = ObjectMappers.JSON_MAPPER.readValue(json, ForbiddenErrorBody.class);
+        assertTrue(union.get() instanceof ServiceError, "Expected ServiceError but got different variant");
+    }
+
     @Test
     public void testTriageIssuePatch_TriageIssuePatchStatus() throws Exception {
         String json = "{\"status\":{}}";

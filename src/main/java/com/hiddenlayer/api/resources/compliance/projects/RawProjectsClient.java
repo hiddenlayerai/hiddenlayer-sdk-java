@@ -4,6 +4,7 @@
 package com.hiddenlayer.api.resources.compliance.projects;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.hiddenlayer.api.core.BaseHiddenLayerClientHttpResponse;
 import com.hiddenlayer.api.core.BodyProperties;
 import com.hiddenlayer.api.core.ClientOptions;
@@ -17,6 +18,7 @@ import com.hiddenlayer.api.core.RetryInterceptor;
 import com.hiddenlayer.api.core.pagination.SyncPagingIterable;
 import com.hiddenlayer.api.errors.BadRequestError;
 import com.hiddenlayer.api.errors.ConflictError;
+import com.hiddenlayer.api.errors.ForbiddenError;
 import com.hiddenlayer.api.errors.InternalServerError;
 import com.hiddenlayer.api.errors.NotFoundError;
 import com.hiddenlayer.api.errors.PreconditionFailedError;
@@ -27,12 +29,12 @@ import com.hiddenlayer.api.resources.compliance.projects.requests.DeleteProjects
 import com.hiddenlayer.api.resources.compliance.projects.requests.GetProjectsRequest;
 import com.hiddenlayer.api.resources.compliance.projects.requests.ListProjectsRequest;
 import com.hiddenlayer.api.resources.compliance.projects.requests.UpdateProjectsRequest;
-import com.hiddenlayer.api.resources.compliance.projects.types.GetProjectsResponse;
 import com.hiddenlayer.api.resources.compliance.projects.types.ListProjectsResponse;
 import com.hiddenlayer.api.types.GetProjectItem;
 import com.hiddenlayer.api.types.ProjectId;
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 import okhttp3.Headers;
 import okhttp3.HttpUrl;
 import okhttp3.MediaType;
@@ -49,18 +51,30 @@ public class RawProjectsClient {
         this.clientOptions = clientOptions;
     }
 
+    /**
+     * To get more than one page, set <code>sort</code>. Then send only the <code>cursor</code> value from the response to get the next page.
+     */
     public BaseHiddenLayerClientHttpResponse<SyncPagingIterable<GetProjectItem>> list() {
         return list(ListProjectsRequest.builder().build());
     }
 
+    /**
+     * To get more than one page, set <code>sort</code>. Then send only the <code>cursor</code> value from the response to get the next page.
+     */
     public BaseHiddenLayerClientHttpResponse<SyncPagingIterable<GetProjectItem>> list(RequestOptions requestOptions) {
         return list(ListProjectsRequest.builder().build(), requestOptions);
     }
 
+    /**
+     * To get more than one page, set <code>sort</code>. Then send only the <code>cursor</code> value from the response to get the next page.
+     */
     public BaseHiddenLayerClientHttpResponse<SyncPagingIterable<GetProjectItem>> list(ListProjectsRequest request) {
         return list(request, null);
     }
 
+    /**
+     * To get more than one page, set <code>sort</code>. Then send only the <code>cursor</code> value from the response to get the next page.
+     */
     public BaseHiddenLayerClientHttpResponse<SyncPagingIterable<GetProjectItem>> list(
             ListProjectsRequest request, RequestOptions requestOptions) {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
@@ -70,8 +84,13 @@ public class RawProjectsClient {
             QueryStringMapper.addQueryParameter(
                     httpUrl, "name", request.getName().get(), false);
         }
-        if (request.getQ().isPresent()) {
-            QueryStringMapper.addQueryParameter(httpUrl, "q", request.getQ().get(), false);
+        if (request.getAlias().isPresent()) {
+            QueryStringMapper.addQueryParameter(
+                    httpUrl, "alias", request.getAlias().get(), false);
+        }
+        if (request.getRiskLevel().isPresent()) {
+            QueryStringMapper.addQueryParameter(
+                    httpUrl, "risk_level", request.getRiskLevel().get(), false);
         }
         if (request.getDefault().isPresent()) {
             QueryStringMapper.addQueryParameter(
@@ -156,6 +175,9 @@ public class RawProjectsClient {
                     case 400:
                         throw new BadRequestError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                    case 403:
+                        throw new ForbiddenError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 422:
                         throw new UnprocessableEntityError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
@@ -180,28 +202,28 @@ public class RawProjectsClient {
     }
 
     /**
-     * Returns the new project ID; retrieve the project by ID to read its settings.
+     * Returns the new project ID. Get the project to read the ruleset, the policy, and the policy pack that the service assigned.
      */
     public BaseHiddenLayerClientHttpResponse<ProjectId> create() {
         return create(CreateProjectsRequest.builder().build());
     }
 
     /**
-     * Returns the new project ID; retrieve the project by ID to read its settings.
+     * Returns the new project ID. Get the project to read the ruleset, the policy, and the policy pack that the service assigned.
      */
     public BaseHiddenLayerClientHttpResponse<ProjectId> create(RequestOptions requestOptions) {
         return create(CreateProjectsRequest.builder().build(), requestOptions);
     }
 
     /**
-     * Returns the new project ID; retrieve the project by ID to read its settings.
+     * Returns the new project ID. Get the project to read the ruleset, the policy, and the policy pack that the service assigned.
      */
     public BaseHiddenLayerClientHttpResponse<ProjectId> create(CreateProjectsRequest request) {
         return create(request, null);
     }
 
     /**
-     * Returns the new project ID; retrieve the project by ID to read its settings.
+     * Returns the new project ID. Get the project to read the ruleset, the policy, and the policy pack that the service assigned.
      */
     public BaseHiddenLayerClientHttpResponse<ProjectId> create(
             CreateProjectsRequest request, RequestOptions requestOptions) {
@@ -254,6 +276,9 @@ public class RawProjectsClient {
                     case 400:
                         throw new BadRequestError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                    case 403:
+                        throw new ForbiddenError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 409:
                         throw new ConflictError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
@@ -280,19 +305,19 @@ public class RawProjectsClient {
         }
     }
 
-    public BaseHiddenLayerClientHttpResponse<GetProjectsResponse> get(String id) {
+    public BaseHiddenLayerClientHttpResponse<GetProjectItem> get(String id) {
         return get(id, GetProjectsRequest.builder().build());
     }
 
-    public BaseHiddenLayerClientHttpResponse<GetProjectsResponse> get(String id, RequestOptions requestOptions) {
+    public BaseHiddenLayerClientHttpResponse<GetProjectItem> get(String id, RequestOptions requestOptions) {
         return get(id, GetProjectsRequest.builder().build(), requestOptions);
     }
 
-    public BaseHiddenLayerClientHttpResponse<GetProjectsResponse> get(String id, GetProjectsRequest request) {
+    public BaseHiddenLayerClientHttpResponse<GetProjectItem> get(String id, GetProjectsRequest request) {
         return get(id, request, null);
     }
 
-    public BaseHiddenLayerClientHttpResponse<GetProjectsResponse> get(
+    public BaseHiddenLayerClientHttpResponse<GetProjectItem> get(
             String id, GetProjectsRequest request, RequestOptions requestOptions) {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
                 .newBuilder()
@@ -327,12 +352,15 @@ public class RawProjectsClient {
             String responseBodyString = responseBody != null ? responseBody.string() : "{}";
             if (response.isSuccessful()) {
                 return new BaseHiddenLayerClientHttpResponse<>(
-                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, GetProjectsResponse.class), response);
+                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, GetProjectItem.class), response);
             }
             try {
                 switch (response.code()) {
                     case 400:
                         throw new BadRequestError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                    case 403:
+                        throw new ForbiddenError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 404:
                         throw new NotFoundError(
@@ -358,28 +386,32 @@ public class RawProjectsClient {
     }
 
     /**
-     * Updates an existing project and returns its ID; retrieve the project by ID to read its settings. A missing project returns 404.
+     * Returns the project ID. The update replaces <code>project_alias</code>, <code>escalation_details</code>, and <code>risk_level</code>, so an omitted value of these fields becomes empty.
+     * An omitted <code>rule_set_id</code>, <code>policy_id</code>, <code>policy_pack_id</code>, or <code>monitor_mode</code> keeps its stored value.
      */
     public BaseHiddenLayerClientHttpResponse<ProjectId> update(String id) {
         return update(id, UpdateProjectsRequest.builder().build());
     }
 
     /**
-     * Updates an existing project and returns its ID; retrieve the project by ID to read its settings. A missing project returns 404.
+     * Returns the project ID. The update replaces <code>project_alias</code>, <code>escalation_details</code>, and <code>risk_level</code>, so an omitted value of these fields becomes empty.
+     * An omitted <code>rule_set_id</code>, <code>policy_id</code>, <code>policy_pack_id</code>, or <code>monitor_mode</code> keeps its stored value.
      */
     public BaseHiddenLayerClientHttpResponse<ProjectId> update(String id, RequestOptions requestOptions) {
         return update(id, UpdateProjectsRequest.builder().build(), requestOptions);
     }
 
     /**
-     * Updates an existing project and returns its ID; retrieve the project by ID to read its settings. A missing project returns 404.
+     * Returns the project ID. The update replaces <code>project_alias</code>, <code>escalation_details</code>, and <code>risk_level</code>, so an omitted value of these fields becomes empty.
+     * An omitted <code>rule_set_id</code>, <code>policy_id</code>, <code>policy_pack_id</code>, or <code>monitor_mode</code> keeps its stored value.
      */
     public BaseHiddenLayerClientHttpResponse<ProjectId> update(String id, UpdateProjectsRequest request) {
         return update(id, request, null);
     }
 
     /**
-     * Updates an existing project and returns its ID; retrieve the project by ID to read its settings. A missing project returns 404.
+     * Returns the project ID. The update replaces <code>project_alias</code>, <code>escalation_details</code>, and <code>risk_level</code>, so an omitted value of these fields becomes empty.
+     * An omitted <code>rule_set_id</code>, <code>policy_id</code>, <code>policy_pack_id</code>, or <code>monitor_mode</code> keeps its stored value.
      */
     public BaseHiddenLayerClientHttpResponse<ProjectId> update(
             String id, UpdateProjectsRequest request, RequestOptions requestOptions) {
@@ -437,6 +469,9 @@ public class RawProjectsClient {
                     case 400:
                         throw new BadRequestError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                    case 403:
+                        throw new ForbiddenError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 404:
                         throw new NotFoundError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
@@ -469,19 +504,31 @@ public class RawProjectsClient {
         }
     }
 
-    public BaseHiddenLayerClientHttpResponse<Void> delete(String id) {
+    /**
+     * A project ID that does not exist returns 200. An alias that does not exist returns 404.
+     */
+    public BaseHiddenLayerClientHttpResponse<Map<String, Object>> delete(String id) {
         return delete(id, DeleteProjectsRequest.builder().build());
     }
 
-    public BaseHiddenLayerClientHttpResponse<Void> delete(String id, RequestOptions requestOptions) {
+    /**
+     * A project ID that does not exist returns 200. An alias that does not exist returns 404.
+     */
+    public BaseHiddenLayerClientHttpResponse<Map<String, Object>> delete(String id, RequestOptions requestOptions) {
         return delete(id, DeleteProjectsRequest.builder().build(), requestOptions);
     }
 
-    public BaseHiddenLayerClientHttpResponse<Void> delete(String id, DeleteProjectsRequest request) {
+    /**
+     * A project ID that does not exist returns 200. An alias that does not exist returns 404.
+     */
+    public BaseHiddenLayerClientHttpResponse<Map<String, Object>> delete(String id, DeleteProjectsRequest request) {
         return delete(id, request, null);
     }
 
-    public BaseHiddenLayerClientHttpResponse<Void> delete(
+    /**
+     * A project ID that does not exist returns 200. An alias that does not exist returns 404.
+     */
+    public BaseHiddenLayerClientHttpResponse<Map<String, Object>> delete(
             String id, DeleteProjectsRequest request, RequestOptions requestOptions) {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
                 .newBuilder()
@@ -516,14 +563,20 @@ public class RawProjectsClient {
         }
         try (Response response = client.newCall(okhttpRequest).execute()) {
             ResponseBody responseBody = response.body();
-            if (response.isSuccessful()) {
-                return new BaseHiddenLayerClientHttpResponse<>(null, response);
-            }
             String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+            if (response.isSuccessful()) {
+                return new BaseHiddenLayerClientHttpResponse<>(
+                        ObjectMappers.JSON_MAPPER.readValue(
+                                responseBodyString, new TypeReference<Map<String, Object>>() {}),
+                        response);
+            }
             try {
                 switch (response.code()) {
                     case 400:
                         throw new BadRequestError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                    case 403:
+                        throw new ForbiddenError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 404:
                         throw new NotFoundError(

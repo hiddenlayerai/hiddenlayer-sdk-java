@@ -25,7 +25,7 @@ import org.jetbrains.annotations.NotNull;
 public final class TriageIssue implements ITriageIssue {
     private final String id;
 
-    private final TriageSeverity severity;
+    private final ThreatLevel severity;
 
     private final TriageStatus status;
 
@@ -53,7 +53,7 @@ public final class TriageIssue implements ITriageIssue {
 
     private TriageIssue(
             String id,
-            TriageSeverity severity,
+            ThreatLevel severity,
             TriageStatus status,
             String description,
             String detectionCategory,
@@ -93,7 +93,7 @@ public final class TriageIssue implements ITriageIssue {
 
     @JsonProperty("severity")
     @java.lang.Override
-    public TriageSeverity getSeverity() {
+    public ThreatLevel getSeverity() {
         return severity;
     }
 
@@ -248,7 +248,7 @@ public final class TriageIssue implements ITriageIssue {
     }
 
     public interface SeverityStage {
-        StatusStage severity(@NotNull TriageSeverity severity);
+        StatusStage severity(@NotNull ThreatLevel severity);
     }
 
     public interface StatusStage {
@@ -343,7 +343,7 @@ public final class TriageIssue implements ITriageIssue {
                     _FinalStage {
         private String id;
 
-        private TriageSeverity severity;
+        private ThreatLevel severity;
 
         private TriageStatus status;
 
@@ -402,7 +402,7 @@ public final class TriageIssue implements ITriageIssue {
 
         @java.lang.Override
         @JsonSetter("severity")
-        public StatusStage severity(@NotNull TriageSeverity severity) {
+        public StatusStage severity(@NotNull ThreatLevel severity) {
             this.severity = Objects.requireNonNull(severity, "severity must not be null");
             return this;
         }

@@ -4,6 +4,7 @@
 package com.hiddenlayer.api.resources.compliance.rulesets.settings;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.hiddenlayer.api.core.BaseHiddenLayerClientHttpResponse;
 import com.hiddenlayer.api.core.BodyProperties;
 import com.hiddenlayer.api.core.ClientOptions;
@@ -16,9 +17,9 @@ import com.hiddenlayer.api.core.RequestOptions;
 import com.hiddenlayer.api.core.RetryInterceptor;
 import com.hiddenlayer.api.errors.BadRequestError;
 import com.hiddenlayer.api.errors.ConflictError;
+import com.hiddenlayer.api.errors.ForbiddenError;
 import com.hiddenlayer.api.errors.InternalServerError;
 import com.hiddenlayer.api.errors.NotFoundError;
-import com.hiddenlayer.api.errors.PreconditionFailedError;
 import com.hiddenlayer.api.errors.ServiceUnavailableError;
 import com.hiddenlayer.api.errors.UnprocessableEntityError;
 import com.hiddenlayer.api.resources.compliance.rulesets.settings.requests.CreateSettingsRequest;
@@ -29,8 +30,9 @@ import com.hiddenlayer.api.resources.compliance.rulesets.settings.requests.Updat
 import com.hiddenlayer.api.resources.compliance.rulesets.settings.types.ListSettingsResponse;
 import com.hiddenlayer.api.types.Settings;
 import com.hiddenlayer.api.types.SettingsDetailsWithSchema;
-import com.hiddenlayer.api.types.SettingsId;
+import com.hiddenlayer.api.types.UpsertRuleSetSettingsResult;
 import java.io.IOException;
+import java.util.Map;
 import okhttp3.Headers;
 import okhttp3.HttpUrl;
 import okhttp3.MediaType;
@@ -47,18 +49,30 @@ public class RawSettingsClient {
         this.clientOptions = clientOptions;
     }
 
+    /**
+     * Returns the settings of the default project's ruleset for each settings category. A category that has no stored settings returns the HiddenLayer default settings.
+     */
     public BaseHiddenLayerClientHttpResponse<ListSettingsResponse> list() {
         return list(ListSettingsRequest.builder().build());
     }
 
+    /**
+     * Returns the settings of the default project's ruleset for each settings category. A category that has no stored settings returns the HiddenLayer default settings.
+     */
     public BaseHiddenLayerClientHttpResponse<ListSettingsResponse> list(RequestOptions requestOptions) {
         return list(ListSettingsRequest.builder().build(), requestOptions);
     }
 
+    /**
+     * Returns the settings of the default project's ruleset for each settings category. A category that has no stored settings returns the HiddenLayer default settings.
+     */
     public BaseHiddenLayerClientHttpResponse<ListSettingsResponse> list(ListSettingsRequest request) {
         return list(request, null);
     }
 
+    /**
+     * Returns the settings of the default project's ruleset for each settings category. A category that has no stored settings returns the HiddenLayer default settings.
+     */
     public BaseHiddenLayerClientHttpResponse<ListSettingsResponse> list(
             ListSettingsRequest request, RequestOptions requestOptions) {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
@@ -108,6 +122,12 @@ public class RawSettingsClient {
                     case 400:
                         throw new BadRequestError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                    case 403:
+                        throw new ForbiddenError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                    case 422:
+                        throw new UnprocessableEntityError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 500:
                         throw new InternalServerError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
@@ -128,11 +148,18 @@ public class RawSettingsClient {
         }
     }
 
-    public BaseHiddenLayerClientHttpResponse<SettingsId> create(String id, CreateSettingsRequest request) {
+    /**
+     * If the ruleset already has settings for the category, the operation replaces them.
+     */
+    public BaseHiddenLayerClientHttpResponse<UpsertRuleSetSettingsResult> create(
+            String id, CreateSettingsRequest request) {
         return create(id, request, null);
     }
 
-    public BaseHiddenLayerClientHttpResponse<SettingsId> create(
+    /**
+     * If the ruleset already has settings for the category, the operation replaces them.
+     */
+    public BaseHiddenLayerClientHttpResponse<UpsertRuleSetSettingsResult> create(
             String id, CreateSettingsRequest request, RequestOptions requestOptions) {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
                 .newBuilder()
@@ -178,12 +205,19 @@ public class RawSettingsClient {
             String responseBodyString = responseBody != null ? responseBody.string() : "{}";
             if (response.isSuccessful()) {
                 return new BaseHiddenLayerClientHttpResponse<>(
-                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, SettingsId.class), response);
+                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, UpsertRuleSetSettingsResult.class),
+                        response);
             }
             try {
                 switch (response.code()) {
                     case 400:
                         throw new BadRequestError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                    case 403:
+                        throw new ForbiddenError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                    case 404:
+                        throw new NotFoundError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 422:
                         throw new UnprocessableEntityError(
@@ -208,20 +242,36 @@ public class RawSettingsClient {
         }
     }
 
+    /**
+     * If the ruleset has no settings for the category, the response contains the settings of the default project's ruleset.
+     * For the default project's ruleset, the response then contains the HiddenLayer default settings.
+     */
     public BaseHiddenLayerClientHttpResponse<SettingsDetailsWithSchema> get(String id, String settingsId) {
         return get(id, settingsId, GetSettingsRequest.builder().build());
     }
 
+    /**
+     * If the ruleset has no settings for the category, the response contains the settings of the default project's ruleset.
+     * For the default project's ruleset, the response then contains the HiddenLayer default settings.
+     */
     public BaseHiddenLayerClientHttpResponse<SettingsDetailsWithSchema> get(
             String id, String settingsId, RequestOptions requestOptions) {
         return get(id, settingsId, GetSettingsRequest.builder().build(), requestOptions);
     }
 
+    /**
+     * If the ruleset has no settings for the category, the response contains the settings of the default project's ruleset.
+     * For the default project's ruleset, the response then contains the HiddenLayer default settings.
+     */
     public BaseHiddenLayerClientHttpResponse<SettingsDetailsWithSchema> get(
             String id, String settingsId, GetSettingsRequest request) {
         return get(id, settingsId, request, null);
     }
 
+    /**
+     * If the ruleset has no settings for the category, the response contains the settings of the default project's ruleset.
+     * For the default project's ruleset, the response then contains the HiddenLayer default settings.
+     */
     public BaseHiddenLayerClientHttpResponse<SettingsDetailsWithSchema> get(
             String id, String settingsId, GetSettingsRequest request, RequestOptions requestOptions) {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
@@ -244,6 +294,9 @@ public class RawSettingsClient {
                 .method("GET", null)
                 .headers(Headers.of(clientOptions.headers(requestOptions)))
                 .addHeader("Accept", "application/json");
+        if (request.getIfNoneMatch().isPresent()) {
+            _requestBuilder.addHeader("If-None-Match", request.getIfNoneMatch().get());
+        }
         Request okhttpRequest = _requestBuilder.build();
         OkHttpClient client = clientOptions.httpClient();
         if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
@@ -271,6 +324,9 @@ public class RawSettingsClient {
                     case 400:
                         throw new BadRequestError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                    case 403:
+                        throw new ForbiddenError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 404:
                         throw new NotFoundError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
@@ -294,20 +350,34 @@ public class RawSettingsClient {
         }
     }
 
-    public BaseHiddenLayerClientHttpResponse<Void> update(String id, String settingsId, Settings body) {
+    /**
+     * If the ruleset has no settings for the category, the operation creates them.
+     */
+    public BaseHiddenLayerClientHttpResponse<UpsertRuleSetSettingsResult> update(
+            String id, String settingsId, Settings body) {
         return update(id, settingsId, UpdateSettingsRequest.builder().body(body).build());
     }
 
-    public BaseHiddenLayerClientHttpResponse<Void> update(
+    /**
+     * If the ruleset has no settings for the category, the operation creates them.
+     */
+    public BaseHiddenLayerClientHttpResponse<UpsertRuleSetSettingsResult> update(
             String id, String settingsId, Settings body, RequestOptions requestOptions) {
         return update(id, settingsId, UpdateSettingsRequest.builder().body(body).build(), requestOptions);
     }
 
-    public BaseHiddenLayerClientHttpResponse<Void> update(String id, String settingsId, UpdateSettingsRequest request) {
+    /**
+     * If the ruleset has no settings for the category, the operation creates them.
+     */
+    public BaseHiddenLayerClientHttpResponse<UpsertRuleSetSettingsResult> update(
+            String id, String settingsId, UpdateSettingsRequest request) {
         return update(id, settingsId, request, null);
     }
 
-    public BaseHiddenLayerClientHttpResponse<Void> update(
+    /**
+     * If the ruleset has no settings for the category, the operation creates them.
+     */
+    public BaseHiddenLayerClientHttpResponse<UpsertRuleSetSettingsResult> update(
             String id, String settingsId, UpdateSettingsRequest request, RequestOptions requestOptions) {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
                 .newBuilder()
@@ -335,8 +405,9 @@ public class RawSettingsClient {
                 .headers(Headers.of(clientOptions.headers(requestOptions)))
                 .addHeader("Content-Type", "application/json; charset=utf-8")
                 .addHeader("Accept", "application/json");
-        if (request.getIfMatch().isPresent()) {
-            _requestBuilder.addHeader("If-Match", request.getIfMatch().get());
+        if (request.getIfUnmodifiedSince().isPresent()) {
+            _requestBuilder.addHeader(
+                    "If-Unmodified-Since", request.getIfUnmodifiedSince().get());
         }
         Request okhttpRequest = _requestBuilder.build();
         OkHttpClient client = clientOptions.httpClient();
@@ -354,20 +425,25 @@ public class RawSettingsClient {
         }
         try (Response response = client.newCall(okhttpRequest).execute()) {
             ResponseBody responseBody = response.body();
-            if (response.isSuccessful()) {
-                return new BaseHiddenLayerClientHttpResponse<>(null, response);
-            }
             String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+            if (response.isSuccessful()) {
+                return new BaseHiddenLayerClientHttpResponse<>(
+                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, UpsertRuleSetSettingsResult.class),
+                        response);
+            }
             try {
                 switch (response.code()) {
                     case 400:
                         throw new BadRequestError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                    case 403:
+                        throw new ForbiddenError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 404:
                         throw new NotFoundError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
-                    case 412:
-                        throw new PreconditionFailedError(
+                    case 409:
+                        throw new ConflictError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 422:
                         throw new UnprocessableEntityError(
@@ -392,19 +468,33 @@ public class RawSettingsClient {
         }
     }
 
-    public BaseHiddenLayerClientHttpResponse<Void> delete(String id, String settingsId) {
+    /**
+     * Settings that do not exist return 200.
+     */
+    public BaseHiddenLayerClientHttpResponse<Map<String, Object>> delete(String id, String settingsId) {
         return delete(id, settingsId, DeleteSettingsRequest.builder().build());
     }
 
-    public BaseHiddenLayerClientHttpResponse<Void> delete(String id, String settingsId, RequestOptions requestOptions) {
+    /**
+     * Settings that do not exist return 200.
+     */
+    public BaseHiddenLayerClientHttpResponse<Map<String, Object>> delete(
+            String id, String settingsId, RequestOptions requestOptions) {
         return delete(id, settingsId, DeleteSettingsRequest.builder().build(), requestOptions);
     }
 
-    public BaseHiddenLayerClientHttpResponse<Void> delete(String id, String settingsId, DeleteSettingsRequest request) {
+    /**
+     * Settings that do not exist return 200.
+     */
+    public BaseHiddenLayerClientHttpResponse<Map<String, Object>> delete(
+            String id, String settingsId, DeleteSettingsRequest request) {
         return delete(id, settingsId, request, null);
     }
 
-    public BaseHiddenLayerClientHttpResponse<Void> delete(
+    /**
+     * Settings that do not exist return 200.
+     */
+    public BaseHiddenLayerClientHttpResponse<Map<String, Object>> delete(
             String id, String settingsId, DeleteSettingsRequest request, RequestOptions requestOptions) {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
                 .newBuilder()
@@ -441,14 +531,20 @@ public class RawSettingsClient {
         }
         try (Response response = client.newCall(okhttpRequest).execute()) {
             ResponseBody responseBody = response.body();
-            if (response.isSuccessful()) {
-                return new BaseHiddenLayerClientHttpResponse<>(null, response);
-            }
             String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+            if (response.isSuccessful()) {
+                return new BaseHiddenLayerClientHttpResponse<>(
+                        ObjectMappers.JSON_MAPPER.readValue(
+                                responseBodyString, new TypeReference<Map<String, Object>>() {}),
+                        response);
+            }
             try {
                 switch (response.code()) {
                     case 400:
                         throw new BadRequestError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                    case 403:
+                        throw new ForbiddenError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 404:
                         throw new NotFoundError(

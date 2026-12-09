@@ -12,28 +12,30 @@ import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.hiddenlayer.api.core.ObjectMappers;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
 @JsonDeserialize(builder = RuleSetSettingsIdCollection.Builder.class)
 public final class RuleSetSettingsIdCollection implements IRuleSetSettingsIdCollection {
-    private final Optional<List<RuleSetSettingsIdCollectionSettingsItem>> settings;
+    private final List<RuleSetSettingsIdCollectionSettingsItem> settings;
 
     private final Map<String, Object> additionalProperties;
 
     private RuleSetSettingsIdCollection(
-            Optional<List<RuleSetSettingsIdCollectionSettingsItem>> settings,
-            Map<String, Object> additionalProperties) {
+            List<RuleSetSettingsIdCollectionSettingsItem> settings, Map<String, Object> additionalProperties) {
         this.settings = settings;
         this.additionalProperties = additionalProperties;
     }
 
+    /**
+     * @return The settings categories that the ruleset has stored settings for.
+     */
     @JsonProperty("settings")
-    public Optional<List<RuleSetSettingsIdCollectionSettingsItem>> getSettings() {
+    public List<RuleSetSettingsIdCollectionSettingsItem> getSettings() {
         return settings;
     }
 
@@ -68,7 +70,7 @@ public final class RuleSetSettingsIdCollection implements IRuleSetSettingsIdColl
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder {
-        private Optional<List<RuleSetSettingsIdCollectionSettingsItem>> settings = Optional.empty();
+        private List<RuleSetSettingsIdCollectionSettingsItem> settings = new ArrayList<>();
 
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -79,14 +81,27 @@ public final class RuleSetSettingsIdCollection implements IRuleSetSettingsIdColl
             return this;
         }
 
+        /**
+         * <p>The settings categories that the ruleset has stored settings for.</p>
+         */
         @JsonSetter(value = "settings", nulls = Nulls.SKIP)
-        public Builder settings(Optional<List<RuleSetSettingsIdCollectionSettingsItem>> settings) {
-            this.settings = settings;
+        public Builder settings(List<RuleSetSettingsIdCollectionSettingsItem> settings) {
+            this.settings.clear();
+            if (settings != null) {
+                this.settings.addAll(settings);
+            }
             return this;
         }
 
-        public Builder settings(List<RuleSetSettingsIdCollectionSettingsItem> settings) {
-            this.settings = Optional.ofNullable(settings);
+        public Builder addSettings(RuleSetSettingsIdCollectionSettingsItem settings) {
+            this.settings.add(settings);
+            return this;
+        }
+
+        public Builder addAllSettings(List<RuleSetSettingsIdCollectionSettingsItem> settings) {
+            if (settings != null) {
+                this.settings.addAll(settings);
+            }
             return this;
         }
 

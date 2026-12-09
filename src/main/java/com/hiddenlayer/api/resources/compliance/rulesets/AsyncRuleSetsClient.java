@@ -14,7 +14,9 @@ import com.hiddenlayer.api.resources.compliance.rulesets.requests.ListRuleSetsRe
 import com.hiddenlayer.api.resources.compliance.rulesets.requests.UpdateRuleSetsRequest;
 import com.hiddenlayer.api.resources.compliance.rulesets.settings.AsyncSettingsClient;
 import com.hiddenlayer.api.types.GetRuleSetItem;
-import com.hiddenlayer.api.types.RuleSetDetails;
+import com.hiddenlayer.api.types.RuleSetId;
+import com.hiddenlayer.api.types.RuleSetRequest;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 
@@ -38,6 +40,13 @@ public class AsyncRuleSetsClient {
         return this.rawClient;
     }
 
+    /**
+     * <ul>
+     * <li><strong>Without <code>feature=pagination</code></strong>: the response contains a maximum of 1000 rulesets. The service ignores <code>limit</code>, <code>page_size</code>, and <code>cursor</code>.</li>
+     * <li><strong>With <code>feature=pagination</code></strong>: the response contains one page of rulesets.</li>
+     * <li><strong>Default ruleset</strong>: without a <code>name</code> filter, the first item is the ruleset of the default project. This ruleset can be a built-in ruleset. The list contains no other built-in ruleset.</li>
+     * </ul>
+     */
     public CompletableFuture<SyncPagingIterable<GetRuleSetItem>> list() {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<SyncPagingIterable<GetRuleSetItem>>> rawFuture =
                 this.rawClient.list();
@@ -50,6 +59,13 @@ public class AsyncRuleSetsClient {
         return future;
     }
 
+    /**
+     * <ul>
+     * <li><strong>Without <code>feature=pagination</code></strong>: the response contains a maximum of 1000 rulesets. The service ignores <code>limit</code>, <code>page_size</code>, and <code>cursor</code>.</li>
+     * <li><strong>With <code>feature=pagination</code></strong>: the response contains one page of rulesets.</li>
+     * <li><strong>Default ruleset</strong>: without a <code>name</code> filter, the first item is the ruleset of the default project. This ruleset can be a built-in ruleset. The list contains no other built-in ruleset.</li>
+     * </ul>
+     */
     public CompletableFuture<SyncPagingIterable<GetRuleSetItem>> list(RequestOptions requestOptions) {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<SyncPagingIterable<GetRuleSetItem>>> rawFuture =
                 this.rawClient.list(requestOptions);
@@ -62,6 +78,13 @@ public class AsyncRuleSetsClient {
         return future;
     }
 
+    /**
+     * <ul>
+     * <li><strong>Without <code>feature=pagination</code></strong>: the response contains a maximum of 1000 rulesets. The service ignores <code>limit</code>, <code>page_size</code>, and <code>cursor</code>.</li>
+     * <li><strong>With <code>feature=pagination</code></strong>: the response contains one page of rulesets.</li>
+     * <li><strong>Default ruleset</strong>: without a <code>name</code> filter, the first item is the ruleset of the default project. This ruleset can be a built-in ruleset. The list contains no other built-in ruleset.</li>
+     * </ul>
+     */
     public CompletableFuture<SyncPagingIterable<GetRuleSetItem>> list(ListRuleSetsRequest request) {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<SyncPagingIterable<GetRuleSetItem>>> rawFuture =
                 this.rawClient.list(request);
@@ -74,6 +97,13 @@ public class AsyncRuleSetsClient {
         return future;
     }
 
+    /**
+     * <ul>
+     * <li><strong>Without <code>feature=pagination</code></strong>: the response contains a maximum of 1000 rulesets. The service ignores <code>limit</code>, <code>page_size</code>, and <code>cursor</code>.</li>
+     * <li><strong>With <code>feature=pagination</code></strong>: the response contains one page of rulesets.</li>
+     * <li><strong>Default ruleset</strong>: without a <code>name</code> filter, the first item is the ruleset of the default project. This ruleset can be a built-in ruleset. The list contains no other built-in ruleset.</li>
+     * </ul>
+     */
     public CompletableFuture<SyncPagingIterable<GetRuleSetItem>> list(
             ListRuleSetsRequest request, RequestOptions requestOptions) {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<SyncPagingIterable<GetRuleSetItem>>> rawFuture =
@@ -87,9 +117,9 @@ public class AsyncRuleSetsClient {
         return future;
     }
 
-    public CompletableFuture<GetRuleSetItem> create(RuleSetDetails request) {
-        CompletableFuture<BaseHiddenLayerClientHttpResponse<GetRuleSetItem>> rawFuture = this.rawClient.create(request);
-        CompletableFuture<GetRuleSetItem> future = rawFuture.thenApply(response -> response.body());
+    public CompletableFuture<RuleSetId> create(RuleSetRequest request) {
+        CompletableFuture<BaseHiddenLayerClientHttpResponse<RuleSetId>> rawFuture = this.rawClient.create(request);
+        CompletableFuture<RuleSetId> future = rawFuture.thenApply(response -> response.body());
         future.whenComplete((result_, throwable_) -> {
             if (future.isCancelled()) {
                 rawFuture.cancel(true);
@@ -98,10 +128,10 @@ public class AsyncRuleSetsClient {
         return future;
     }
 
-    public CompletableFuture<GetRuleSetItem> create(RuleSetDetails request, RequestOptions requestOptions) {
-        CompletableFuture<BaseHiddenLayerClientHttpResponse<GetRuleSetItem>> rawFuture =
+    public CompletableFuture<RuleSetId> create(RuleSetRequest request, RequestOptions requestOptions) {
+        CompletableFuture<BaseHiddenLayerClientHttpResponse<RuleSetId>> rawFuture =
                 this.rawClient.create(request, requestOptions);
-        CompletableFuture<GetRuleSetItem> future = rawFuture.thenApply(response -> response.body());
+        CompletableFuture<RuleSetId> future = rawFuture.thenApply(response -> response.body());
         future.whenComplete((result_, throwable_) -> {
             if (future.isCancelled()) {
                 rawFuture.cancel(true);
@@ -157,9 +187,12 @@ public class AsyncRuleSetsClient {
         return future;
     }
 
-    public CompletableFuture<Void> update(String id, RuleSetDetails body) {
-        CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> rawFuture = this.rawClient.update(id, body);
-        CompletableFuture<Void> future = rawFuture.thenApply(response -> response.body());
+    /**
+     * Returns the ruleset ID. The update replaces <code>name</code>, <code>description</code>, and <code>tags</code>, so an omitted <code>description</code> or <code>tags</code> becomes empty.
+     */
+    public CompletableFuture<RuleSetId> update(String id, RuleSetRequest body) {
+        CompletableFuture<BaseHiddenLayerClientHttpResponse<RuleSetId>> rawFuture = this.rawClient.update(id, body);
+        CompletableFuture<RuleSetId> future = rawFuture.thenApply(response -> response.body());
         future.whenComplete((result_, throwable_) -> {
             if (future.isCancelled()) {
                 rawFuture.cancel(true);
@@ -168,10 +201,13 @@ public class AsyncRuleSetsClient {
         return future;
     }
 
-    public CompletableFuture<Void> update(String id, RuleSetDetails body, RequestOptions requestOptions) {
-        CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> rawFuture =
+    /**
+     * Returns the ruleset ID. The update replaces <code>name</code>, <code>description</code>, and <code>tags</code>, so an omitted <code>description</code> or <code>tags</code> becomes empty.
+     */
+    public CompletableFuture<RuleSetId> update(String id, RuleSetRequest body, RequestOptions requestOptions) {
+        CompletableFuture<BaseHiddenLayerClientHttpResponse<RuleSetId>> rawFuture =
                 this.rawClient.update(id, body, requestOptions);
-        CompletableFuture<Void> future = rawFuture.thenApply(response -> response.body());
+        CompletableFuture<RuleSetId> future = rawFuture.thenApply(response -> response.body());
         future.whenComplete((result_, throwable_) -> {
             if (future.isCancelled()) {
                 rawFuture.cancel(true);
@@ -180,9 +216,12 @@ public class AsyncRuleSetsClient {
         return future;
     }
 
-    public CompletableFuture<Void> update(String id, UpdateRuleSetsRequest request) {
-        CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> rawFuture = this.rawClient.update(id, request);
-        CompletableFuture<Void> future = rawFuture.thenApply(response -> response.body());
+    /**
+     * Returns the ruleset ID. The update replaces <code>name</code>, <code>description</code>, and <code>tags</code>, so an omitted <code>description</code> or <code>tags</code> becomes empty.
+     */
+    public CompletableFuture<RuleSetId> update(String id, UpdateRuleSetsRequest request) {
+        CompletableFuture<BaseHiddenLayerClientHttpResponse<RuleSetId>> rawFuture = this.rawClient.update(id, request);
+        CompletableFuture<RuleSetId> future = rawFuture.thenApply(response -> response.body());
         future.whenComplete((result_, throwable_) -> {
             if (future.isCancelled()) {
                 rawFuture.cancel(true);
@@ -191,10 +230,14 @@ public class AsyncRuleSetsClient {
         return future;
     }
 
-    public CompletableFuture<Void> update(String id, UpdateRuleSetsRequest request, RequestOptions requestOptions) {
-        CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> rawFuture =
+    /**
+     * Returns the ruleset ID. The update replaces <code>name</code>, <code>description</code>, and <code>tags</code>, so an omitted <code>description</code> or <code>tags</code> becomes empty.
+     */
+    public CompletableFuture<RuleSetId> update(
+            String id, UpdateRuleSetsRequest request, RequestOptions requestOptions) {
+        CompletableFuture<BaseHiddenLayerClientHttpResponse<RuleSetId>> rawFuture =
                 this.rawClient.update(id, request, requestOptions);
-        CompletableFuture<Void> future = rawFuture.thenApply(response -> response.body());
+        CompletableFuture<RuleSetId> future = rawFuture.thenApply(response -> response.body());
         future.whenComplete((result_, throwable_) -> {
             if (future.isCancelled()) {
                 rawFuture.cancel(true);
@@ -203,9 +246,12 @@ public class AsyncRuleSetsClient {
         return future;
     }
 
-    public CompletableFuture<Void> delete(String id) {
-        CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> rawFuture = this.rawClient.delete(id);
-        CompletableFuture<Void> future = rawFuture.thenApply(response -> response.body());
+    /**
+     * Also deletes each policy pack of the tenant that contains the ruleset. A ruleset ID that does not exist returns 200.
+     */
+    public CompletableFuture<Map<String, Object>> delete(String id) {
+        CompletableFuture<BaseHiddenLayerClientHttpResponse<Map<String, Object>>> rawFuture = this.rawClient.delete(id);
+        CompletableFuture<Map<String, Object>> future = rawFuture.thenApply(response -> response.body());
         future.whenComplete((result_, throwable_) -> {
             if (future.isCancelled()) {
                 rawFuture.cancel(true);
@@ -214,10 +260,13 @@ public class AsyncRuleSetsClient {
         return future;
     }
 
-    public CompletableFuture<Void> delete(String id, RequestOptions requestOptions) {
-        CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> rawFuture =
+    /**
+     * Also deletes each policy pack of the tenant that contains the ruleset. A ruleset ID that does not exist returns 200.
+     */
+    public CompletableFuture<Map<String, Object>> delete(String id, RequestOptions requestOptions) {
+        CompletableFuture<BaseHiddenLayerClientHttpResponse<Map<String, Object>>> rawFuture =
                 this.rawClient.delete(id, requestOptions);
-        CompletableFuture<Void> future = rawFuture.thenApply(response -> response.body());
+        CompletableFuture<Map<String, Object>> future = rawFuture.thenApply(response -> response.body());
         future.whenComplete((result_, throwable_) -> {
             if (future.isCancelled()) {
                 rawFuture.cancel(true);
@@ -226,9 +275,13 @@ public class AsyncRuleSetsClient {
         return future;
     }
 
-    public CompletableFuture<Void> delete(String id, DeleteRuleSetsRequest request) {
-        CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> rawFuture = this.rawClient.delete(id, request);
-        CompletableFuture<Void> future = rawFuture.thenApply(response -> response.body());
+    /**
+     * Also deletes each policy pack of the tenant that contains the ruleset. A ruleset ID that does not exist returns 200.
+     */
+    public CompletableFuture<Map<String, Object>> delete(String id, DeleteRuleSetsRequest request) {
+        CompletableFuture<BaseHiddenLayerClientHttpResponse<Map<String, Object>>> rawFuture =
+                this.rawClient.delete(id, request);
+        CompletableFuture<Map<String, Object>> future = rawFuture.thenApply(response -> response.body());
         future.whenComplete((result_, throwable_) -> {
             if (future.isCancelled()) {
                 rawFuture.cancel(true);
@@ -237,10 +290,14 @@ public class AsyncRuleSetsClient {
         return future;
     }
 
-    public CompletableFuture<Void> delete(String id, DeleteRuleSetsRequest request, RequestOptions requestOptions) {
-        CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> rawFuture =
+    /**
+     * Also deletes each policy pack of the tenant that contains the ruleset. A ruleset ID that does not exist returns 200.
+     */
+    public CompletableFuture<Map<String, Object>> delete(
+            String id, DeleteRuleSetsRequest request, RequestOptions requestOptions) {
+        CompletableFuture<BaseHiddenLayerClientHttpResponse<Map<String, Object>>> rawFuture =
                 this.rawClient.delete(id, request, requestOptions);
-        CompletableFuture<Void> future = rawFuture.thenApply(response -> response.body());
+        CompletableFuture<Map<String, Object>> future = rawFuture.thenApply(response -> response.body());
         future.whenComplete((result_, throwable_) -> {
             if (future.isCancelled()) {
                 rawFuture.cancel(true);

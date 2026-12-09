@@ -59,7 +59,7 @@ public final class ListPolicyPacksRequest {
     }
 
     /**
-     * @return Search policy pack name and description
+     * @return Search policy pack name and description. The search is not case-sensitive and matches part of a value.
      */
     @JsonProperty("q")
     public Optional<String> getQ() {
@@ -67,7 +67,7 @@ public final class ListPolicyPacksRequest {
     }
 
     /**
-     * @return Filter policy packs by type
+     * @return Filter policy packs by type. For <code>in</code>, repeat the key or comma-separate the values.
      */
     @JsonProperty("type")
     public Optional<ListPolicyPacksRequestType> getType() {
@@ -83,7 +83,7 @@ public final class ListPolicyPacksRequest {
     }
 
     /**
-     * @return Filter to policy definitions or policy packs that reference detection rule(s)
+     * @return Filter to policy packs that use any of the given detection rules to block or detect. For <code>in</code>, repeat the key or comma-separate the values.
      */
     @JsonProperty("detection_rule_id")
     public Optional<ListPolicyPacksRequestDetectionRuleId> getDetectionRuleId() {
@@ -107,7 +107,7 @@ public final class ListPolicyPacksRequest {
     }
 
     /**
-     * @return Sort by name, ascending (+) or descending (-)
+     * @return Sort by name. Use <code>+name</code> for ascending order or <code>-name</code> for descending order. A value without a prefix sorts in descending order.
      */
     @JsonProperty("sort")
     public Optional<String> getSort() {
@@ -182,7 +182,7 @@ public final class ListPolicyPacksRequest {
         }
 
         /**
-         * <p>Search policy pack name and description</p>
+         * <p>Search policy pack name and description. The search is not case-sensitive and matches part of a value.</p>
          */
         @JsonSetter(value = "q", nulls = Nulls.SKIP)
         public Builder q(Optional<String> q) {
@@ -196,7 +196,7 @@ public final class ListPolicyPacksRequest {
         }
 
         /**
-         * <p>Filter policy packs by type</p>
+         * <p>Filter policy packs by type. For <code>in</code>, repeat the key or comma-separate the values.</p>
          */
         @JsonSetter(value = "type", nulls = Nulls.SKIP)
         public Builder type(Optional<ListPolicyPacksRequestType> type) {
@@ -224,7 +224,7 @@ public final class ListPolicyPacksRequest {
         }
 
         /**
-         * <p>Filter to policy definitions or policy packs that reference detection rule(s)</p>
+         * <p>Filter to policy packs that use any of the given detection rules to block or detect. For <code>in</code>, repeat the key or comma-separate the values.</p>
          */
         @JsonSetter(value = "detection_rule_id", nulls = Nulls.SKIP)
         public Builder detectionRuleId(Optional<ListPolicyPacksRequestDetectionRuleId> detectionRuleId) {
@@ -266,7 +266,7 @@ public final class ListPolicyPacksRequest {
         }
 
         /**
-         * <p>Sort by name, ascending (+) or descending (-)</p>
+         * <p>Sort by name. Use <code>+name</code> for ascending order or <code>-name</code> for descending order. A value without a prefix sorts in descending order.</p>
          */
         @JsonSetter(value = "sort", nulls = Nulls.SKIP)
         public Builder sort(Optional<String> sort) {
