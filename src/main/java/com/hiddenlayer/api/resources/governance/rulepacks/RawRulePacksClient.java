@@ -17,6 +17,7 @@ import com.hiddenlayer.api.errors.BadRequestError;
 import com.hiddenlayer.api.errors.ForbiddenError;
 import com.hiddenlayer.api.errors.InternalServerError;
 import com.hiddenlayer.api.errors.ServiceUnavailableError;
+import com.hiddenlayer.api.errors.UnauthorizedError;
 import com.hiddenlayer.api.resources.governance.rulepacks.requests.ListRulePacksRequest;
 import com.hiddenlayer.api.resources.governance.rulepacks.types.ListRulePacksResponse;
 import com.hiddenlayer.api.types.RulePack;
@@ -131,6 +132,9 @@ public class RawRulePacksClient {
                 switch (response.code()) {
                     case 400:
                         throw new BadRequestError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                    case 401:
+                        throw new UnauthorizedError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 403:
                         throw new ForbiddenError(
