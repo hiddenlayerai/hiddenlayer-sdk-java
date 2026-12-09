@@ -10,6 +10,9 @@ public final class GetScansRequestAccept {
     public static final GetScansRequestAccept APPLICATION_VND_CYCLONEDX_JSON =
             new GetScansRequestAccept(Value.APPLICATION_VND_CYCLONEDX_JSON, "application/vnd.cyclonedx+json");
 
+    public static final GetScansRequestAccept APPLICATION_JSON =
+            new GetScansRequestAccept(Value.APPLICATION_JSON, "application/json");
+
     private final Value value;
 
     private final String string;
@@ -45,6 +48,8 @@ public final class GetScansRequestAccept {
         switch (value) {
             case APPLICATION_VND_CYCLONEDX_JSON:
                 return visitor.visitApplicationVndCyclonedxJson();
+            case APPLICATION_JSON:
+                return visitor.visitApplicationJson();
             case UNKNOWN:
             default:
                 return visitor.visitUnknown(string);
@@ -56,6 +61,8 @@ public final class GetScansRequestAccept {
         switch (value) {
             case "application/vnd.cyclonedx+json":
                 return APPLICATION_VND_CYCLONEDX_JSON;
+            case "application/json":
+                return APPLICATION_JSON;
             default:
                 return new GetScansRequestAccept(Value.UNKNOWN, value);
         }
@@ -64,11 +71,15 @@ public final class GetScansRequestAccept {
     public enum Value {
         APPLICATION_VND_CYCLONEDX_JSON,
 
+        APPLICATION_JSON,
+
         UNKNOWN
     }
 
     public interface Visitor<T> {
         T visitApplicationVndCyclonedxJson();
+
+        T visitApplicationJson();
 
         T visitUnknown(String unknownType);
     }
