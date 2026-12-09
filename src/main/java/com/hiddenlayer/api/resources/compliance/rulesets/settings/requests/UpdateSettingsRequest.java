@@ -22,30 +22,30 @@ import org.jetbrains.annotations.NotNull;
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
 @JsonDeserialize(builder = UpdateSettingsRequest.Builder.class)
 public final class UpdateSettingsRequest {
-    private final Optional<String> ifMatch;
+    private final Optional<String> ifUnmodifiedSince;
 
     private final Settings body;
 
     private final Map<String, Object> additionalProperties;
 
-    private UpdateSettingsRequest(Optional<String> ifMatch, Settings body, Map<String, Object> additionalProperties) {
-        this.ifMatch = ifMatch;
+    private UpdateSettingsRequest(
+            Optional<String> ifUnmodifiedSince, Settings body, Map<String, Object> additionalProperties) {
+        this.ifUnmodifiedSince = ifUnmodifiedSince;
         this.body = body;
         this.additionalProperties = additionalProperties;
     }
 
     /**
-     * @return The &quot;If-Match&quot; header field makes the request method conditional on
-     * the recipient origin server either having at least one current
-     * representation of the target resource, when the field-value is &quot;*&quot;,
-     * or having a current representation of the target resource that has an
-     * entity-tag matching a member of the list of entity-tags provided in
-     * the field-value.
-     * <p>https://www.rfc-editor.org/rfc/rfc7232.html#section-3.1</p>
+     * @return The &quot;If-Unmodified-Since&quot; header field makes the request method
+     * conditional on the selected representation's last modification date
+     * being earlier than or equal to the date provided in the field-value.
+     * This field accomplishes the same purpose as If-Match for cases where
+     * the user agent does not have an entity-tag for the representation.
+     * <p>https://www.rfc-editor.org/rfc/rfc7232.html#section-3.4</p>
      */
     @JsonIgnore
-    public Optional<String> getIfMatch() {
-        return ifMatch;
+    public Optional<String> getIfUnmodifiedSince() {
+        return ifUnmodifiedSince;
     }
 
     @JsonProperty("body")
@@ -65,12 +65,12 @@ public final class UpdateSettingsRequest {
     }
 
     private boolean equalTo(UpdateSettingsRequest other) {
-        return ifMatch.equals(other.ifMatch) && body.equals(other.body);
+        return ifUnmodifiedSince.equals(other.ifUnmodifiedSince) && body.equals(other.body);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.ifMatch, this.body);
+        return Objects.hash(this.ifUnmodifiedSince, this.body);
     }
 
     @java.lang.Override
@@ -96,24 +96,23 @@ public final class UpdateSettingsRequest {
         _FinalStage additionalProperties(Map<String, Object> additionalProperties);
 
         /**
-         * <p>The &quot;If-Match&quot; header field makes the request method conditional on
-         * the recipient origin server either having at least one current
-         * representation of the target resource, when the field-value is &quot;*&quot;,
-         * or having a current representation of the target resource that has an
-         * entity-tag matching a member of the list of entity-tags provided in
-         * the field-value.</p>
-         * <p>https://www.rfc-editor.org/rfc/rfc7232.html#section-3.1</p>
+         * <p>The &quot;If-Unmodified-Since&quot; header field makes the request method
+         * conditional on the selected representation's last modification date
+         * being earlier than or equal to the date provided in the field-value.
+         * This field accomplishes the same purpose as If-Match for cases where
+         * the user agent does not have an entity-tag for the representation.</p>
+         * <p>https://www.rfc-editor.org/rfc/rfc7232.html#section-3.4</p>
          */
-        _FinalStage ifMatch(Optional<String> ifMatch);
+        _FinalStage ifUnmodifiedSince(Optional<String> ifUnmodifiedSince);
 
-        _FinalStage ifMatch(String ifMatch);
+        _FinalStage ifUnmodifiedSince(String ifUnmodifiedSince);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder implements BodyStage, _FinalStage {
         private Settings body;
 
-        private Optional<String> ifMatch = Optional.empty();
+        private Optional<String> ifUnmodifiedSince = Optional.empty();
 
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -121,7 +120,7 @@ public final class UpdateSettingsRequest {
 
         @java.lang.Override
         public Builder from(UpdateSettingsRequest other) {
-            ifMatch(other.getIfMatch());
+            ifUnmodifiedSince(other.getIfUnmodifiedSince());
             body(other.getBody());
             return this;
         }
@@ -134,39 +133,37 @@ public final class UpdateSettingsRequest {
         }
 
         /**
-         * <p>The &quot;If-Match&quot; header field makes the request method conditional on
-         * the recipient origin server either having at least one current
-         * representation of the target resource, when the field-value is &quot;*&quot;,
-         * or having a current representation of the target resource that has an
-         * entity-tag matching a member of the list of entity-tags provided in
-         * the field-value.</p>
-         * <p>https://www.rfc-editor.org/rfc/rfc7232.html#section-3.1</p>
+         * <p>The &quot;If-Unmodified-Since&quot; header field makes the request method
+         * conditional on the selected representation's last modification date
+         * being earlier than or equal to the date provided in the field-value.
+         * This field accomplishes the same purpose as If-Match for cases where
+         * the user agent does not have an entity-tag for the representation.</p>
+         * <p>https://www.rfc-editor.org/rfc/rfc7232.html#section-3.4</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
-        public _FinalStage ifMatch(String ifMatch) {
-            this.ifMatch = Optional.ofNullable(ifMatch);
+        public _FinalStage ifUnmodifiedSince(String ifUnmodifiedSince) {
+            this.ifUnmodifiedSince = Optional.ofNullable(ifUnmodifiedSince);
             return this;
         }
 
         /**
-         * <p>The &quot;If-Match&quot; header field makes the request method conditional on
-         * the recipient origin server either having at least one current
-         * representation of the target resource, when the field-value is &quot;*&quot;,
-         * or having a current representation of the target resource that has an
-         * entity-tag matching a member of the list of entity-tags provided in
-         * the field-value.</p>
-         * <p>https://www.rfc-editor.org/rfc/rfc7232.html#section-3.1</p>
+         * <p>The &quot;If-Unmodified-Since&quot; header field makes the request method
+         * conditional on the selected representation's last modification date
+         * being earlier than or equal to the date provided in the field-value.
+         * This field accomplishes the same purpose as If-Match for cases where
+         * the user agent does not have an entity-tag for the representation.</p>
+         * <p>https://www.rfc-editor.org/rfc/rfc7232.html#section-3.4</p>
          */
         @java.lang.Override
-        public _FinalStage ifMatch(Optional<String> ifMatch) {
-            this.ifMatch = ifMatch;
+        public _FinalStage ifUnmodifiedSince(Optional<String> ifUnmodifiedSince) {
+            this.ifUnmodifiedSince = ifUnmodifiedSince;
             return this;
         }
 
         @java.lang.Override
         public UpdateSettingsRequest build() {
-            return new UpdateSettingsRequest(ifMatch, body, additionalProperties);
+            return new UpdateSettingsRequest(ifUnmodifiedSince, body, additionalProperties);
         }
 
         @JsonAnySetter

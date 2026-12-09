@@ -5,6 +5,7 @@ package com.hiddenlayer.api.resources.compliance.rulesets.settings.requests;
 
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -12,6 +13,7 @@ import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.hiddenlayer.api.core.ObjectMappers;
+import com.hiddenlayer.api.types.SettingsOverlay;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -20,21 +22,37 @@ import java.util.Optional;
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
 @JsonDeserialize(builder = GetSettingsRequest.Builder.class)
 public final class GetSettingsRequest {
-    private final Optional<String> overlay;
+    private final Optional<String> ifNoneMatch;
+
+    private final Optional<SettingsOverlay> overlay;
 
     private final Map<String, Object> additionalProperties;
 
-    private GetSettingsRequest(Optional<String> overlay, Map<String, Object> additionalProperties) {
+    private GetSettingsRequest(
+            Optional<String> ifNoneMatch, Optional<SettingsOverlay> overlay, Map<String, Object> additionalProperties) {
+        this.ifNoneMatch = ifNoneMatch;
         this.overlay = overlay;
         this.additionalProperties = additionalProperties;
     }
 
     /**
-     * @return specify that settings response is enriched with a JSON schema that details the
-     * constraints that apply for the entire object in the settings property
+     * @return The &quot;If-None-Match&quot; header field makes the request method conditional
+     * on a recipient cache or origin server either not having any current
+     * representation of the target resource, when the field-value is &quot;*&quot;,
+     * or having a selected representation with an entity-tag that does not
+     * match any of those listed in the field-value.
+     * <p>https://www.rfc-editor.org/rfc/rfc7232.html#section-3.2</p>
+     */
+    @JsonIgnore
+    public Optional<String> getIfNoneMatch() {
+        return ifNoneMatch;
+    }
+
+    /**
+     * @return Add <code>json_schema</code> to the settings in the response.
      */
     @JsonProperty("overlay")
-    public Optional<String> getOverlay() {
+    public Optional<SettingsOverlay> getOverlay() {
         return overlay;
     }
 
@@ -50,12 +68,12 @@ public final class GetSettingsRequest {
     }
 
     private boolean equalTo(GetSettingsRequest other) {
-        return overlay.equals(other.overlay);
+        return ifNoneMatch.equals(other.ifNoneMatch) && overlay.equals(other.overlay);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.overlay);
+        return Objects.hash(this.ifNoneMatch, this.overlay);
     }
 
     @java.lang.Override
@@ -69,34 +87,54 @@ public final class GetSettingsRequest {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder {
-        private Optional<String> overlay = Optional.empty();
+        private Optional<String> ifNoneMatch = Optional.empty();
+
+        private Optional<SettingsOverlay> overlay = Optional.empty();
 
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
 
         public Builder from(GetSettingsRequest other) {
+            ifNoneMatch(other.getIfNoneMatch());
             overlay(other.getOverlay());
             return this;
         }
 
         /**
-         * <p>specify that settings response is enriched with a JSON schema that details the
-         * constraints that apply for the entire object in the settings property</p>
+         * <p>The &quot;If-None-Match&quot; header field makes the request method conditional
+         * on a recipient cache or origin server either not having any current
+         * representation of the target resource, when the field-value is &quot;*&quot;,
+         * or having a selected representation with an entity-tag that does not
+         * match any of those listed in the field-value.</p>
+         * <p>https://www.rfc-editor.org/rfc/rfc7232.html#section-3.2</p>
+         */
+        public Builder ifNoneMatch(Optional<String> ifNoneMatch) {
+            this.ifNoneMatch = ifNoneMatch;
+            return this;
+        }
+
+        public Builder ifNoneMatch(String ifNoneMatch) {
+            this.ifNoneMatch = Optional.ofNullable(ifNoneMatch);
+            return this;
+        }
+
+        /**
+         * <p>Add <code>json_schema</code> to the settings in the response.</p>
          */
         @JsonSetter(value = "overlay", nulls = Nulls.SKIP)
-        public Builder overlay(Optional<String> overlay) {
+        public Builder overlay(Optional<SettingsOverlay> overlay) {
             this.overlay = overlay;
             return this;
         }
 
-        public Builder overlay(String overlay) {
+        public Builder overlay(SettingsOverlay overlay) {
             this.overlay = Optional.ofNullable(overlay);
             return this;
         }
 
         public GetSettingsRequest build() {
-            return new GetSettingsRequest(overlay, additionalProperties);
+            return new GetSettingsRequest(ifNoneMatch, overlay, additionalProperties);
         }
 
         @JsonAnySetter

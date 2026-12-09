@@ -180,7 +180,7 @@ public final class PolicyPackSummary implements IPolicyPackSummary {
     }
 
     /**
-     * @return Rules added individually, in order.
+     * @return Rules added individually, in order. For a custom pack that has no rule packs, this array has all the rules of the pack.
      */
     @JsonProperty("individual_rules")
     @java.lang.Override
@@ -189,7 +189,7 @@ public final class PolicyPackSummary implements IPolicyPackSummary {
     }
 
     /**
-     * @return Effective rules that block, from <code>individual_rules</code> and the selected rule packs
+     * @return Effective rules that block, from <code>individual_rules</code> and the selected rule packs. Absent when no rule blocks.
      */
     @JsonProperty("block")
     @java.lang.Override
@@ -198,7 +198,7 @@ public final class PolicyPackSummary implements IPolicyPackSummary {
     }
 
     /**
-     * @return Effective rules that detect without blocking, from <code>individual_rules</code> and the selected rule packs
+     * @return Effective rules that detect without blocking, from <code>individual_rules</code> and the selected rule packs. Absent when no rule detects.
      */
     @JsonProperty("detect")
     @java.lang.Override
@@ -395,7 +395,7 @@ public final class PolicyPackSummary implements IPolicyPackSummary {
         _FinalStage addAllRulePackIds(List<String> rulePackIds);
 
         /**
-         * <p>Rules added individually, in order.</p>
+         * <p>Rules added individually, in order. For a custom pack that has no rule packs, this array has all the rules of the pack.</p>
          */
         _FinalStage individualRules(List<PolicyPackRuleAssignment> individualRules);
 
@@ -404,14 +404,14 @@ public final class PolicyPackSummary implements IPolicyPackSummary {
         _FinalStage addAllIndividualRules(List<PolicyPackRuleAssignment> individualRules);
 
         /**
-         * <p>Effective rules that block, from <code>individual_rules</code> and the selected rule packs</p>
+         * <p>Effective rules that block, from <code>individual_rules</code> and the selected rule packs. Absent when no rule blocks.</p>
          */
         _FinalStage block(Optional<BlockConfig> block);
 
         _FinalStage block(BlockConfig block);
 
         /**
-         * <p>Effective rules that detect without blocking, from <code>individual_rules</code> and the selected rule packs</p>
+         * <p>Effective rules that detect without blocking, from <code>individual_rules</code> and the selected rule packs. Absent when no rule detects.</p>
          */
         _FinalStage detect(Optional<DetectConfig> detect);
 
@@ -667,7 +667,7 @@ public final class PolicyPackSummary implements IPolicyPackSummary {
         }
 
         /**
-         * <p>Effective rules that detect without blocking, from <code>individual_rules</code> and the selected rule packs</p>
+         * <p>Effective rules that detect without blocking, from <code>individual_rules</code> and the selected rule packs. Absent when no rule detects.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -677,7 +677,7 @@ public final class PolicyPackSummary implements IPolicyPackSummary {
         }
 
         /**
-         * <p>Effective rules that detect without blocking, from <code>individual_rules</code> and the selected rule packs</p>
+         * <p>Effective rules that detect without blocking, from <code>individual_rules</code> and the selected rule packs. Absent when no rule detects.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "detect", nulls = Nulls.SKIP)
@@ -687,7 +687,7 @@ public final class PolicyPackSummary implements IPolicyPackSummary {
         }
 
         /**
-         * <p>Effective rules that block, from <code>individual_rules</code> and the selected rule packs</p>
+         * <p>Effective rules that block, from <code>individual_rules</code> and the selected rule packs. Absent when no rule blocks.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -697,7 +697,7 @@ public final class PolicyPackSummary implements IPolicyPackSummary {
         }
 
         /**
-         * <p>Effective rules that block, from <code>individual_rules</code> and the selected rule packs</p>
+         * <p>Effective rules that block, from <code>individual_rules</code> and the selected rule packs. Absent when no rule blocks.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "block", nulls = Nulls.SKIP)
@@ -707,7 +707,7 @@ public final class PolicyPackSummary implements IPolicyPackSummary {
         }
 
         /**
-         * <p>Rules added individually, in order.</p>
+         * <p>Rules added individually, in order. For a custom pack that has no rule packs, this array has all the rules of the pack.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -719,7 +719,7 @@ public final class PolicyPackSummary implements IPolicyPackSummary {
         }
 
         /**
-         * <p>Rules added individually, in order.</p>
+         * <p>Rules added individually, in order. For a custom pack that has no rule packs, this array has all the rules of the pack.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -729,7 +729,7 @@ public final class PolicyPackSummary implements IPolicyPackSummary {
         }
 
         /**
-         * <p>Rules added individually, in order.</p>
+         * <p>Rules added individually, in order. For a custom pack that has no rule packs, this array has all the rules of the pack.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "individual_rules", nulls = Nulls.SKIP)

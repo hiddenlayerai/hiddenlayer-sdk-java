@@ -57,7 +57,7 @@ public final class InteractionEvaluationResponseMetadata {
 
     /**
      * @return Server-generated unique identifier for this evaluation. Persisted on the
-     * stored interaction record and referenced in structured logs for correlation.
+     * stored interaction record.
      */
     @JsonProperty("evaluation_id")
     public String getEvaluationId() {
@@ -81,7 +81,7 @@ public final class InteractionEvaluationResponseMetadata {
     }
 
     /**
-     * @return The model identifier from the request.
+     * @return The model identifier from the request. The value is empty when the model is not known.
      */
     @JsonProperty("model")
     public String getModel() {
@@ -89,7 +89,7 @@ public final class InteractionEvaluationResponseMetadata {
     }
 
     /**
-     * @return The requester identifier from the request.
+     * @return The requester identifier from the request. The value is empty when the request has no requester.
      */
     @JsonProperty("requester_id")
     public String getRequesterId() {
@@ -155,7 +155,7 @@ public final class InteractionEvaluationResponseMetadata {
     public interface EvaluationIdStage {
         /**
          * <p>Server-generated unique identifier for this evaluation. Persisted on the
-         * stored interaction record and referenced in structured logs for correlation.</p>
+         * stored interaction record.</p>
          */
         EvaluatedAtStage evaluationId(@NotNull String evaluationId);
 
@@ -178,14 +178,14 @@ public final class InteractionEvaluationResponseMetadata {
 
     public interface ModelStage {
         /**
-         * <p>The model identifier from the request.</p>
+         * <p>The model identifier from the request. The value is empty when the model is not known.</p>
          */
         RequesterIdStage model(@NotNull String model);
     }
 
     public interface RequesterIdStage {
         /**
-         * <p>The requester identifier from the request.</p>
+         * <p>The requester identifier from the request. The value is empty when the request has no requester.</p>
          */
         ProjectStage requesterId(@NotNull String requesterId);
     }
@@ -251,7 +251,7 @@ public final class InteractionEvaluationResponseMetadata {
 
         /**
          * <p>Server-generated unique identifier for this evaluation. Persisted on the
-         * stored interaction record and referenced in structured logs for correlation.</p>
+         * stored interaction record.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -284,7 +284,7 @@ public final class InteractionEvaluationResponseMetadata {
         }
 
         /**
-         * <p>The model identifier from the request.</p>
+         * <p>The model identifier from the request. The value is empty when the model is not known.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -295,7 +295,7 @@ public final class InteractionEvaluationResponseMetadata {
         }
 
         /**
-         * <p>The requester identifier from the request.</p>
+         * <p>The requester identifier from the request. The value is empty when the request has no requester.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override

@@ -30,7 +30,8 @@ public final class ProjectAlias implements IProjectAlias {
     }
 
     /**
-     * @return Alias to the project ID
+     * @return Alias to the project ID. An empty value means that the project has no alias.
+     * The alias cannot be the ID of a different project. On update, an omitted value removes the alias.
      */
     @JsonProperty("project_alias")
     @java.lang.Override
@@ -81,7 +82,8 @@ public final class ProjectAlias implements IProjectAlias {
         }
 
         /**
-         * <p>Alias to the project ID</p>
+         * <p>Alias to the project ID. An empty value means that the project has no alias.
+         * The alias cannot be the ID of a different project. On update, an omitted value removes the alias.</p>
          */
         @JsonSetter(value = "project_alias", nulls = Nulls.SKIP)
         public Builder projectAlias(Optional<String> projectAlias) {

@@ -4,9 +4,12 @@
 package com.hiddenlayer.api.types;
 
 import java.time.OffsetDateTime;
+import java.util.Map;
 import java.util.Optional;
 
-public interface IRuleSetDetails extends ITags {
+public interface IRuleSetDetails {
+    Map<String, String> getTags();
+
     Optional<OffsetDateTime> getCreatedAt();
 
     Optional<String> getCreatedBy();

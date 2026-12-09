@@ -4,6 +4,7 @@
 package com.hiddenlayer.api.resources.compliance.rulesets;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.hiddenlayer.api.core.BaseHiddenLayerClientHttpResponse;
 import com.hiddenlayer.api.core.BodyProperties;
 import com.hiddenlayer.api.core.ClientOptions;
@@ -16,6 +17,8 @@ import com.hiddenlayer.api.core.RequestOptions;
 import com.hiddenlayer.api.core.RetryInterceptor;
 import com.hiddenlayer.api.core.pagination.SyncPagingIterable;
 import com.hiddenlayer.api.errors.BadRequestError;
+import com.hiddenlayer.api.errors.ConflictError;
+import com.hiddenlayer.api.errors.ForbiddenError;
 import com.hiddenlayer.api.errors.InternalServerError;
 import com.hiddenlayer.api.errors.NotFoundError;
 import com.hiddenlayer.api.errors.PreconditionFailedError;
@@ -27,9 +30,11 @@ import com.hiddenlayer.api.resources.compliance.rulesets.requests.ListRuleSetsRe
 import com.hiddenlayer.api.resources.compliance.rulesets.requests.UpdateRuleSetsRequest;
 import com.hiddenlayer.api.resources.compliance.rulesets.types.ListRuleSetsResponse;
 import com.hiddenlayer.api.types.GetRuleSetItem;
-import com.hiddenlayer.api.types.RuleSetDetails;
+import com.hiddenlayer.api.types.RuleSetId;
+import com.hiddenlayer.api.types.RuleSetRequest;
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 import okhttp3.Headers;
 import okhttp3.HttpUrl;
 import okhttp3.MediaType;
@@ -46,18 +51,46 @@ public class RawRuleSetsClient {
         this.clientOptions = clientOptions;
     }
 
+    /**
+     * <ul>
+     * <li><strong>Without <code>feature=pagination</code></strong>: the response contains a maximum of 1000 rulesets. The service ignores <code>limit</code>, <code>page_size</code>, and <code>cursor</code>.</li>
+     * <li><strong>With <code>feature=pagination</code></strong>: the response contains one page of rulesets.</li>
+     * <li><strong>Default ruleset</strong>: without a <code>name</code> filter, the first item is the ruleset of the default project. This ruleset can be a built-in ruleset. The list contains no other built-in ruleset.</li>
+     * </ul>
+     */
     public BaseHiddenLayerClientHttpResponse<SyncPagingIterable<GetRuleSetItem>> list() {
         return list(ListRuleSetsRequest.builder().build());
     }
 
+    /**
+     * <ul>
+     * <li><strong>Without <code>feature=pagination</code></strong>: the response contains a maximum of 1000 rulesets. The service ignores <code>limit</code>, <code>page_size</code>, and <code>cursor</code>.</li>
+     * <li><strong>With <code>feature=pagination</code></strong>: the response contains one page of rulesets.</li>
+     * <li><strong>Default ruleset</strong>: without a <code>name</code> filter, the first item is the ruleset of the default project. This ruleset can be a built-in ruleset. The list contains no other built-in ruleset.</li>
+     * </ul>
+     */
     public BaseHiddenLayerClientHttpResponse<SyncPagingIterable<GetRuleSetItem>> list(RequestOptions requestOptions) {
         return list(ListRuleSetsRequest.builder().build(), requestOptions);
     }
 
+    /**
+     * <ul>
+     * <li><strong>Without <code>feature=pagination</code></strong>: the response contains a maximum of 1000 rulesets. The service ignores <code>limit</code>, <code>page_size</code>, and <code>cursor</code>.</li>
+     * <li><strong>With <code>feature=pagination</code></strong>: the response contains one page of rulesets.</li>
+     * <li><strong>Default ruleset</strong>: without a <code>name</code> filter, the first item is the ruleset of the default project. This ruleset can be a built-in ruleset. The list contains no other built-in ruleset.</li>
+     * </ul>
+     */
     public BaseHiddenLayerClientHttpResponse<SyncPagingIterable<GetRuleSetItem>> list(ListRuleSetsRequest request) {
         return list(request, null);
     }
 
+    /**
+     * <ul>
+     * <li><strong>Without <code>feature=pagination</code></strong>: the response contains a maximum of 1000 rulesets. The service ignores <code>limit</code>, <code>page_size</code>, and <code>cursor</code>.</li>
+     * <li><strong>With <code>feature=pagination</code></strong>: the response contains one page of rulesets.</li>
+     * <li><strong>Default ruleset</strong>: without a <code>name</code> filter, the first item is the ruleset of the default project. This ruleset can be a built-in ruleset. The list contains no other built-in ruleset.</li>
+     * </ul>
+     */
     public BaseHiddenLayerClientHttpResponse<SyncPagingIterable<GetRuleSetItem>> list(
             ListRuleSetsRequest request, RequestOptions requestOptions) {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
@@ -66,9 +99,6 @@ public class RawRuleSetsClient {
         if (request.getName().isPresent()) {
             QueryStringMapper.addQueryParameter(
                     httpUrl, "name", request.getName().get(), false);
-        }
-        if (request.getQ().isPresent()) {
-            QueryStringMapper.addQueryParameter(httpUrl, "q", request.getQ().get(), false);
         }
         if (request.getFeature().isPresent()) {
             QueryStringMapper.addQueryParameter(
@@ -138,6 +168,12 @@ public class RawRuleSetsClient {
                     case 400:
                         throw new BadRequestError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                    case 403:
+                        throw new ForbiddenError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                    case 422:
+                        throw new UnprocessableEntityError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 500:
                         throw new InternalServerError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
@@ -158,12 +194,11 @@ public class RawRuleSetsClient {
         }
     }
 
-    public BaseHiddenLayerClientHttpResponse<GetRuleSetItem> create(RuleSetDetails request) {
+    public BaseHiddenLayerClientHttpResponse<RuleSetId> create(RuleSetRequest request) {
         return create(request, null);
     }
 
-    public BaseHiddenLayerClientHttpResponse<GetRuleSetItem> create(
-            RuleSetDetails request, RequestOptions requestOptions) {
+    public BaseHiddenLayerClientHttpResponse<RuleSetId> create(RuleSetRequest request, RequestOptions requestOptions) {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
                 .newBuilder()
                 .addPathSegments("compliance/v1/rule-sets");
@@ -206,15 +241,15 @@ public class RawRuleSetsClient {
             String responseBodyString = responseBody != null ? responseBody.string() : "{}";
             if (response.isSuccessful()) {
                 return new BaseHiddenLayerClientHttpResponse<>(
-                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, GetRuleSetItem.class), response);
+                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, RuleSetId.class), response);
             }
             try {
                 switch (response.code()) {
                     case 400:
                         throw new BadRequestError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
-                    case 422:
-                        throw new UnprocessableEntityError(
+                    case 403:
+                        throw new ForbiddenError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 500:
                         throw new InternalServerError(
@@ -290,6 +325,9 @@ public class RawRuleSetsClient {
                     case 400:
                         throw new BadRequestError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                    case 403:
+                        throw new ForbiddenError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 404:
                         throw new NotFoundError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
@@ -313,20 +351,32 @@ public class RawRuleSetsClient {
         }
     }
 
-    public BaseHiddenLayerClientHttpResponse<Void> update(String id, RuleSetDetails body) {
+    /**
+     * Returns the ruleset ID. The update replaces <code>name</code>, <code>description</code>, and <code>tags</code>, so an omitted <code>description</code> or <code>tags</code> becomes empty.
+     */
+    public BaseHiddenLayerClientHttpResponse<RuleSetId> update(String id, RuleSetRequest body) {
         return update(id, UpdateRuleSetsRequest.builder().body(body).build());
     }
 
-    public BaseHiddenLayerClientHttpResponse<Void> update(
-            String id, RuleSetDetails body, RequestOptions requestOptions) {
+    /**
+     * Returns the ruleset ID. The update replaces <code>name</code>, <code>description</code>, and <code>tags</code>, so an omitted <code>description</code> or <code>tags</code> becomes empty.
+     */
+    public BaseHiddenLayerClientHttpResponse<RuleSetId> update(
+            String id, RuleSetRequest body, RequestOptions requestOptions) {
         return update(id, UpdateRuleSetsRequest.builder().body(body).build(), requestOptions);
     }
 
-    public BaseHiddenLayerClientHttpResponse<Void> update(String id, UpdateRuleSetsRequest request) {
+    /**
+     * Returns the ruleset ID. The update replaces <code>name</code>, <code>description</code>, and <code>tags</code>, so an omitted <code>description</code> or <code>tags</code> becomes empty.
+     */
+    public BaseHiddenLayerClientHttpResponse<RuleSetId> update(String id, UpdateRuleSetsRequest request) {
         return update(id, request, null);
     }
 
-    public BaseHiddenLayerClientHttpResponse<Void> update(
+    /**
+     * Returns the ruleset ID. The update replaces <code>name</code>, <code>description</code>, and <code>tags</code>, so an omitted <code>description</code> or <code>tags</code> becomes empty.
+     */
+    public BaseHiddenLayerClientHttpResponse<RuleSetId> update(
             String id, UpdateRuleSetsRequest request, RequestOptions requestOptions) {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
                 .newBuilder()
@@ -372,14 +422,18 @@ public class RawRuleSetsClient {
         }
         try (Response response = client.newCall(okhttpRequest).execute()) {
             ResponseBody responseBody = response.body();
-            if (response.isSuccessful()) {
-                return new BaseHiddenLayerClientHttpResponse<>(null, response);
-            }
             String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+            if (response.isSuccessful()) {
+                return new BaseHiddenLayerClientHttpResponse<>(
+                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, RuleSetId.class), response);
+            }
             try {
                 switch (response.code()) {
                     case 400:
                         throw new BadRequestError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                    case 403:
+                        throw new ForbiddenError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 404:
                         throw new NotFoundError(
@@ -410,19 +464,31 @@ public class RawRuleSetsClient {
         }
     }
 
-    public BaseHiddenLayerClientHttpResponse<Void> delete(String id) {
+    /**
+     * Also deletes each policy pack of the tenant that contains the ruleset. A ruleset ID that does not exist returns 200.
+     */
+    public BaseHiddenLayerClientHttpResponse<Map<String, Object>> delete(String id) {
         return delete(id, DeleteRuleSetsRequest.builder().build());
     }
 
-    public BaseHiddenLayerClientHttpResponse<Void> delete(String id, RequestOptions requestOptions) {
+    /**
+     * Also deletes each policy pack of the tenant that contains the ruleset. A ruleset ID that does not exist returns 200.
+     */
+    public BaseHiddenLayerClientHttpResponse<Map<String, Object>> delete(String id, RequestOptions requestOptions) {
         return delete(id, DeleteRuleSetsRequest.builder().build(), requestOptions);
     }
 
-    public BaseHiddenLayerClientHttpResponse<Void> delete(String id, DeleteRuleSetsRequest request) {
+    /**
+     * Also deletes each policy pack of the tenant that contains the ruleset. A ruleset ID that does not exist returns 200.
+     */
+    public BaseHiddenLayerClientHttpResponse<Map<String, Object>> delete(String id, DeleteRuleSetsRequest request) {
         return delete(id, request, null);
     }
 
-    public BaseHiddenLayerClientHttpResponse<Void> delete(
+    /**
+     * Also deletes each policy pack of the tenant that contains the ruleset. A ruleset ID that does not exist returns 200.
+     */
+    public BaseHiddenLayerClientHttpResponse<Map<String, Object>> delete(
             String id, DeleteRuleSetsRequest request, RequestOptions requestOptions) {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
                 .newBuilder()
@@ -457,17 +523,23 @@ public class RawRuleSetsClient {
         }
         try (Response response = client.newCall(okhttpRequest).execute()) {
             ResponseBody responseBody = response.body();
-            if (response.isSuccessful()) {
-                return new BaseHiddenLayerClientHttpResponse<>(null, response);
-            }
             String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+            if (response.isSuccessful()) {
+                return new BaseHiddenLayerClientHttpResponse<>(
+                        ObjectMappers.JSON_MAPPER.readValue(
+                                responseBodyString, new TypeReference<Map<String, Object>>() {}),
+                        response);
+            }
             try {
                 switch (response.code()) {
                     case 400:
                         throw new BadRequestError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
-                    case 404:
-                        throw new NotFoundError(
+                    case 403:
+                        throw new ForbiddenError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                    case 409:
+                        throw new ConflictError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 500:
                         throw new InternalServerError(

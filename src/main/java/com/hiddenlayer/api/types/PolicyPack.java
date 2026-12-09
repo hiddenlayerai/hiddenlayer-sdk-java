@@ -62,7 +62,7 @@ public final class PolicyPack implements IPolicyPackSummary {
 
     private final Optional<String> updatedBy;
 
-    private final List<SettingsDetailsWithSchema> settings;
+    private final List<SettingsDetails> settings;
 
     private final Optional<List<RulePackDetectionRule>> detectionRules;
 
@@ -90,7 +90,7 @@ public final class PolicyPack implements IPolicyPackSummary {
             Optional<OffsetDateTime> updatedAt,
             Optional<String> createdBy,
             Optional<String> updatedBy,
-            List<SettingsDetailsWithSchema> settings,
+            List<SettingsDetails> settings,
             Optional<List<RulePackDetectionRule>> detectionRules,
             Optional<List<RulePack>> rulePacks,
             Map<String, Object> additionalProperties) {
@@ -192,7 +192,7 @@ public final class PolicyPack implements IPolicyPackSummary {
     }
 
     /**
-     * @return Rules added individually, in order.
+     * @return Rules added individually, in order. For a custom pack that has no rule packs, this array has all the rules of the pack.
      */
     @JsonProperty("individual_rules")
     @java.lang.Override
@@ -201,7 +201,7 @@ public final class PolicyPack implements IPolicyPackSummary {
     }
 
     /**
-     * @return Effective rules that block, from <code>individual_rules</code> and the selected rule packs
+     * @return Effective rules that block, from <code>individual_rules</code> and the selected rule packs. Absent when no rule blocks.
      */
     @JsonProperty("block")
     @java.lang.Override
@@ -210,7 +210,7 @@ public final class PolicyPack implements IPolicyPackSummary {
     }
 
     /**
-     * @return Effective rules that detect without blocking, from <code>individual_rules</code> and the selected rule packs
+     * @return Effective rules that detect without blocking, from <code>individual_rules</code> and the selected rule packs. Absent when no rule detects.
      */
     @JsonProperty("detect")
     @java.lang.Override
@@ -280,7 +280,7 @@ public final class PolicyPack implements IPolicyPackSummary {
      * When <code>is_built_in</code> is true, these are uneditable. Custom entities included under <code>personally_identifiable_information</code> are detected only, not redacted.
      */
     @JsonProperty("settings")
-    public List<SettingsDetailsWithSchema> getSettings() {
+    public List<SettingsDetails> getSettings() {
         return settings;
     }
 
@@ -293,7 +293,7 @@ public final class PolicyPack implements IPolicyPackSummary {
     }
 
     /**
-     * @return The rule packs in <code>rule_pack_ids</code>, with their rules
+     * @return The rule packs in <code>rule_pack_ids</code>, at the version that the policy pack uses, with their rules
      */
     @JsonProperty("rule_packs")
     public Optional<List<RulePack>> getRulePacks() {
@@ -438,7 +438,7 @@ public final class PolicyPack implements IPolicyPackSummary {
         _FinalStage addAllRulePackIds(List<String> rulePackIds);
 
         /**
-         * <p>Rules added individually, in order.</p>
+         * <p>Rules added individually, in order. For a custom pack that has no rule packs, this array has all the rules of the pack.</p>
          */
         _FinalStage individualRules(List<PolicyPackRuleAssignment> individualRules);
 
@@ -447,14 +447,14 @@ public final class PolicyPack implements IPolicyPackSummary {
         _FinalStage addAllIndividualRules(List<PolicyPackRuleAssignment> individualRules);
 
         /**
-         * <p>Effective rules that block, from <code>individual_rules</code> and the selected rule packs</p>
+         * <p>Effective rules that block, from <code>individual_rules</code> and the selected rule packs. Absent when no rule blocks.</p>
          */
         _FinalStage block(Optional<BlockConfig> block);
 
         _FinalStage block(BlockConfig block);
 
         /**
-         * <p>Effective rules that detect without blocking, from <code>individual_rules</code> and the selected rule packs</p>
+         * <p>Effective rules that detect without blocking, from <code>individual_rules</code> and the selected rule packs. Absent when no rule detects.</p>
          */
         _FinalStage detect(Optional<DetectConfig> detect);
 
@@ -507,11 +507,11 @@ public final class PolicyPack implements IPolicyPackSummary {
          * <p>The settings categories that are stored for the ruleset of the pack. The array always has one <code>aidr-genai</code> entry.
          * When <code>is_built_in</code> is true, these are uneditable. Custom entities included under <code>personally_identifiable_information</code> are detected only, not redacted.</p>
          */
-        _FinalStage settings(List<SettingsDetailsWithSchema> settings);
+        _FinalStage settings(List<SettingsDetails> settings);
 
-        _FinalStage addSettings(SettingsDetailsWithSchema settings);
+        _FinalStage addSettings(SettingsDetails settings);
 
-        _FinalStage addAllSettings(List<SettingsDetailsWithSchema> settings);
+        _FinalStage addAllSettings(List<SettingsDetails> settings);
 
         /**
          * <p>Every detection rule referenced in <code>block</code> and <code>detect</code></p>
@@ -521,7 +521,7 @@ public final class PolicyPack implements IPolicyPackSummary {
         _FinalStage detectionRules(List<RulePackDetectionRule> detectionRules);
 
         /**
-         * <p>The rule packs in <code>rule_pack_ids</code>, with their rules</p>
+         * <p>The rule packs in <code>rule_pack_ids</code>, at the version that the policy pack uses, with their rules</p>
          */
         _FinalStage rulePacks(Optional<List<RulePack>> rulePacks);
 
@@ -536,7 +536,7 @@ public final class PolicyPack implements IPolicyPackSummary {
 
         private Optional<List<RulePackDetectionRule>> detectionRules = Optional.empty();
 
-        private List<SettingsDetailsWithSchema> settings = new ArrayList<>();
+        private List<SettingsDetails> settings = new ArrayList<>();
 
         private Optional<String> updatedBy = Optional.empty();
 
@@ -617,7 +617,7 @@ public final class PolicyPack implements IPolicyPackSummary {
         }
 
         /**
-         * <p>The rule packs in <code>rule_pack_ids</code>, with their rules</p>
+         * <p>The rule packs in <code>rule_pack_ids</code>, at the version that the policy pack uses, with their rules</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -627,7 +627,7 @@ public final class PolicyPack implements IPolicyPackSummary {
         }
 
         /**
-         * <p>The rule packs in <code>rule_pack_ids</code>, with their rules</p>
+         * <p>The rule packs in <code>rule_pack_ids</code>, at the version that the policy pack uses, with their rules</p>
          */
         @java.lang.Override
         @JsonSetter(value = "rule_packs", nulls = Nulls.SKIP)
@@ -662,7 +662,7 @@ public final class PolicyPack implements IPolicyPackSummary {
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
-        public _FinalStage addAllSettings(List<SettingsDetailsWithSchema> settings) {
+        public _FinalStage addAllSettings(List<SettingsDetails> settings) {
             if (settings != null) {
                 this.settings.addAll(settings);
             }
@@ -675,7 +675,7 @@ public final class PolicyPack implements IPolicyPackSummary {
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
-        public _FinalStage addSettings(SettingsDetailsWithSchema settings) {
+        public _FinalStage addSettings(SettingsDetails settings) {
             this.settings.add(settings);
             return this;
         }
@@ -686,7 +686,7 @@ public final class PolicyPack implements IPolicyPackSummary {
          */
         @java.lang.Override
         @JsonSetter(value = "settings", nulls = Nulls.SKIP)
-        public _FinalStage settings(List<SettingsDetailsWithSchema> settings) {
+        public _FinalStage settings(List<SettingsDetails> settings) {
             this.settings.clear();
             if (settings != null) {
                 this.settings.addAll(settings);
@@ -821,7 +821,7 @@ public final class PolicyPack implements IPolicyPackSummary {
         }
 
         /**
-         * <p>Effective rules that detect without blocking, from <code>individual_rules</code> and the selected rule packs</p>
+         * <p>Effective rules that detect without blocking, from <code>individual_rules</code> and the selected rule packs. Absent when no rule detects.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -831,7 +831,7 @@ public final class PolicyPack implements IPolicyPackSummary {
         }
 
         /**
-         * <p>Effective rules that detect without blocking, from <code>individual_rules</code> and the selected rule packs</p>
+         * <p>Effective rules that detect without blocking, from <code>individual_rules</code> and the selected rule packs. Absent when no rule detects.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "detect", nulls = Nulls.SKIP)
@@ -841,7 +841,7 @@ public final class PolicyPack implements IPolicyPackSummary {
         }
 
         /**
-         * <p>Effective rules that block, from <code>individual_rules</code> and the selected rule packs</p>
+         * <p>Effective rules that block, from <code>individual_rules</code> and the selected rule packs. Absent when no rule blocks.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -851,7 +851,7 @@ public final class PolicyPack implements IPolicyPackSummary {
         }
 
         /**
-         * <p>Effective rules that block, from <code>individual_rules</code> and the selected rule packs</p>
+         * <p>Effective rules that block, from <code>individual_rules</code> and the selected rule packs. Absent when no rule blocks.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "block", nulls = Nulls.SKIP)
@@ -861,7 +861,7 @@ public final class PolicyPack implements IPolicyPackSummary {
         }
 
         /**
-         * <p>Rules added individually, in order.</p>
+         * <p>Rules added individually, in order. For a custom pack that has no rule packs, this array has all the rules of the pack.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -873,7 +873,7 @@ public final class PolicyPack implements IPolicyPackSummary {
         }
 
         /**
-         * <p>Rules added individually, in order.</p>
+         * <p>Rules added individually, in order. For a custom pack that has no rule packs, this array has all the rules of the pack.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -883,7 +883,7 @@ public final class PolicyPack implements IPolicyPackSummary {
         }
 
         /**
-         * <p>Rules added individually, in order.</p>
+         * <p>Rules added individually, in order. For a custom pack that has no rule packs, this array has all the rules of the pack.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "individual_rules", nulls = Nulls.SKIP)

@@ -17,6 +17,7 @@ import com.hiddenlayer.api.core.RetryInterceptor;
 import com.hiddenlayer.api.errors.BadRequestError;
 import com.hiddenlayer.api.errors.ForbiddenError;
 import com.hiddenlayer.api.errors.InternalServerError;
+import com.hiddenlayer.api.errors.ServiceUnavailableError;
 import com.hiddenlayer.api.errors.UnauthorizedError;
 import com.hiddenlayer.api.errors.UnprocessableEntityError;
 import com.hiddenlayer.api.resources.runtime.requests.EvaluateRequestRuntimeRequest;
@@ -69,7 +70,10 @@ public class AsyncRawRuntimeClient {
      * <p>Returns the canonicalized interaction (<code>evaluated_interaction</code>): its messages
      * with per-message signals and findings attached. Also returns the policy
      * outcome, which carries the enforcement action, threat level, any detections,
-     * and the effective payload the caller should forward (<code>outcome.effective_interaction</code>).</p>
+     * and the effective payload the caller should forward (<code>outcome.effective_interaction</code>).
+     * For a <code>BLOCK</code> action, the effective payload is not changed. The caller must stop the interaction.</p>
+     * <p>When <code>HL-Project-Id</code> is absent, or does not identify a project of the tenant, the evaluation
+     * uses the default project of the tenant.</p>
      * <p>Use this endpoint when you need full evaluation results. For inline pass-through
      * (provider request/response payloads returned in the same provider format), use
      * the request-evaluations and response-evaluations endpoints instead.</p>
@@ -104,7 +108,10 @@ public class AsyncRawRuntimeClient {
      * <p>Returns the canonicalized interaction (<code>evaluated_interaction</code>): its messages
      * with per-message signals and findings attached. Also returns the policy
      * outcome, which carries the enforcement action, threat level, any detections,
-     * and the effective payload the caller should forward (<code>outcome.effective_interaction</code>).</p>
+     * and the effective payload the caller should forward (<code>outcome.effective_interaction</code>).
+     * For a <code>BLOCK</code> action, the effective payload is not changed. The caller must stop the interaction.</p>
+     * <p>When <code>HL-Project-Id</code> is absent, or does not identify a project of the tenant, the evaluation
+     * uses the default project of the tenant.</p>
      * <p>Use this endpoint when you need full evaluation results. For inline pass-through
      * (provider request/response payloads returned in the same provider format), use
      * the request-evaluations and response-evaluations endpoints instead.</p>
@@ -190,6 +197,11 @@ public class AsyncRawRuntimeClient {
                                 return;
                             case 500:
                                 future.completeExceptionally(new InternalServerError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                            case 503:
+                                future.completeExceptionally(new ServiceUnavailableError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;

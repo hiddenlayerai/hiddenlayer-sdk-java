@@ -12,7 +12,7 @@ import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.hiddenlayer.api.core.ObjectMappers;
-import com.hiddenlayer.api.types.TriageSeverity;
+import com.hiddenlayer.api.types.ThreatLevel;
 import com.hiddenlayer.api.types.TriageStatus;
 import java.util.Collections;
 import java.util.HashMap;
@@ -24,7 +24,7 @@ import java.util.Optional;
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
 @JsonDeserialize(builder = ListIssuesRequest.Builder.class)
 public final class ListIssuesRequest {
-    private final Optional<List<TriageSeverity>> severity;
+    private final Optional<List<ThreatLevel>> severity;
 
     private final Optional<List<TriageStatus>> status;
 
@@ -39,7 +39,7 @@ public final class ListIssuesRequest {
     private final Map<String, Object> additionalProperties;
 
     private ListIssuesRequest(
-            Optional<List<TriageSeverity>> severity,
+            Optional<List<ThreatLevel>> severity,
             Optional<List<TriageStatus>> status,
             Optional<String> q,
             Optional<String> sort,
@@ -59,7 +59,7 @@ public final class ListIssuesRequest {
      * @return Filter issues by severity. Repeat the parameter (<code>severity=CRITICAL&amp;severity=HIGH</code>) to match any of several.
      */
     @JsonProperty("severity")
-    public Optional<List<TriageSeverity>> getSeverity() {
+    public Optional<List<ThreatLevel>> getSeverity() {
         return severity;
     }
 
@@ -80,7 +80,7 @@ public final class ListIssuesRequest {
     }
 
     /**
-     * @return Sort field, ascending (+) or the default descending (-). severity and status order by the ranks defined on their schemas, not alphabetically. Ties are broken by issue id ascending, which makes the sort key total and is what the pagination cursor is positioned on. Changing <code>sort</code> invalidates a cursor; restart from the unparameterised request.
+     * @return Sort field, ascending (+) or the default descending (-). <code>severity</code> sorts from most to least severe (<code>CRITICAL</code> first, <code>LOW</code> last), so an ascending <code>severity</code> sort returns the most severe issues first. <code>status</code> sorts by the ranks defined on <code>TriageStatus</code>. Neither sorts alphabetically. Ties are broken by issue id ascending, which makes the sort key total and is what the pagination cursor is positioned on. Changing <code>sort</code> invalidates a cursor; restart from the unparameterised request.
      */
     @JsonProperty("sort")
     public Optional<String> getSort() {
@@ -139,7 +139,7 @@ public final class ListIssuesRequest {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder {
-        private Optional<List<TriageSeverity>> severity = Optional.empty();
+        private Optional<List<ThreatLevel>> severity = Optional.empty();
 
         private Optional<List<TriageStatus>> status = Optional.empty();
 
@@ -169,17 +169,17 @@ public final class ListIssuesRequest {
          * <p>Filter issues by severity. Repeat the parameter (<code>severity=CRITICAL&amp;severity=HIGH</code>) to match any of several.</p>
          */
         @JsonSetter(value = "severity", nulls = Nulls.SKIP)
-        public Builder severity(Optional<List<TriageSeverity>> severity) {
+        public Builder severity(Optional<List<ThreatLevel>> severity) {
             this.severity = severity;
             return this;
         }
 
-        public Builder severity(List<TriageSeverity> severity) {
+        public Builder severity(List<ThreatLevel> severity) {
             this.severity = Optional.ofNullable(severity);
             return this;
         }
 
-        public Builder severity(TriageSeverity severity) {
+        public Builder severity(ThreatLevel severity) {
             this.severity = Optional.of(Collections.singletonList(severity));
             return this;
         }
@@ -218,7 +218,7 @@ public final class ListIssuesRequest {
         }
 
         /**
-         * <p>Sort field, ascending (+) or the default descending (-). severity and status order by the ranks defined on their schemas, not alphabetically. Ties are broken by issue id ascending, which makes the sort key total and is what the pagination cursor is positioned on. Changing <code>sort</code> invalidates a cursor; restart from the unparameterised request.</p>
+         * <p>Sort field, ascending (+) or the default descending (-). <code>severity</code> sorts from most to least severe (<code>CRITICAL</code> first, <code>LOW</code> last), so an ascending <code>severity</code> sort returns the most severe issues first. <code>status</code> sorts by the ranks defined on <code>TriageStatus</code>. Neither sorts alphabetically. Ties are broken by issue id ascending, which makes the sort key total and is what the pagination cursor is positioned on. Changing <code>sort</code> invalidates a cursor; restart from the unparameterised request.</p>
          */
         @JsonSetter(value = "sort", nulls = Nulls.SKIP)
         public Builder sort(Optional<String> sort) {

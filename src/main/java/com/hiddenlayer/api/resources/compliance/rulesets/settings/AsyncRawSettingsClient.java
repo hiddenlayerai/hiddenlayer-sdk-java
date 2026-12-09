@@ -4,6 +4,7 @@
 package com.hiddenlayer.api.resources.compliance.rulesets.settings;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.hiddenlayer.api.core.BaseHiddenLayerClientHttpResponse;
 import com.hiddenlayer.api.core.BodyProperties;
 import com.hiddenlayer.api.core.ClientOptions;
@@ -16,9 +17,9 @@ import com.hiddenlayer.api.core.RequestOptions;
 import com.hiddenlayer.api.core.RetryInterceptor;
 import com.hiddenlayer.api.errors.BadRequestError;
 import com.hiddenlayer.api.errors.ConflictError;
+import com.hiddenlayer.api.errors.ForbiddenError;
 import com.hiddenlayer.api.errors.InternalServerError;
 import com.hiddenlayer.api.errors.NotFoundError;
-import com.hiddenlayer.api.errors.PreconditionFailedError;
 import com.hiddenlayer.api.errors.ServiceUnavailableError;
 import com.hiddenlayer.api.errors.UnprocessableEntityError;
 import com.hiddenlayer.api.resources.compliance.rulesets.settings.requests.CreateSettingsRequest;
@@ -29,8 +30,9 @@ import com.hiddenlayer.api.resources.compliance.rulesets.settings.requests.Updat
 import com.hiddenlayer.api.resources.compliance.rulesets.settings.types.ListSettingsResponse;
 import com.hiddenlayer.api.types.Settings;
 import com.hiddenlayer.api.types.SettingsDetailsWithSchema;
-import com.hiddenlayer.api.types.SettingsId;
+import com.hiddenlayer.api.types.UpsertRuleSetSettingsResult;
 import java.io.IOException;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import okhttp3.Call;
 import okhttp3.Callback;
@@ -51,20 +53,32 @@ public class AsyncRawSettingsClient {
         this.clientOptions = clientOptions;
     }
 
+    /**
+     * Returns the settings of the default project's ruleset for each settings category. A category that has no stored settings returns the HiddenLayer default settings.
+     */
     public CompletableFuture<BaseHiddenLayerClientHttpResponse<ListSettingsResponse>> list() {
         return list(ListSettingsRequest.builder().build());
     }
 
+    /**
+     * Returns the settings of the default project's ruleset for each settings category. A category that has no stored settings returns the HiddenLayer default settings.
+     */
     public CompletableFuture<BaseHiddenLayerClientHttpResponse<ListSettingsResponse>> list(
             RequestOptions requestOptions) {
         return list(ListSettingsRequest.builder().build(), requestOptions);
     }
 
+    /**
+     * Returns the settings of the default project's ruleset for each settings category. A category that has no stored settings returns the HiddenLayer default settings.
+     */
     public CompletableFuture<BaseHiddenLayerClientHttpResponse<ListSettingsResponse>> list(
             ListSettingsRequest request) {
         return list(request, null);
     }
 
+    /**
+     * Returns the settings of the default project's ruleset for each settings category. A category that has no stored settings returns the HiddenLayer default settings.
+     */
     public CompletableFuture<BaseHiddenLayerClientHttpResponse<ListSettingsResponse>> list(
             ListSettingsRequest request, RequestOptions requestOptions) {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
@@ -122,6 +136,16 @@ public class AsyncRawSettingsClient {
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
+                            case 403:
+                                future.completeExceptionally(new ForbiddenError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                            case 422:
+                                future.completeExceptionally(new UnprocessableEntityError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
                             case 500:
                                 future.completeExceptionally(new InternalServerError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
@@ -161,12 +185,18 @@ public class AsyncRawSettingsClient {
         return future;
     }
 
-    public CompletableFuture<BaseHiddenLayerClientHttpResponse<SettingsId>> create(
+    /**
+     * If the ruleset already has settings for the category, the operation replaces them.
+     */
+    public CompletableFuture<BaseHiddenLayerClientHttpResponse<UpsertRuleSetSettingsResult>> create(
             String id, CreateSettingsRequest request) {
         return create(id, request, null);
     }
 
-    public CompletableFuture<BaseHiddenLayerClientHttpResponse<SettingsId>> create(
+    /**
+     * If the ruleset already has settings for the category, the operation replaces them.
+     */
+    public CompletableFuture<BaseHiddenLayerClientHttpResponse<UpsertRuleSetSettingsResult>> create(
             String id, CreateSettingsRequest request, RequestOptions requestOptions) {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
                 .newBuilder()
@@ -207,7 +237,8 @@ public class AsyncRawSettingsClient {
                                     requestOptions.getMaxRetries().get()))
                     .build();
         }
-        CompletableFuture<BaseHiddenLayerClientHttpResponse<SettingsId>> future = new CompletableFuture<>();
+        CompletableFuture<BaseHiddenLayerClientHttpResponse<UpsertRuleSetSettingsResult>> future =
+                new CompletableFuture<>();
         RetryInterceptor.AsyncCall okhttpCall = RetryInterceptor.newAsyncCall(client, okhttpRequest);
         okhttpCall.enqueue(new Callback() {
             @Override
@@ -216,13 +247,25 @@ public class AsyncRawSettingsClient {
                     String responseBodyString = responseBody != null ? responseBody.string() : "{}";
                     if (response.isSuccessful()) {
                         future.complete(new BaseHiddenLayerClientHttpResponse<>(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, SettingsId.class), response));
+                                ObjectMappers.JSON_MAPPER.readValue(
+                                        responseBodyString, UpsertRuleSetSettingsResult.class),
+                                response));
                         return;
                     }
                     try {
                         switch (response.code()) {
                             case 400:
                                 future.completeExceptionally(new BadRequestError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                            case 403:
+                                future.completeExceptionally(new ForbiddenError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                            case 404:
+                                future.completeExceptionally(new NotFoundError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
@@ -270,21 +313,37 @@ public class AsyncRawSettingsClient {
         return future;
     }
 
+    /**
+     * If the ruleset has no settings for the category, the response contains the settings of the default project's ruleset.
+     * For the default project's ruleset, the response then contains the HiddenLayer default settings.
+     */
     public CompletableFuture<BaseHiddenLayerClientHttpResponse<SettingsDetailsWithSchema>> get(
             String id, String settingsId) {
         return get(id, settingsId, GetSettingsRequest.builder().build());
     }
 
+    /**
+     * If the ruleset has no settings for the category, the response contains the settings of the default project's ruleset.
+     * For the default project's ruleset, the response then contains the HiddenLayer default settings.
+     */
     public CompletableFuture<BaseHiddenLayerClientHttpResponse<SettingsDetailsWithSchema>> get(
             String id, String settingsId, RequestOptions requestOptions) {
         return get(id, settingsId, GetSettingsRequest.builder().build(), requestOptions);
     }
 
+    /**
+     * If the ruleset has no settings for the category, the response contains the settings of the default project's ruleset.
+     * For the default project's ruleset, the response then contains the HiddenLayer default settings.
+     */
     public CompletableFuture<BaseHiddenLayerClientHttpResponse<SettingsDetailsWithSchema>> get(
             String id, String settingsId, GetSettingsRequest request) {
         return get(id, settingsId, request, null);
     }
 
+    /**
+     * If the ruleset has no settings for the category, the response contains the settings of the default project's ruleset.
+     * For the default project's ruleset, the response then contains the HiddenLayer default settings.
+     */
     public CompletableFuture<BaseHiddenLayerClientHttpResponse<SettingsDetailsWithSchema>> get(
             String id, String settingsId, GetSettingsRequest request, RequestOptions requestOptions) {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
@@ -307,6 +366,9 @@ public class AsyncRawSettingsClient {
                 .method("GET", null)
                 .headers(Headers.of(clientOptions.headers(requestOptions)))
                 .addHeader("Accept", "application/json");
+        if (request.getIfNoneMatch().isPresent()) {
+            _requestBuilder.addHeader("If-None-Match", request.getIfNoneMatch().get());
+        }
         Request okhttpRequest = _requestBuilder.build();
         OkHttpClient client = clientOptions.httpClient();
         if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
@@ -343,6 +405,11 @@ public class AsyncRawSettingsClient {
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
+                            case 403:
+                                future.completeExceptionally(new ForbiddenError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
                             case 404:
                                 future.completeExceptionally(new NotFoundError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
@@ -387,22 +454,34 @@ public class AsyncRawSettingsClient {
         return future;
     }
 
-    public CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> update(
+    /**
+     * If the ruleset has no settings for the category, the operation creates them.
+     */
+    public CompletableFuture<BaseHiddenLayerClientHttpResponse<UpsertRuleSetSettingsResult>> update(
             String id, String settingsId, Settings body) {
         return update(id, settingsId, UpdateSettingsRequest.builder().body(body).build());
     }
 
-    public CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> update(
+    /**
+     * If the ruleset has no settings for the category, the operation creates them.
+     */
+    public CompletableFuture<BaseHiddenLayerClientHttpResponse<UpsertRuleSetSettingsResult>> update(
             String id, String settingsId, Settings body, RequestOptions requestOptions) {
         return update(id, settingsId, UpdateSettingsRequest.builder().body(body).build(), requestOptions);
     }
 
-    public CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> update(
+    /**
+     * If the ruleset has no settings for the category, the operation creates them.
+     */
+    public CompletableFuture<BaseHiddenLayerClientHttpResponse<UpsertRuleSetSettingsResult>> update(
             String id, String settingsId, UpdateSettingsRequest request) {
         return update(id, settingsId, request, null);
     }
 
-    public CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> update(
+    /**
+     * If the ruleset has no settings for the category, the operation creates them.
+     */
+    public CompletableFuture<BaseHiddenLayerClientHttpResponse<UpsertRuleSetSettingsResult>> update(
             String id, String settingsId, UpdateSettingsRequest request, RequestOptions requestOptions) {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
                 .newBuilder()
@@ -430,8 +509,9 @@ public class AsyncRawSettingsClient {
                 .headers(Headers.of(clientOptions.headers(requestOptions)))
                 .addHeader("Content-Type", "application/json; charset=utf-8")
                 .addHeader("Accept", "application/json");
-        if (request.getIfMatch().isPresent()) {
-            _requestBuilder.addHeader("If-Match", request.getIfMatch().get());
+        if (request.getIfUnmodifiedSince().isPresent()) {
+            _requestBuilder.addHeader(
+                    "If-Unmodified-Since", request.getIfUnmodifiedSince().get());
         }
         Request okhttpRequest = _requestBuilder.build();
         OkHttpClient client = clientOptions.httpClient();
@@ -447,21 +527,30 @@ public class AsyncRawSettingsClient {
                                     requestOptions.getMaxRetries().get()))
                     .build();
         }
-        CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> future = new CompletableFuture<>();
+        CompletableFuture<BaseHiddenLayerClientHttpResponse<UpsertRuleSetSettingsResult>> future =
+                new CompletableFuture<>();
         RetryInterceptor.AsyncCall okhttpCall = RetryInterceptor.newAsyncCall(client, okhttpRequest);
         okhttpCall.enqueue(new Callback() {
             @Override
             public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
                 try (ResponseBody responseBody = response.body()) {
+                    String responseBodyString = responseBody != null ? responseBody.string() : "{}";
                     if (response.isSuccessful()) {
-                        future.complete(new BaseHiddenLayerClientHttpResponse<>(null, response));
+                        future.complete(new BaseHiddenLayerClientHttpResponse<>(
+                                ObjectMappers.JSON_MAPPER.readValue(
+                                        responseBodyString, UpsertRuleSetSettingsResult.class),
+                                response));
                         return;
                     }
-                    String responseBodyString = responseBody != null ? responseBody.string() : "{}";
                     try {
                         switch (response.code()) {
                             case 400:
                                 future.completeExceptionally(new BadRequestError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                            case 403:
+                                future.completeExceptionally(new ForbiddenError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
@@ -470,8 +559,8 @@ public class AsyncRawSettingsClient {
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
-                            case 412:
-                                future.completeExceptionally(new PreconditionFailedError(
+                            case 409:
+                                future.completeExceptionally(new ConflictError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
@@ -519,21 +608,34 @@ public class AsyncRawSettingsClient {
         return future;
     }
 
-    public CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> delete(String id, String settingsId) {
+    /**
+     * Settings that do not exist return 200.
+     */
+    public CompletableFuture<BaseHiddenLayerClientHttpResponse<Map<String, Object>>> delete(
+            String id, String settingsId) {
         return delete(id, settingsId, DeleteSettingsRequest.builder().build());
     }
 
-    public CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> delete(
+    /**
+     * Settings that do not exist return 200.
+     */
+    public CompletableFuture<BaseHiddenLayerClientHttpResponse<Map<String, Object>>> delete(
             String id, String settingsId, RequestOptions requestOptions) {
         return delete(id, settingsId, DeleteSettingsRequest.builder().build(), requestOptions);
     }
 
-    public CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> delete(
+    /**
+     * Settings that do not exist return 200.
+     */
+    public CompletableFuture<BaseHiddenLayerClientHttpResponse<Map<String, Object>>> delete(
             String id, String settingsId, DeleteSettingsRequest request) {
         return delete(id, settingsId, request, null);
     }
 
-    public CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> delete(
+    /**
+     * Settings that do not exist return 200.
+     */
+    public CompletableFuture<BaseHiddenLayerClientHttpResponse<Map<String, Object>>> delete(
             String id, String settingsId, DeleteSettingsRequest request, RequestOptions requestOptions) {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
                 .newBuilder()
@@ -568,21 +670,29 @@ public class AsyncRawSettingsClient {
                                     requestOptions.getMaxRetries().get()))
                     .build();
         }
-        CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> future = new CompletableFuture<>();
+        CompletableFuture<BaseHiddenLayerClientHttpResponse<Map<String, Object>>> future = new CompletableFuture<>();
         RetryInterceptor.AsyncCall okhttpCall = RetryInterceptor.newAsyncCall(client, okhttpRequest);
         okhttpCall.enqueue(new Callback() {
             @Override
             public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
                 try (ResponseBody responseBody = response.body()) {
+                    String responseBodyString = responseBody != null ? responseBody.string() : "{}";
                     if (response.isSuccessful()) {
-                        future.complete(new BaseHiddenLayerClientHttpResponse<>(null, response));
+                        future.complete(new BaseHiddenLayerClientHttpResponse<>(
+                                ObjectMappers.JSON_MAPPER.readValue(
+                                        responseBodyString, new TypeReference<Map<String, Object>>() {}),
+                                response));
                         return;
                     }
-                    String responseBodyString = responseBody != null ? responseBody.string() : "{}";
                     try {
                         switch (response.code()) {
                             case 400:
                                 future.completeExceptionally(new BadRequestError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                            case 403:
+                                future.completeExceptionally(new ForbiddenError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;

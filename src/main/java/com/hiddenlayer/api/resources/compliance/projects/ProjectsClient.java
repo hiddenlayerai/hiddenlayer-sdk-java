@@ -11,9 +11,9 @@ import com.hiddenlayer.api.resources.compliance.projects.requests.DeleteProjects
 import com.hiddenlayer.api.resources.compliance.projects.requests.GetProjectsRequest;
 import com.hiddenlayer.api.resources.compliance.projects.requests.ListProjectsRequest;
 import com.hiddenlayer.api.resources.compliance.projects.requests.UpdateProjectsRequest;
-import com.hiddenlayer.api.resources.compliance.projects.types.GetProjectsResponse;
 import com.hiddenlayer.api.types.GetProjectItem;
 import com.hiddenlayer.api.types.ProjectId;
+import java.util.Map;
 
 public class ProjectsClient {
     protected final ClientOptions clientOptions;
@@ -32,107 +32,135 @@ public class ProjectsClient {
         return this.rawClient;
     }
 
+    /**
+     * To get more than one page, set <code>sort</code>. Then send only the <code>cursor</code> value from the response to get the next page.
+     */
     public SyncPagingIterable<GetProjectItem> list() {
         return this.rawClient.list().body();
     }
 
+    /**
+     * To get more than one page, set <code>sort</code>. Then send only the <code>cursor</code> value from the response to get the next page.
+     */
     public SyncPagingIterable<GetProjectItem> list(RequestOptions requestOptions) {
         return this.rawClient.list(requestOptions).body();
     }
 
+    /**
+     * To get more than one page, set <code>sort</code>. Then send only the <code>cursor</code> value from the response to get the next page.
+     */
     public SyncPagingIterable<GetProjectItem> list(ListProjectsRequest request) {
         return this.rawClient.list(request).body();
     }
 
+    /**
+     * To get more than one page, set <code>sort</code>. Then send only the <code>cursor</code> value from the response to get the next page.
+     */
     public SyncPagingIterable<GetProjectItem> list(ListProjectsRequest request, RequestOptions requestOptions) {
         return this.rawClient.list(request, requestOptions).body();
     }
 
     /**
-     * Returns the new project ID; retrieve the project by ID to read its settings.
+     * Returns the new project ID. Get the project to read the ruleset, the policy, and the policy pack that the service assigned.
      */
     public ProjectId create() {
         return this.rawClient.create().body();
     }
 
     /**
-     * Returns the new project ID; retrieve the project by ID to read its settings.
+     * Returns the new project ID. Get the project to read the ruleset, the policy, and the policy pack that the service assigned.
      */
     public ProjectId create(RequestOptions requestOptions) {
         return this.rawClient.create(requestOptions).body();
     }
 
     /**
-     * Returns the new project ID; retrieve the project by ID to read its settings.
+     * Returns the new project ID. Get the project to read the ruleset, the policy, and the policy pack that the service assigned.
      */
     public ProjectId create(CreateProjectsRequest request) {
         return this.rawClient.create(request).body();
     }
 
     /**
-     * Returns the new project ID; retrieve the project by ID to read its settings.
+     * Returns the new project ID. Get the project to read the ruleset, the policy, and the policy pack that the service assigned.
      */
     public ProjectId create(CreateProjectsRequest request, RequestOptions requestOptions) {
         return this.rawClient.create(request, requestOptions).body();
     }
 
-    public GetProjectsResponse get(String id) {
+    public GetProjectItem get(String id) {
         return this.rawClient.get(id).body();
     }
 
-    public GetProjectsResponse get(String id, RequestOptions requestOptions) {
+    public GetProjectItem get(String id, RequestOptions requestOptions) {
         return this.rawClient.get(id, requestOptions).body();
     }
 
-    public GetProjectsResponse get(String id, GetProjectsRequest request) {
+    public GetProjectItem get(String id, GetProjectsRequest request) {
         return this.rawClient.get(id, request).body();
     }
 
-    public GetProjectsResponse get(String id, GetProjectsRequest request, RequestOptions requestOptions) {
+    public GetProjectItem get(String id, GetProjectsRequest request, RequestOptions requestOptions) {
         return this.rawClient.get(id, request, requestOptions).body();
     }
 
     /**
-     * Updates an existing project and returns its ID; retrieve the project by ID to read its settings. A missing project returns 404.
+     * Returns the project ID. The update replaces <code>project_alias</code>, <code>escalation_details</code>, and <code>risk_level</code>, so an omitted value of these fields becomes empty.
+     * An omitted <code>rule_set_id</code>, <code>policy_id</code>, <code>policy_pack_id</code>, or <code>monitor_mode</code> keeps its stored value.
      */
     public ProjectId update(String id) {
         return this.rawClient.update(id).body();
     }
 
     /**
-     * Updates an existing project and returns its ID; retrieve the project by ID to read its settings. A missing project returns 404.
+     * Returns the project ID. The update replaces <code>project_alias</code>, <code>escalation_details</code>, and <code>risk_level</code>, so an omitted value of these fields becomes empty.
+     * An omitted <code>rule_set_id</code>, <code>policy_id</code>, <code>policy_pack_id</code>, or <code>monitor_mode</code> keeps its stored value.
      */
     public ProjectId update(String id, RequestOptions requestOptions) {
         return this.rawClient.update(id, requestOptions).body();
     }
 
     /**
-     * Updates an existing project and returns its ID; retrieve the project by ID to read its settings. A missing project returns 404.
+     * Returns the project ID. The update replaces <code>project_alias</code>, <code>escalation_details</code>, and <code>risk_level</code>, so an omitted value of these fields becomes empty.
+     * An omitted <code>rule_set_id</code>, <code>policy_id</code>, <code>policy_pack_id</code>, or <code>monitor_mode</code> keeps its stored value.
      */
     public ProjectId update(String id, UpdateProjectsRequest request) {
         return this.rawClient.update(id, request).body();
     }
 
     /**
-     * Updates an existing project and returns its ID; retrieve the project by ID to read its settings. A missing project returns 404.
+     * Returns the project ID. The update replaces <code>project_alias</code>, <code>escalation_details</code>, and <code>risk_level</code>, so an omitted value of these fields becomes empty.
+     * An omitted <code>rule_set_id</code>, <code>policy_id</code>, <code>policy_pack_id</code>, or <code>monitor_mode</code> keeps its stored value.
      */
     public ProjectId update(String id, UpdateProjectsRequest request, RequestOptions requestOptions) {
         return this.rawClient.update(id, request, requestOptions).body();
     }
 
-    public void delete(String id) {
-        this.rawClient.delete(id).body();
+    /**
+     * A project ID that does not exist returns 200. An alias that does not exist returns 404.
+     */
+    public Map<String, Object> delete(String id) {
+        return this.rawClient.delete(id).body();
     }
 
-    public void delete(String id, RequestOptions requestOptions) {
-        this.rawClient.delete(id, requestOptions).body();
+    /**
+     * A project ID that does not exist returns 200. An alias that does not exist returns 404.
+     */
+    public Map<String, Object> delete(String id, RequestOptions requestOptions) {
+        return this.rawClient.delete(id, requestOptions).body();
     }
 
-    public void delete(String id, DeleteProjectsRequest request) {
-        this.rawClient.delete(id, request).body();
+    /**
+     * A project ID that does not exist returns 200. An alias that does not exist returns 404.
+     */
+    public Map<String, Object> delete(String id, DeleteProjectsRequest request) {
+        return this.rawClient.delete(id, request).body();
     }
 
-    public void delete(String id, DeleteProjectsRequest request, RequestOptions requestOptions) {
-        this.rawClient.delete(id, request, requestOptions).body();
+    /**
+     * A project ID that does not exist returns 200. An alias that does not exist returns 404.
+     */
+    public Map<String, Object> delete(String id, DeleteProjectsRequest request, RequestOptions requestOptions) {
+        return this.rawClient.delete(id, request, requestOptions).body();
     }
 }

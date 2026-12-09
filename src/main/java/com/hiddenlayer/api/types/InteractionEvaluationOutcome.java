@@ -22,7 +22,7 @@ import org.jetbrains.annotations.NotNull;
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
 @JsonDeserialize(builder = InteractionEvaluationOutcome.Builder.class)
 public final class InteractionEvaluationOutcome {
-    private final InteractionEvaluationOutcomeAction action;
+    private final RuntimeAction action;
 
     private final HighestSeverity threatLevel;
 
@@ -33,7 +33,7 @@ public final class InteractionEvaluationOutcome {
     private final Map<String, Object> additionalProperties;
 
     private InteractionEvaluationOutcome(
-            InteractionEvaluationOutcomeAction action,
+            RuntimeAction action,
             HighestSeverity threatLevel,
             List<InteractionEvaluationDetection> detections,
             InteractionEvaluationOutcomeEffectiveInteraction effectiveInteraction,
@@ -54,13 +54,13 @@ public final class InteractionEvaluationOutcome {
      * were produced; they differ in what the policy did with the payload.
      * <code>DETECT</code> is an observe-only outcome (detections are surfaced but the
      * effective payload is unchanged); <code>REDACT</code> modifies the payload in place;
-     * <code>BLOCK</code> substitutes a canned block response.</p>
+     * <code>BLOCK</code> does not change the payload, and the caller must stop the interaction.</p>
      * <p>When the project is in monitor mode, policy evaluation does not block or
      * redact. A REDACT or BLOCK decision is returned as <code>DETECT</code>, and the
      * effective payload is unchanged.</p>
      */
     @JsonProperty("action")
-    public InteractionEvaluationOutcomeAction getAction() {
+    public RuntimeAction getAction() {
         return action;
     }
 
@@ -90,9 +90,8 @@ public final class InteractionEvaluationOutcome {
      * canonical form here; if the request supplied a native LLM-provider
      * payload (OpenAI Chat Completions, OpenAI Responses, Anthropic
      * Messages, TypeSafe System One or OpenAI Decisions), the response
-     * returns that same provider-native shape. Any redactions,
-     * substitutions, or tool modifications from the outcome's <code>action</code>
-     * are applied in place.
+     * returns that same provider-native shape. When the <code>action</code> is <code>REDACT</code>, the redactions
+     * are applied in place. For all other actions, the server applies no new redaction.
      */
     @JsonProperty("effective_interaction")
     public InteractionEvaluationOutcomeEffectiveInteraction getEffectiveInteraction() {
@@ -141,12 +140,12 @@ public final class InteractionEvaluationOutcome {
          * were produced; they differ in what the policy did with the payload.
          * <code>DETECT</code> is an observe-only outcome (detections are surfaced but the
          * effective payload is unchanged); <code>REDACT</code> modifies the payload in place;
-         * <code>BLOCK</code> substitutes a canned block response.</p>
+         * <code>BLOCK</code> does not change the payload, and the caller must stop the interaction.</p>
          * <p>When the project is in monitor mode, policy evaluation does not block or
          * redact. A REDACT or BLOCK decision is returned as <code>DETECT</code>, and the
          * effective payload is unchanged.</p>
          */
-        ThreatLevelStage action(@NotNull InteractionEvaluationOutcomeAction action);
+        ThreatLevelStage action(@NotNull RuntimeAction action);
 
         Builder from(InteractionEvaluationOutcome other);
     }
@@ -168,9 +167,8 @@ public final class InteractionEvaluationOutcome {
          * canonical form here; if the request supplied a native LLM-provider
          * payload (OpenAI Chat Completions, OpenAI Responses, Anthropic
          * Messages, TypeSafe System One or OpenAI Decisions), the response
-         * returns that same provider-native shape. Any redactions,
-         * substitutions, or tool modifications from the outcome's <code>action</code>
-         * are applied in place.</p>
+         * returns that same provider-native shape. When the <code>action</code> is <code>REDACT</code>, the redactions
+         * are applied in place. For all other actions, the server applies no new redaction.</p>
          */
         _FinalStage effectiveInteraction(
                 @NotNull InteractionEvaluationOutcomeEffectiveInteraction effectiveInteraction);
@@ -196,7 +194,7 @@ public final class InteractionEvaluationOutcome {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder implements ActionStage, ThreatLevelStage, EffectiveInteractionStage, _FinalStage {
-        private InteractionEvaluationOutcomeAction action;
+        private RuntimeAction action;
 
         private HighestSeverity threatLevel;
 
@@ -226,7 +224,7 @@ public final class InteractionEvaluationOutcome {
          * were produced; they differ in what the policy did with the payload.
          * <code>DETECT</code> is an observe-only outcome (detections are surfaced but the
          * effective payload is unchanged); <code>REDACT</code> modifies the payload in place;
-         * <code>BLOCK</code> substitutes a canned block response.</p>
+         * <code>BLOCK</code> does not change the payload, and the caller must stop the interaction.</p>
          * <p>When the project is in monitor mode, policy evaluation does not block or
          * redact. A REDACT or BLOCK decision is returned as <code>DETECT</code>, and the
          * effective payload is unchanged.</p>
@@ -234,7 +232,7 @@ public final class InteractionEvaluationOutcome {
          */
         @java.lang.Override
         @JsonSetter("action")
-        public ThreatLevelStage action(@NotNull InteractionEvaluationOutcomeAction action) {
+        public ThreatLevelStage action(@NotNull RuntimeAction action) {
             this.action = Objects.requireNonNull(action, "action must not be null");
             return this;
         }
@@ -259,9 +257,8 @@ public final class InteractionEvaluationOutcome {
          * canonical form here; if the request supplied a native LLM-provider
          * payload (OpenAI Chat Completions, OpenAI Responses, Anthropic
          * Messages, TypeSafe System One or OpenAI Decisions), the response
-         * returns that same provider-native shape. Any redactions,
-         * substitutions, or tool modifications from the outcome's <code>action</code>
-         * are applied in place.</p>
+         * returns that same provider-native shape. When the <code>action</code> is <code>REDACT</code>, the redactions
+         * are applied in place. For all other actions, the server applies no new redaction.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override

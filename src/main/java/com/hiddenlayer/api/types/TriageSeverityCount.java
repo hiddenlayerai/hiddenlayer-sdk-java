@@ -19,20 +19,20 @@ import org.jetbrains.annotations.NotNull;
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
 @JsonDeserialize(builder = TriageSeverityCount.Builder.class)
 public final class TriageSeverityCount {
-    private final TriageSeverity severity;
+    private final ThreatLevel severity;
 
     private final int count;
 
     private final Map<String, Object> additionalProperties;
 
-    private TriageSeverityCount(TriageSeverity severity, int count, Map<String, Object> additionalProperties) {
+    private TriageSeverityCount(ThreatLevel severity, int count, Map<String, Object> additionalProperties) {
         this.severity = severity;
         this.count = count;
         this.additionalProperties = additionalProperties;
     }
 
     @JsonProperty("severity")
-    public TriageSeverity getSeverity() {
+    public ThreatLevel getSeverity() {
         return severity;
     }
 
@@ -71,7 +71,7 @@ public final class TriageSeverityCount {
     }
 
     public interface SeverityStage {
-        CountStage severity(@NotNull TriageSeverity severity);
+        CountStage severity(@NotNull ThreatLevel severity);
 
         Builder from(TriageSeverityCount other);
     }
@@ -90,7 +90,7 @@ public final class TriageSeverityCount {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder implements SeverityStage, CountStage, _FinalStage {
-        private TriageSeverity severity;
+        private ThreatLevel severity;
 
         private int count;
 
@@ -107,7 +107,7 @@ public final class TriageSeverityCount {
 
         @java.lang.Override
         @JsonSetter("severity")
-        public CountStage severity(@NotNull TriageSeverity severity) {
+        public CountStage severity(@NotNull ThreatLevel severity) {
             this.severity = Objects.requireNonNull(severity, "severity must not be null");
             return this;
         }

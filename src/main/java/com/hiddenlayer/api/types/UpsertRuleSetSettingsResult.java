@@ -17,29 +17,34 @@ import java.util.Objects;
 import org.jetbrains.annotations.NotNull;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
-@JsonDeserialize(builder = PreconditionFailedErrorBody.Builder.class)
-public final class PreconditionFailedErrorBody {
-    private final String message;
+@JsonDeserialize(builder = UpsertRuleSetSettingsResult.Builder.class)
+public final class UpsertRuleSetSettingsResult {
+    private final String ruleSetId;
+
+    private final String settingsId;
 
     private final Map<String, Object> additionalProperties;
 
-    private PreconditionFailedErrorBody(String message, Map<String, Object> additionalProperties) {
-        this.message = message;
+    private UpsertRuleSetSettingsResult(String ruleSetId, String settingsId, Map<String, Object> additionalProperties) {
+        this.ruleSetId = ruleSetId;
+        this.settingsId = settingsId;
         this.additionalProperties = additionalProperties;
     }
 
-    /**
-     * @return A description of what action/request was denied.
-     */
-    @JsonProperty("message")
-    public String getMessage() {
-        return message;
+    @JsonProperty("rule_set_id")
+    public String getRuleSetId() {
+        return ruleSetId;
+    }
+
+    @JsonProperty("settings_id")
+    public String getSettingsId() {
+        return settingsId;
     }
 
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
-        return other instanceof PreconditionFailedErrorBody && equalTo((PreconditionFailedErrorBody) other);
+        return other instanceof UpsertRuleSetSettingsResult && equalTo((UpsertRuleSetSettingsResult) other);
     }
 
     @JsonAnyGetter
@@ -47,13 +52,13 @@ public final class PreconditionFailedErrorBody {
         return this.additionalProperties;
     }
 
-    private boolean equalTo(PreconditionFailedErrorBody other) {
-        return message.equals(other.message);
+    private boolean equalTo(UpsertRuleSetSettingsResult other) {
+        return ruleSetId.equals(other.ruleSetId) && settingsId.equals(other.settingsId);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.message);
+        return Objects.hash(this.ruleSetId, this.settingsId);
     }
 
     @java.lang.Override
@@ -61,21 +66,22 @@ public final class PreconditionFailedErrorBody {
         return ObjectMappers.stringify(this);
     }
 
-    public static MessageStage builder() {
+    public static RuleSetIdStage builder() {
         return new Builder();
     }
 
-    public interface MessageStage {
-        /**
-         * <p>A description of what action/request was denied.</p>
-         */
-        _FinalStage message(@NotNull String message);
+    public interface RuleSetIdStage {
+        SettingsIdStage ruleSetId(@NotNull String ruleSetId);
 
-        Builder from(PreconditionFailedErrorBody other);
+        Builder from(UpsertRuleSetSettingsResult other);
+    }
+
+    public interface SettingsIdStage {
+        _FinalStage settingsId(@NotNull String settingsId);
     }
 
     public interface _FinalStage {
-        PreconditionFailedErrorBody build();
+        UpsertRuleSetSettingsResult build();
 
         _FinalStage additionalProperty(String key, Object value);
 
@@ -83,38 +89,44 @@ public final class PreconditionFailedErrorBody {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public static final class Builder implements MessageStage, _FinalStage {
-        private String message;
+    public static final class Builder implements RuleSetIdStage, SettingsIdStage, _FinalStage {
+        private String ruleSetId;
+
+        private String settingsId;
 
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
 
         @java.lang.Override
-        public Builder from(PreconditionFailedErrorBody other) {
-            message(other.getMessage());
-            return this;
-        }
-
-        /**
-         * <p>A description of what action/request was denied.</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        @JsonSetter("message")
-        public _FinalStage message(@NotNull String message) {
-            this.message = Objects.requireNonNull(message, "message must not be null");
+        public Builder from(UpsertRuleSetSettingsResult other) {
+            ruleSetId(other.getRuleSetId());
+            settingsId(other.getSettingsId());
             return this;
         }
 
         @java.lang.Override
-        public PreconditionFailedErrorBody build() {
-            return new PreconditionFailedErrorBody(message, additionalProperties);
+        @JsonSetter("rule_set_id")
+        public SettingsIdStage ruleSetId(@NotNull String ruleSetId) {
+            this.ruleSetId = Objects.requireNonNull(ruleSetId, "ruleSetId must not be null");
+            return this;
+        }
+
+        @java.lang.Override
+        @JsonSetter("settings_id")
+        public _FinalStage settingsId(@NotNull String settingsId) {
+            this.settingsId = Objects.requireNonNull(settingsId, "settingsId must not be null");
+            return this;
+        }
+
+        @java.lang.Override
+        public UpsertRuleSetSettingsResult build() {
+            return new UpsertRuleSetSettingsResult(ruleSetId, settingsId, additionalProperties);
         }
 
         @JsonAnySetter
         private void putAdditionalPropertyFromJson(String key, Object value) {
-            if (key.equalsIgnoreCase("message")) {
+            if (key.equalsIgnoreCase("rule_set_id") || key.equalsIgnoreCase("settings_id")) {
                 return;
             }
             this.additionalProperties.put(key, value);

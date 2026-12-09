@@ -70,6 +70,9 @@ public final class ProjectPolicyPack {
         return name;
     }
 
+    /**
+     * @return The response omits this field when the policy pack has no description.
+     */
     @JsonProperty("description")
     public Optional<String> getDescription() {
         return description;
@@ -211,6 +214,9 @@ public final class ProjectPolicyPack {
 
         _FinalStage additionalProperties(Map<String, Object> additionalProperties);
 
+        /**
+         * <p>The response omits this field when the policy pack has no description.</p>
+         */
         _FinalStage description(Optional<String> description);
 
         _FinalStage description(String description);
@@ -328,12 +334,19 @@ public final class ProjectPolicyPack {
             return this;
         }
 
+        /**
+         * <p>The response omits this field when the policy pack has no description.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
         @java.lang.Override
         public _FinalStage description(String description) {
             this.description = Optional.ofNullable(description);
             return this;
         }
 
+        /**
+         * <p>The response omits this field when the policy pack has no description.</p>
+         */
         @java.lang.Override
         @JsonSetter(value = "description", nulls = Nulls.SKIP)
         public _FinalStage description(Optional<String> description) {

@@ -13,6 +13,7 @@ import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.hiddenlayer.api.core.ObjectMappers;
 import com.hiddenlayer.api.types.ListSettingsRequestCategory;
+import com.hiddenlayer.api.types.SettingsOverlay;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -23,13 +24,13 @@ import java.util.Optional;
 public final class ListSettingsRequest {
     private final Optional<ListSettingsRequestCategory> category;
 
-    private final Optional<String> overlay;
+    private final Optional<SettingsOverlay> overlay;
 
     private final Map<String, Object> additionalProperties;
 
     private ListSettingsRequest(
             Optional<ListSettingsRequestCategory> category,
-            Optional<String> overlay,
+            Optional<SettingsOverlay> overlay,
             Map<String, Object> additionalProperties) {
         this.category = category;
         this.overlay = overlay;
@@ -37,7 +38,7 @@ public final class ListSettingsRequest {
     }
 
     /**
-     * @return filter by settings category name as a query parameter
+     * @return Filter by settings category name, without regard to case. <code>contains</code> matches a part of the name.
      */
     @JsonProperty("category")
     public Optional<ListSettingsRequestCategory> getCategory() {
@@ -45,11 +46,10 @@ public final class ListSettingsRequest {
     }
 
     /**
-     * @return specify that settings response is enriched with a JSON schema that details the
-     * constraints that apply for the entire object in the settings property
+     * @return Add <code>json_schema</code> to the settings in the response.
      */
     @JsonProperty("overlay")
-    public Optional<String> getOverlay() {
+    public Optional<SettingsOverlay> getOverlay() {
         return overlay;
     }
 
@@ -86,7 +86,7 @@ public final class ListSettingsRequest {
     public static final class Builder {
         private Optional<ListSettingsRequestCategory> category = Optional.empty();
 
-        private Optional<String> overlay = Optional.empty();
+        private Optional<SettingsOverlay> overlay = Optional.empty();
 
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -99,7 +99,7 @@ public final class ListSettingsRequest {
         }
 
         /**
-         * <p>filter by settings category name as a query parameter</p>
+         * <p>Filter by settings category name, without regard to case. <code>contains</code> matches a part of the name.</p>
          */
         @JsonSetter(value = "category", nulls = Nulls.SKIP)
         public Builder category(Optional<ListSettingsRequestCategory> category) {
@@ -113,16 +113,15 @@ public final class ListSettingsRequest {
         }
 
         /**
-         * <p>specify that settings response is enriched with a JSON schema that details the
-         * constraints that apply for the entire object in the settings property</p>
+         * <p>Add <code>json_schema</code> to the settings in the response.</p>
          */
         @JsonSetter(value = "overlay", nulls = Nulls.SKIP)
-        public Builder overlay(Optional<String> overlay) {
+        public Builder overlay(Optional<SettingsOverlay> overlay) {
             this.overlay = overlay;
             return this;
         }
 
-        public Builder overlay(String overlay) {
+        public Builder overlay(SettingsOverlay overlay) {
             this.overlay = Optional.ofNullable(overlay);
             return this;
         }

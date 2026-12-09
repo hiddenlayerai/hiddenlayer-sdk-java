@@ -6,20 +6,18 @@ package com.hiddenlayer.api.types;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
-public final class TriageSeverity {
-    public static final TriageSeverity LOW = new TriageSeverity(Value.LOW, "LOW");
+public final class ProjectRiskLevel {
+    public static final ProjectRiskLevel MEDIUM = new ProjectRiskLevel(Value.MEDIUM, "medium");
 
-    public static final TriageSeverity HIGH = new TriageSeverity(Value.HIGH, "HIGH");
+    public static final ProjectRiskLevel LOW = new ProjectRiskLevel(Value.LOW, "low");
 
-    public static final TriageSeverity CRITICAL = new TriageSeverity(Value.CRITICAL, "CRITICAL");
-
-    public static final TriageSeverity MEDIUM = new TriageSeverity(Value.MEDIUM, "MEDIUM");
+    public static final ProjectRiskLevel HIGH = new ProjectRiskLevel(Value.HIGH, "high");
 
     private final Value value;
 
     private final String string;
 
-    TriageSeverity(Value value, String string) {
+    ProjectRiskLevel(Value value, String string) {
         this.value = value;
         this.string = string;
     }
@@ -37,7 +35,7 @@ public final class TriageSeverity {
     @java.lang.Override
     public boolean equals(Object other) {
         return (this == other)
-                || (other instanceof TriageSeverity && this.string.equals(((TriageSeverity) other).string));
+                || (other instanceof ProjectRiskLevel && this.string.equals(((ProjectRiskLevel) other).string));
     }
 
     @java.lang.Override
@@ -47,14 +45,12 @@ public final class TriageSeverity {
 
     public <T> T visit(Visitor<T> visitor) {
         switch (value) {
+            case MEDIUM:
+                return visitor.visitMedium();
             case LOW:
                 return visitor.visitLow();
             case HIGH:
                 return visitor.visitHigh();
-            case CRITICAL:
-                return visitor.visitCritical();
-            case MEDIUM:
-                return visitor.visitMedium();
             case UNKNOWN:
             default:
                 return visitor.visitUnknown(string);
@@ -62,41 +58,35 @@ public final class TriageSeverity {
     }
 
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
-    public static TriageSeverity valueOf(String value) {
+    public static ProjectRiskLevel valueOf(String value) {
         switch (value) {
-            case "LOW":
-                return LOW;
-            case "HIGH":
-                return HIGH;
-            case "CRITICAL":
-                return CRITICAL;
-            case "MEDIUM":
+            case "medium":
                 return MEDIUM;
+            case "low":
+                return LOW;
+            case "high":
+                return HIGH;
             default:
-                return new TriageSeverity(Value.UNKNOWN, value);
+                return new ProjectRiskLevel(Value.UNKNOWN, value);
         }
     }
 
     public enum Value {
-        CRITICAL,
-
-        HIGH,
+        LOW,
 
         MEDIUM,
 
-        LOW,
+        HIGH,
 
         UNKNOWN
     }
 
     public interface Visitor<T> {
-        T visitCritical();
-
-        T visitHigh();
+        T visitLow();
 
         T visitMedium();
 
-        T visitLow();
+        T visitHigh();
 
         T visitUnknown(String unknownType);
     }

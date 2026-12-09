@@ -25,15 +25,12 @@ public final class InteractionEvaluationDetection {
 
     private final String ruleName;
 
-    private final TriageSeverity riskLevel;
+    private final ThreatLevel riskLevel;
 
     private final Map<String, Object> additionalProperties;
 
     private InteractionEvaluationDetection(
-            Optional<String> ruleId,
-            String ruleName,
-            TriageSeverity riskLevel,
-            Map<String, Object> additionalProperties) {
+            Optional<String> ruleId, String ruleName, ThreatLevel riskLevel, Map<String, Object> additionalProperties) {
         this.ruleId = ruleId;
         this.ruleName = ruleName;
         this.riskLevel = riskLevel;
@@ -41,7 +38,7 @@ public final class InteractionEvaluationDetection {
     }
 
     /**
-     * @return The unique identifier for the detection rule that produced this detection.
+     * @return The ID of the detection rule.
      */
     @JsonProperty("rule_id")
     public Optional<String> getRuleId() {
@@ -49,7 +46,7 @@ public final class InteractionEvaluationDetection {
     }
 
     /**
-     * @return The human-readable name of the detection rule (e.g., prompt_injection, sensitive_pii_exposed).
+     * @return The human-readable name of the detection rule.
      */
     @JsonProperty("rule_name")
     public String getRuleName() {
@@ -60,7 +57,7 @@ public final class InteractionEvaluationDetection {
      * @return Categorical risk level for this detection.
      */
     @JsonProperty("risk_level")
-    public TriageSeverity getRiskLevel() {
+    public ThreatLevel getRiskLevel() {
         return riskLevel;
     }
 
@@ -95,7 +92,7 @@ public final class InteractionEvaluationDetection {
 
     public interface RuleNameStage {
         /**
-         * <p>The human-readable name of the detection rule (e.g., prompt_injection, sensitive_pii_exposed).</p>
+         * <p>The human-readable name of the detection rule.</p>
          */
         RiskLevelStage ruleName(@NotNull String ruleName);
 
@@ -106,7 +103,7 @@ public final class InteractionEvaluationDetection {
         /**
          * <p>Categorical risk level for this detection.</p>
          */
-        _FinalStage riskLevel(@NotNull TriageSeverity riskLevel);
+        _FinalStage riskLevel(@NotNull ThreatLevel riskLevel);
     }
 
     public interface _FinalStage {
@@ -117,7 +114,7 @@ public final class InteractionEvaluationDetection {
         _FinalStage additionalProperties(Map<String, Object> additionalProperties);
 
         /**
-         * <p>The unique identifier for the detection rule that produced this detection.</p>
+         * <p>The ID of the detection rule.</p>
          */
         _FinalStage ruleId(Optional<String> ruleId);
 
@@ -128,7 +125,7 @@ public final class InteractionEvaluationDetection {
     public static final class Builder implements RuleNameStage, RiskLevelStage, _FinalStage {
         private String ruleName;
 
-        private TriageSeverity riskLevel;
+        private ThreatLevel riskLevel;
 
         private Optional<String> ruleId = Optional.empty();
 
@@ -145,7 +142,7 @@ public final class InteractionEvaluationDetection {
         }
 
         /**
-         * <p>The human-readable name of the detection rule (e.g., prompt_injection, sensitive_pii_exposed).</p>
+         * <p>The human-readable name of the detection rule.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -161,13 +158,13 @@ public final class InteractionEvaluationDetection {
          */
         @java.lang.Override
         @JsonSetter("risk_level")
-        public _FinalStage riskLevel(@NotNull TriageSeverity riskLevel) {
+        public _FinalStage riskLevel(@NotNull ThreatLevel riskLevel) {
             this.riskLevel = Objects.requireNonNull(riskLevel, "riskLevel must not be null");
             return this;
         }
 
         /**
-         * <p>The unique identifier for the detection rule that produced this detection.</p>
+         * <p>The ID of the detection rule.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -177,7 +174,7 @@ public final class InteractionEvaluationDetection {
         }
 
         /**
-         * <p>The unique identifier for the detection rule that produced this detection.</p>
+         * <p>The ID of the detection rule.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "rule_id", nulls = Nulls.SKIP)

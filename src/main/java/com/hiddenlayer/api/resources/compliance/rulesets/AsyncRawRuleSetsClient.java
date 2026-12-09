@@ -4,6 +4,7 @@
 package com.hiddenlayer.api.resources.compliance.rulesets;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.hiddenlayer.api.core.BaseHiddenLayerClientHttpResponse;
 import com.hiddenlayer.api.core.BodyProperties;
 import com.hiddenlayer.api.core.ClientOptions;
@@ -16,6 +17,8 @@ import com.hiddenlayer.api.core.RequestOptions;
 import com.hiddenlayer.api.core.RetryInterceptor;
 import com.hiddenlayer.api.core.pagination.SyncPagingIterable;
 import com.hiddenlayer.api.errors.BadRequestError;
+import com.hiddenlayer.api.errors.ConflictError;
+import com.hiddenlayer.api.errors.ForbiddenError;
 import com.hiddenlayer.api.errors.InternalServerError;
 import com.hiddenlayer.api.errors.NotFoundError;
 import com.hiddenlayer.api.errors.PreconditionFailedError;
@@ -27,9 +30,11 @@ import com.hiddenlayer.api.resources.compliance.rulesets.requests.ListRuleSetsRe
 import com.hiddenlayer.api.resources.compliance.rulesets.requests.UpdateRuleSetsRequest;
 import com.hiddenlayer.api.resources.compliance.rulesets.types.ListRuleSetsResponse;
 import com.hiddenlayer.api.types.GetRuleSetItem;
-import com.hiddenlayer.api.types.RuleSetDetails;
+import com.hiddenlayer.api.types.RuleSetId;
+import com.hiddenlayer.api.types.RuleSetRequest;
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import okhttp3.Call;
@@ -51,20 +56,48 @@ public class AsyncRawRuleSetsClient {
         this.clientOptions = clientOptions;
     }
 
+    /**
+     * <ul>
+     * <li><strong>Without <code>feature=pagination</code></strong>: the response contains a maximum of 1000 rulesets. The service ignores <code>limit</code>, <code>page_size</code>, and <code>cursor</code>.</li>
+     * <li><strong>With <code>feature=pagination</code></strong>: the response contains one page of rulesets.</li>
+     * <li><strong>Default ruleset</strong>: without a <code>name</code> filter, the first item is the ruleset of the default project. This ruleset can be a built-in ruleset. The list contains no other built-in ruleset.</li>
+     * </ul>
+     */
     public CompletableFuture<BaseHiddenLayerClientHttpResponse<SyncPagingIterable<GetRuleSetItem>>> list() {
         return list(ListRuleSetsRequest.builder().build());
     }
 
+    /**
+     * <ul>
+     * <li><strong>Without <code>feature=pagination</code></strong>: the response contains a maximum of 1000 rulesets. The service ignores <code>limit</code>, <code>page_size</code>, and <code>cursor</code>.</li>
+     * <li><strong>With <code>feature=pagination</code></strong>: the response contains one page of rulesets.</li>
+     * <li><strong>Default ruleset</strong>: without a <code>name</code> filter, the first item is the ruleset of the default project. This ruleset can be a built-in ruleset. The list contains no other built-in ruleset.</li>
+     * </ul>
+     */
     public CompletableFuture<BaseHiddenLayerClientHttpResponse<SyncPagingIterable<GetRuleSetItem>>> list(
             RequestOptions requestOptions) {
         return list(ListRuleSetsRequest.builder().build(), requestOptions);
     }
 
+    /**
+     * <ul>
+     * <li><strong>Without <code>feature=pagination</code></strong>: the response contains a maximum of 1000 rulesets. The service ignores <code>limit</code>, <code>page_size</code>, and <code>cursor</code>.</li>
+     * <li><strong>With <code>feature=pagination</code></strong>: the response contains one page of rulesets.</li>
+     * <li><strong>Default ruleset</strong>: without a <code>name</code> filter, the first item is the ruleset of the default project. This ruleset can be a built-in ruleset. The list contains no other built-in ruleset.</li>
+     * </ul>
+     */
     public CompletableFuture<BaseHiddenLayerClientHttpResponse<SyncPagingIterable<GetRuleSetItem>>> list(
             ListRuleSetsRequest request) {
         return list(request, null);
     }
 
+    /**
+     * <ul>
+     * <li><strong>Without <code>feature=pagination</code></strong>: the response contains a maximum of 1000 rulesets. The service ignores <code>limit</code>, <code>page_size</code>, and <code>cursor</code>.</li>
+     * <li><strong>With <code>feature=pagination</code></strong>: the response contains one page of rulesets.</li>
+     * <li><strong>Default ruleset</strong>: without a <code>name</code> filter, the first item is the ruleset of the default project. This ruleset can be a built-in ruleset. The list contains no other built-in ruleset.</li>
+     * </ul>
+     */
     public CompletableFuture<BaseHiddenLayerClientHttpResponse<SyncPagingIterable<GetRuleSetItem>>> list(
             ListRuleSetsRequest request, RequestOptions requestOptions) {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
@@ -73,9 +106,6 @@ public class AsyncRawRuleSetsClient {
         if (request.getName().isPresent()) {
             QueryStringMapper.addQueryParameter(
                     httpUrl, "name", request.getName().get(), false);
-        }
-        if (request.getQ().isPresent()) {
-            QueryStringMapper.addQueryParameter(httpUrl, "q", request.getQ().get(), false);
         }
         if (request.getFeature().isPresent()) {
             QueryStringMapper.addQueryParameter(
@@ -159,6 +189,16 @@ public class AsyncRawRuleSetsClient {
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
+                            case 403:
+                                future.completeExceptionally(new ForbiddenError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                            case 422:
+                                future.completeExceptionally(new UnprocessableEntityError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
                             case 500:
                                 future.completeExceptionally(new InternalServerError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
@@ -198,12 +238,12 @@ public class AsyncRawRuleSetsClient {
         return future;
     }
 
-    public CompletableFuture<BaseHiddenLayerClientHttpResponse<GetRuleSetItem>> create(RuleSetDetails request) {
+    public CompletableFuture<BaseHiddenLayerClientHttpResponse<RuleSetId>> create(RuleSetRequest request) {
         return create(request, null);
     }
 
-    public CompletableFuture<BaseHiddenLayerClientHttpResponse<GetRuleSetItem>> create(
-            RuleSetDetails request, RequestOptions requestOptions) {
+    public CompletableFuture<BaseHiddenLayerClientHttpResponse<RuleSetId>> create(
+            RuleSetRequest request, RequestOptions requestOptions) {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
                 .newBuilder()
                 .addPathSegments("compliance/v1/rule-sets");
@@ -241,7 +281,7 @@ public class AsyncRawRuleSetsClient {
                                     requestOptions.getMaxRetries().get()))
                     .build();
         }
-        CompletableFuture<BaseHiddenLayerClientHttpResponse<GetRuleSetItem>> future = new CompletableFuture<>();
+        CompletableFuture<BaseHiddenLayerClientHttpResponse<RuleSetId>> future = new CompletableFuture<>();
         RetryInterceptor.AsyncCall okhttpCall = RetryInterceptor.newAsyncCall(client, okhttpRequest);
         okhttpCall.enqueue(new Callback() {
             @Override
@@ -250,8 +290,7 @@ public class AsyncRawRuleSetsClient {
                     String responseBodyString = responseBody != null ? responseBody.string() : "{}";
                     if (response.isSuccessful()) {
                         future.complete(new BaseHiddenLayerClientHttpResponse<>(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, GetRuleSetItem.class),
-                                response));
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, RuleSetId.class), response));
                         return;
                     }
                     try {
@@ -261,8 +300,8 @@ public class AsyncRawRuleSetsClient {
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
-                            case 422:
-                                future.completeExceptionally(new UnprocessableEntityError(
+                            case 403:
+                                future.completeExceptionally(new ForbiddenError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
@@ -369,6 +408,11 @@ public class AsyncRawRuleSetsClient {
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
+                            case 403:
+                                future.completeExceptionally(new ForbiddenError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
                             case 404:
                                 future.completeExceptionally(new NotFoundError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
@@ -413,20 +457,33 @@ public class AsyncRawRuleSetsClient {
         return future;
     }
 
-    public CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> update(String id, RuleSetDetails body) {
+    /**
+     * Returns the ruleset ID. The update replaces <code>name</code>, <code>description</code>, and <code>tags</code>, so an omitted <code>description</code> or <code>tags</code> becomes empty.
+     */
+    public CompletableFuture<BaseHiddenLayerClientHttpResponse<RuleSetId>> update(String id, RuleSetRequest body) {
         return update(id, UpdateRuleSetsRequest.builder().body(body).build());
     }
 
-    public CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> update(
-            String id, RuleSetDetails body, RequestOptions requestOptions) {
+    /**
+     * Returns the ruleset ID. The update replaces <code>name</code>, <code>description</code>, and <code>tags</code>, so an omitted <code>description</code> or <code>tags</code> becomes empty.
+     */
+    public CompletableFuture<BaseHiddenLayerClientHttpResponse<RuleSetId>> update(
+            String id, RuleSetRequest body, RequestOptions requestOptions) {
         return update(id, UpdateRuleSetsRequest.builder().body(body).build(), requestOptions);
     }
 
-    public CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> update(String id, UpdateRuleSetsRequest request) {
+    /**
+     * Returns the ruleset ID. The update replaces <code>name</code>, <code>description</code>, and <code>tags</code>, so an omitted <code>description</code> or <code>tags</code> becomes empty.
+     */
+    public CompletableFuture<BaseHiddenLayerClientHttpResponse<RuleSetId>> update(
+            String id, UpdateRuleSetsRequest request) {
         return update(id, request, null);
     }
 
-    public CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> update(
+    /**
+     * Returns the ruleset ID. The update replaces <code>name</code>, <code>description</code>, and <code>tags</code>, so an omitted <code>description</code> or <code>tags</code> becomes empty.
+     */
+    public CompletableFuture<BaseHiddenLayerClientHttpResponse<RuleSetId>> update(
             String id, UpdateRuleSetsRequest request, RequestOptions requestOptions) {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
                 .newBuilder()
@@ -470,21 +527,27 @@ public class AsyncRawRuleSetsClient {
                                     requestOptions.getMaxRetries().get()))
                     .build();
         }
-        CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> future = new CompletableFuture<>();
+        CompletableFuture<BaseHiddenLayerClientHttpResponse<RuleSetId>> future = new CompletableFuture<>();
         RetryInterceptor.AsyncCall okhttpCall = RetryInterceptor.newAsyncCall(client, okhttpRequest);
         okhttpCall.enqueue(new Callback() {
             @Override
             public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
                 try (ResponseBody responseBody = response.body()) {
+                    String responseBodyString = responseBody != null ? responseBody.string() : "{}";
                     if (response.isSuccessful()) {
-                        future.complete(new BaseHiddenLayerClientHttpResponse<>(null, response));
+                        future.complete(new BaseHiddenLayerClientHttpResponse<>(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, RuleSetId.class), response));
                         return;
                     }
-                    String responseBodyString = responseBody != null ? responseBody.string() : "{}";
                     try {
                         switch (response.code()) {
                             case 400:
                                 future.completeExceptionally(new BadRequestError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                            case 403:
+                                future.completeExceptionally(new ForbiddenError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
@@ -542,19 +605,33 @@ public class AsyncRawRuleSetsClient {
         return future;
     }
 
-    public CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> delete(String id) {
+    /**
+     * Also deletes each policy pack of the tenant that contains the ruleset. A ruleset ID that does not exist returns 200.
+     */
+    public CompletableFuture<BaseHiddenLayerClientHttpResponse<Map<String, Object>>> delete(String id) {
         return delete(id, DeleteRuleSetsRequest.builder().build());
     }
 
-    public CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> delete(String id, RequestOptions requestOptions) {
+    /**
+     * Also deletes each policy pack of the tenant that contains the ruleset. A ruleset ID that does not exist returns 200.
+     */
+    public CompletableFuture<BaseHiddenLayerClientHttpResponse<Map<String, Object>>> delete(
+            String id, RequestOptions requestOptions) {
         return delete(id, DeleteRuleSetsRequest.builder().build(), requestOptions);
     }
 
-    public CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> delete(String id, DeleteRuleSetsRequest request) {
+    /**
+     * Also deletes each policy pack of the tenant that contains the ruleset. A ruleset ID that does not exist returns 200.
+     */
+    public CompletableFuture<BaseHiddenLayerClientHttpResponse<Map<String, Object>>> delete(
+            String id, DeleteRuleSetsRequest request) {
         return delete(id, request, null);
     }
 
-    public CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> delete(
+    /**
+     * Also deletes each policy pack of the tenant that contains the ruleset. A ruleset ID that does not exist returns 200.
+     */
+    public CompletableFuture<BaseHiddenLayerClientHttpResponse<Map<String, Object>>> delete(
             String id, DeleteRuleSetsRequest request, RequestOptions requestOptions) {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
                 .newBuilder()
@@ -587,17 +664,20 @@ public class AsyncRawRuleSetsClient {
                                     requestOptions.getMaxRetries().get()))
                     .build();
         }
-        CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> future = new CompletableFuture<>();
+        CompletableFuture<BaseHiddenLayerClientHttpResponse<Map<String, Object>>> future = new CompletableFuture<>();
         RetryInterceptor.AsyncCall okhttpCall = RetryInterceptor.newAsyncCall(client, okhttpRequest);
         okhttpCall.enqueue(new Callback() {
             @Override
             public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
                 try (ResponseBody responseBody = response.body()) {
+                    String responseBodyString = responseBody != null ? responseBody.string() : "{}";
                     if (response.isSuccessful()) {
-                        future.complete(new BaseHiddenLayerClientHttpResponse<>(null, response));
+                        future.complete(new BaseHiddenLayerClientHttpResponse<>(
+                                ObjectMappers.JSON_MAPPER.readValue(
+                                        responseBodyString, new TypeReference<Map<String, Object>>() {}),
+                                response));
                         return;
                     }
-                    String responseBodyString = responseBody != null ? responseBody.string() : "{}";
                     try {
                         switch (response.code()) {
                             case 400:
@@ -605,8 +685,13 @@ public class AsyncRawRuleSetsClient {
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
-                            case 404:
-                                future.completeExceptionally(new NotFoundError(
+                            case 403:
+                                future.completeExceptionally(new ForbiddenError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                            case 409:
+                                future.completeExceptionally(new ConflictError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;

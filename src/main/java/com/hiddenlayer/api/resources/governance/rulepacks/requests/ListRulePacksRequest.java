@@ -45,7 +45,7 @@ public final class ListRulePacksRequest {
     }
 
     /**
-     * @return Filter rule packs by type
+     * @return Filter rule packs by type. A rule pack that has no type does not match. For <code>in</code>, repeat the key or comma-separate the values.
      */
     @JsonProperty("type")
     public Optional<ListRulePacksRequestType> getType() {
@@ -69,7 +69,7 @@ public final class ListRulePacksRequest {
     }
 
     /**
-     * @return Sort by name, ascending (+) or descending (-)
+     * @return Sort by name. Use <code>+name</code> for ascending order or <code>-name</code> for descending order. A value without a prefix sorts in descending order.
      */
     @JsonProperty("sort")
     public Optional<String> getSort() {
@@ -131,7 +131,7 @@ public final class ListRulePacksRequest {
         }
 
         /**
-         * <p>Filter rule packs by type</p>
+         * <p>Filter rule packs by type. A rule pack that has no type does not match. For <code>in</code>, repeat the key or comma-separate the values.</p>
          */
         @JsonSetter(value = "type", nulls = Nulls.SKIP)
         public Builder type(Optional<ListRulePacksRequestType> type) {
@@ -173,7 +173,7 @@ public final class ListRulePacksRequest {
         }
 
         /**
-         * <p>Sort by name, ascending (+) or descending (-)</p>
+         * <p>Sort by name. Use <code>+name</code> for ascending order or <code>-name</code> for descending order. A value without a prefix sorts in descending order.</p>
          */
         @JsonSetter(value = "sort", nulls = Nulls.SKIP)
         public Builder sort(Optional<String> sort) {

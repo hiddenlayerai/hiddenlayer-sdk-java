@@ -1294,6 +1294,10 @@ Returns the canonicalized interaction (`evaluated_interaction`): its messages
 with per-message signals and findings attached. Also returns the policy
 outcome, which carries the enforcement action, threat level, any detections,
 and the effective payload the caller should forward (`outcome.effective_interaction`).
+For a `BLOCK` action, the effective payload is not changed. The caller must stop the interaction.
+
+When `HL-Project-Id` is absent, or does not identify a project of the tenant, the evaluation
+uses the default project of the tenant.
 
 Use this endpoint when you need full evaluation results. For inline pass-through
 (provider request/response payloads returned in the same provider format), use
@@ -2634,6 +2638,10 @@ client.access().permissions().list();
 <dd>
 
 Exchange a valid user access token for a short-lived JWT with minimal scopes. This endpoint is suitable for scenarios where a long-lived or broad-scope token is inappropriate. A typical use case is authenticating WebSocket connections, where the token may be passed via query parameters.
+
+The short-lived token contains no permission scopes. It contains the tenant from the `X-Tenant-Id` header. The token has a default lifetime of 30 seconds.
+
+Only a user can call this operation. The operation returns 403 for a Static API Key. It returns 401 when the tenant does not exist.
 </dd>
 </dl>
 </dd>
@@ -6179,6 +6187,20 @@ client.audit().activityTypes().list();
 <dl>
 <dd>
 
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+To get more than one page, set `sort`. Then send only the `cursor` value from the response to get the next page.
+</dd>
+</dl>
+</dd>
+</dl>
+
 #### 🔌 Usage
 
 <dl>
@@ -6208,7 +6230,7 @@ client.compliance().projects().list(
 <dl>
 <dd>
 
-**name:** `Optional<ListProjectsRequestName>` — filter by the name
+**name:** `Optional<ListProjectsRequestName>` — Filter by project name, without regard to case. `contains` matches a part of the name.
     
 </dd>
 </dl>
@@ -6216,7 +6238,7 @@ client.compliance().projects().list(
 <dl>
 <dd>
 
-**q:** `Optional<String>` — Default search parameter for general searching
+**alias:** `Optional<ListProjectsRequestAlias>` — Filter by project alias, without regard to case. `contains` matches a part of the alias.
     
 </dd>
 </dl>
@@ -6224,7 +6246,7 @@ client.compliance().projects().list(
 <dl>
 <dd>
 
-**default_:** `Optional<String>` — Return only the default project for the querying tenant
+**riskLevel:** `Optional<ListProjectsRequestRiskLevel>` — Deprecated. Filter by risk level. For `in`, separate the values with commas in one parameter.
     
 </dd>
 </dl>
@@ -6232,7 +6254,7 @@ client.compliance().projects().list(
 <dl>
 <dd>
 
-**ruleSetId:** `Optional<ListProjectsRequestRuleSetId>` — filter by rule set ID
+**default_:** `Optional<String>` — Return only the default project of the tenant. The service uses the presence of this parameter and ignores its value.
     
 </dd>
 </dl>
@@ -6240,7 +6262,7 @@ client.compliance().projects().list(
 <dl>
 <dd>
 
-**policyId:** `Optional<ListProjectsRequestPolicyId>` — filter by policy ID
+**ruleSetId:** `Optional<ListProjectsRequestRuleSetId>` — Filter by ruleset ID. For `in`, separate the values with commas in one parameter.
     
 </dd>
 </dl>
@@ -6248,7 +6270,7 @@ client.compliance().projects().list(
 <dl>
 <dd>
 
-**policyPackId:** `Optional<ListProjectsRequestPolicyPackId>` — filter by policy pack ID
+**policyId:** `Optional<ListProjectsRequestPolicyId>` — Filter by policy ID. For `in`, separate the values with commas in one parameter.
     
 </dd>
 </dl>
@@ -6256,7 +6278,7 @@ client.compliance().projects().list(
 <dl>
 <dd>
 
-**limit:** `Optional<Integer>` — Limit the number of items returned
+**policyPackId:** `Optional<ListProjectsRequestPolicyPackId>` — Filter by policy pack ID. For `in`, separate the values with commas in one parameter.
     
 </dd>
 </dl>
@@ -6264,7 +6286,7 @@ client.compliance().projects().list(
 <dl>
 <dd>
 
-**cursor:** `Optional<String>` — Cursor for pagination, used to navigate through pages of results
+**limit:** `Optional<Integer>` — The maximum number of projects in the page. A value of 0 or less gives the default value.
     
 </dd>
 </dl>
@@ -6272,7 +6294,11 @@ client.compliance().projects().list(
 <dl>
 <dd>
 
-**sort:** `Optional<String>` — allow sorting by name, modified_at or detection_count, ascending (+) or the default descending (-). detection_count is the number of the project's events from `POST /api/v2/events/query` with severity HIGH, MEDIUM or LOW between the response's `detection_count_start_at` and `detection_count_end_at`, 0 when it has none; ties sort by name, then project ID. Every page of one listing keeps the first page's window; a detection that arrives late but is dated inside it can still move a project between pages.
+**cursor:** `Optional<String>` 
+
+A `first`, `prev`, or `next` value from a previous response.
+The cursor keeps the filters, `sort`, and `limit` of the first request.
+In a request that has a cursor, the service ignores all other query parameters, except `default`.
     
 </dd>
 </dl>
@@ -6280,7 +6306,26 @@ client.compliance().projects().list(
 <dl>
 <dd>
 
-**detectionCountStartAt:** `Optional<OffsetDateTime>` — Start of the detection_count window; used only when sorting by detection_count. Must not be in the future or more than 8 days ago; fractional seconds are dropped. Defaults to midnight UTC 6 days ago.
+**sort:** `Optional<String>` 
+
+Sort by `name`, `modified_at`, or `detection_count`. A `+` prefix sorts in ascending order. A `-` prefix or no prefix sorts in descending order.
+Without this parameter, the service sorts by name in ascending order.
+`detection_count` is the number of the project's events from `POST /api/v2/events/query` with severity HIGH, MEDIUM, or LOW between
+`detection_count_start_at` and `detection_count_end_at` in the response. A project with no events has a count of 0.
+Ties sort by name, then by project ID. Each page of one listing uses the window of the first page.
+A detection that arrives late, but has a time inside the window, can move a project to a different page.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**detectionCountStartAt:** `Optional<OffsetDateTime>` 
+
+The start of the `detection_count` window. The service uses this parameter only when it sorts by `detection_count`.
+The value must not be in the future or more than 8 days ago. The service removes fractional seconds.
+The default is midnight UTC 6 days ago.
     
 </dd>
 </dl>
@@ -6304,7 +6349,7 @@ client.compliance().projects().list(
 <dl>
 <dd>
 
-Returns the new project ID; retrieve the project by ID to read its settings.
+Returns the new project ID. Get the project to read the ruleset, the policy, and the policy pack that the service assigned.
 </dd>
 </dl>
 </dd>
@@ -6335,7 +6380,7 @@ client.compliance().projects().create(
 </dl>
 </details>
 
-<details><summary><code>client.compliance.projects.get(id) -> GetProjectsResponse</code></summary>
+<details><summary><code>client.compliance.projects.get(id) -> GetProjectItem</code></summary>
 <dl>
 <dd>
 
@@ -6368,7 +6413,7 @@ client.compliance().projects().get(
 <dl>
 <dd>
 
-**id:** `String` — A project ID or alias in the request URI
+**id:** `String` — A project ID or alias in the request URI. The service reads a UUID value as a project ID.
     
 </dd>
 </dl>
@@ -6392,7 +6437,8 @@ client.compliance().projects().get(
 <dl>
 <dd>
 
-Updates an existing project and returns its ID; retrieve the project by ID to read its settings. A missing project returns 404.
+Returns the project ID. The update replaces `project_alias`, `escalation_details`, and `risk_level`, so an omitted value of these fields becomes empty.
+An omitted `rule_set_id`, `policy_id`, `policy_pack_id`, or `monitor_mode` keeps its stored value.
 </dd>
 </dl>
 </dd>
@@ -6428,7 +6474,7 @@ client.compliance().projects().update(
 <dl>
 <dd>
 
-**id:** `String` — A project ID or alias in the request URI
+**id:** `String` — A project ID or alias in the request URI. The service reads a UUID value as a project ID.
     
 </dd>
 </dl>
@@ -6456,9 +6502,23 @@ https://www.rfc-editor.org/rfc/rfc7232.html#section-3.4
 </dl>
 </details>
 
-<details><summary><code>client.compliance.projects.delete(id)</code></summary>
+<details><summary><code>client.compliance.projects.delete(id) -> Map&amp;lt;String, Object&amp;gt;</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+A project ID that does not exist returns 200. An alias that does not exist returns 404.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -6489,7 +6549,7 @@ client.compliance().projects().delete(
 <dl>
 <dd>
 
-**id:** `String` — A UUID in the request URI
+**id:** `String` — A project ID or alias in the request URI. The service reads a UUID value as a project ID.
     
 </dd>
 </dl>
@@ -6505,6 +6565,22 @@ client.compliance().projects().delete(
 <details><summary><code>client.compliance.ruleSets.list() -> SyncPagingIterable&amp;lt;GetRuleSetItem&amp;gt;</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+- **Without `feature=pagination`**: the response contains a maximum of 1000 rulesets. The service ignores `limit`, `page_size`, and `cursor`.
+- **With `feature=pagination`**: the response contains one page of rulesets.
+- **Default ruleset**: without a `name` filter, the first item is the ruleset of the default project. This ruleset can be a built-in ruleset. The list contains no other built-in ruleset.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -6536,15 +6612,11 @@ client.compliance().ruleSets().list(
 <dl>
 <dd>
 
-**name:** `Optional<ListRuleSetsRequestName>` — filter by the name
-    
-</dd>
-</dl>
+**name:** `Optional<ListRuleSetsRequestName>` 
 
-<dl>
-<dd>
-
-**q:** `Optional<String>` — Default search parameter for general searching
+Filter by ruleset name, without regard to case. `contains` matches a part of the name.
+With `feature=pagination`, `eq` also matches a part of the name.
+The `eq` value `baseline` returns only the ruleset of the default project.
     
 </dd>
 </dl>
@@ -6568,7 +6640,7 @@ client.compliance().ruleSets().list(
 <dl>
 <dd>
 
-**pageSize:** `Optional<Integer>` — Deprecated alias for `limit`; use `limit` instead.
+**pageSize:** `Optional<Integer>` — Deprecated alias for `limit`; use `limit` instead. The service reads this parameter only when the request has no `limit`.
     
 </dd>
 </dl>
@@ -6584,7 +6656,11 @@ client.compliance().ruleSets().list(
 <dl>
 <dd>
 
-**sort:** `Optional<String>` — allow sorting by name, ascending (+) or the default descending (-)
+**sort:** `Optional<String>` 
+
+A comma-separated list of sort fields. A `+` prefix sorts in ascending order. A `-` prefix or no prefix sorts in descending order.
+Without `feature=pagination`, only `name` has an effect, and the default is `-name`.
+With `feature=pagination`, the default is `-modified_at,+name`.
     
 </dd>
 </dl>
@@ -6596,7 +6672,7 @@ client.compliance().ruleSets().list(
 </dl>
 </details>
 
-<details><summary><code>client.compliance.ruleSets.create(request) -> GetRuleSetItem</code></summary>
+<details><summary><code>client.compliance.ruleSets.create(request) -> RuleSetId</code></summary>
 <dl>
 <dd>
 
@@ -6610,10 +6686,9 @@ client.compliance().ruleSets().list(
 
 ```java
 client.compliance().ruleSets().create(
-    RuleSetDetails
+    RuleSetRequest
         .builder()
         .name("name")
-        .description("description")
         .build()
 );
 ```
@@ -6630,7 +6705,7 @@ client.compliance().ruleSets().create(
 <dl>
 <dd>
 
-**request:** `RuleSetDetails` 
+**request:** `RuleSetRequest` 
     
 </dd>
 </dl>
@@ -6687,9 +6762,23 @@ client.compliance().ruleSets().get(
 </dl>
 </details>
 
-<details><summary><code>client.compliance.ruleSets.update(id, request)</code></summary>
+<details><summary><code>client.compliance.ruleSets.update(id, request) -> RuleSetId</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns the ruleset ID. The update replaces `name`, `description`, and `tags`, so an omitted `description` or `tags` becomes empty.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -6705,10 +6794,9 @@ client.compliance().ruleSets().update(
     UpdateRuleSetsRequest
         .builder()
         .body(
-            RuleSetDetails
+            RuleSetRequest
                 .builder()
                 .name("name")
-                .description("description")
                 .build()
         )
         .ifUnmodifiedSince("Sat, 29 Oct 1994 19:43:31 GMT")
@@ -6752,7 +6840,7 @@ https://www.rfc-editor.org/rfc/rfc7232.html#section-3.4
 <dl>
 <dd>
 
-**request:** `RuleSetDetails` 
+**request:** `RuleSetRequest` 
     
 </dd>
 </dl>
@@ -6764,9 +6852,23 @@ https://www.rfc-editor.org/rfc/rfc7232.html#section-3.4
 </dl>
 </details>
 
-<details><summary><code>client.compliance.ruleSets.delete(id)</code></summary>
+<details><summary><code>client.compliance.ruleSets.delete(id) -> Map&amp;lt;String, Object&amp;gt;</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Also deletes each policy pack of the tenant that contains the ruleset. A ruleset ID that does not exist returns 200.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -6814,6 +6916,20 @@ client.compliance().ruleSets().delete(
 <dl>
 <dd>
 
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns the settings of the default project's ruleset for each settings category. A category that has no stored settings returns the HiddenLayer default settings.
+</dd>
+</dl>
+</dd>
+</dl>
+
 #### 🔌 Usage
 
 <dl>
@@ -6842,7 +6958,7 @@ client.compliance().ruleSets().settings().list(
 <dl>
 <dd>
 
-**category:** `Optional<ListSettingsRequestCategory>` — filter by settings category name as a query parameter
+**category:** `Optional<ListSettingsRequestCategory>` — Filter by settings category name, without regard to case. `contains` matches a part of the name.
     
 </dd>
 </dl>
@@ -6850,10 +6966,7 @@ client.compliance().ruleSets().settings().list(
 <dl>
 <dd>
 
-**overlay:** `Optional<String>` 
-
-specify that settings response is enriched with a JSON schema that details the
-constraints that apply for the entire object in the settings property
+**overlay:** `Optional<SettingsOverlay>` — Add `json_schema` to the settings in the response.
     
 </dd>
 </dl>
@@ -6865,9 +6978,23 @@ constraints that apply for the entire object in the settings property
 </dl>
 </details>
 
-<details><summary><code>client.compliance.ruleSets.settings.create(id, request) -> SettingsId</code></summary>
+<details><summary><code>client.compliance.ruleSets.settings.create(id, request) -> UpsertRuleSetSettingsResult</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+If the ruleset already has settings for the category, the operation replaces them.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -6920,6 +7047,21 @@ client.compliance().ruleSets().settings().create(
 <dl>
 <dd>
 
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+If the ruleset has no settings for the category, the response contains the settings of the default project's ruleset.
+For the default project's ruleset, the response then contains the HiddenLayer default settings.
+</dd>
+</dl>
+</dd>
+</dl>
+
 #### 🔌 Usage
 
 <dl>
@@ -6934,6 +7076,7 @@ client.compliance().ruleSets().settings().get(
     "00000000-0000-0000-0000-000000000000",
     GetSettingsRequest
         .builder()
+        .ifNoneMatch("W/\"7da7a728-f910-11e6-942a-68f728c1ba70\"")
         .build()
 );
 ```
@@ -6966,10 +7109,23 @@ client.compliance().ruleSets().settings().get(
 <dl>
 <dd>
 
-**overlay:** `Optional<String>` 
+**overlay:** `Optional<SettingsOverlay>` — Add `json_schema` to the settings in the response.
+    
+</dd>
+</dl>
 
-specify that settings response is enriched with a JSON schema that details the
-constraints that apply for the entire object in the settings property
+<dl>
+<dd>
+
+**ifNoneMatch:** `Optional<String>` 
+
+The "If-None-Match" header field makes the request method conditional
+on a recipient cache or origin server either not having any current
+representation of the target resource, when the field-value is "*",
+or having a selected representation with an entity-tag that does not
+match any of those listed in the field-value.
+
+https://www.rfc-editor.org/rfc/rfc7232.html#section-3.2
     
 </dd>
 </dl>
@@ -6981,9 +7137,23 @@ constraints that apply for the entire object in the settings property
 </dl>
 </details>
 
-<details><summary><code>client.compliance.ruleSets.settings.update(id, settingsId, request)</code></summary>
+<details><summary><code>client.compliance.ruleSets.settings.update(id, settingsId, request) -> UpsertRuleSetSettingsResult</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+If the ruleset has no settings for the category, the operation creates them.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -7009,7 +7179,7 @@ client.compliance().ruleSets().settings().update(
                 )
                 .build()
         )
-        .ifMatch("\"7da7a728-f910-11e6-942a-68f728c1ba70\"")
+        .ifUnmodifiedSince("Sat, 29 Oct 1994 19:43:31 GMT")
         .build()
 );
 ```
@@ -7042,16 +7212,15 @@ client.compliance().ruleSets().settings().update(
 <dl>
 <dd>
 
-**ifMatch:** `Optional<String>` 
+**ifUnmodifiedSince:** `Optional<String>` 
 
-The "If-Match" header field makes the request method conditional on
-the recipient origin server either having at least one current
-representation of the target resource, when the field-value is "*",
-or having a current representation of the target resource that has an
-entity-tag matching a member of the list of entity-tags provided in
-the field-value.
+The "If-Unmodified-Since" header field makes the request method
+conditional on the selected representation's last modification date
+being earlier than or equal to the date provided in the field-value.
+This field accomplishes the same purpose as If-Match for cases where
+the user agent does not have an entity-tag for the representation.
 
-https://www.rfc-editor.org/rfc/rfc7232.html#section-3.1
+https://www.rfc-editor.org/rfc/rfc7232.html#section-3.4
     
 </dd>
 </dl>
@@ -7071,9 +7240,23 @@ https://www.rfc-editor.org/rfc/rfc7232.html#section-3.1
 </dl>
 </details>
 
-<details><summary><code>client.compliance.ruleSets.settings.delete(id, settingsId)</code></summary>
+<details><summary><code>client.compliance.ruleSets.settings.delete(id, settingsId) -> Map&amp;lt;String, Object&amp;gt;</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Settings that do not exist return 200.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -11847,7 +12030,7 @@ client.governance().policyPacks().list(
 <dl>
 <dd>
 
-**q:** `Optional<String>` — Search policy pack name and description
+**q:** `Optional<String>` — Search policy pack name and description. The search is not case-sensitive and matches part of a value.
     
 </dd>
 </dl>
@@ -11855,7 +12038,7 @@ client.governance().policyPacks().list(
 <dl>
 <dd>
 
-**type:** `Optional<ListPolicyPacksRequestType>` — Filter policy packs by type
+**type:** `Optional<ListPolicyPacksRequestType>` — Filter policy packs by type. For `in`, repeat the key or comma-separate the values.
     
 </dd>
 </dl>
@@ -11871,7 +12054,7 @@ client.governance().policyPacks().list(
 <dl>
 <dd>
 
-**detectionRuleId:** `Optional<ListPolicyPacksRequestDetectionRuleId>` — Filter to policy definitions or policy packs that reference detection rule(s)
+**detectionRuleId:** `Optional<ListPolicyPacksRequestDetectionRuleId>` — Filter to policy packs that use any of the given detection rules to block or detect. For `in`, repeat the key or comma-separate the values.
     
 </dd>
 </dl>
@@ -11895,7 +12078,7 @@ client.governance().policyPacks().list(
 <dl>
 <dd>
 
-**sort:** `Optional<String>` — Sort by name, ascending (+) or descending (-)
+**sort:** `Optional<String>` — Sort by name. Use `+name` for ascending order or `-name` for descending order. A value without a prefix sorts in descending order.
     
 </dd>
 </dl>
@@ -12281,6 +12464,8 @@ client.governance().policyPacks().delete(
 <dd>
 
 [BETA] This endpoint is not GA or Production ready and is subject to changes at any time. Breaking changes may occur.
+
+Returns the latest version of each rule pack.
 </dd>
 </dl>
 </dd>
@@ -12315,7 +12500,7 @@ client.governance().rulePacks().list(
 <dl>
 <dd>
 
-**type:** `Optional<ListRulePacksRequestType>` — Filter rule packs by type
+**type:** `Optional<ListRulePacksRequestType>` — Filter rule packs by type. A rule pack that has no type does not match. For `in`, repeat the key or comma-separate the values.
     
 </dd>
 </dl>
@@ -12339,7 +12524,7 @@ client.governance().rulePacks().list(
 <dl>
 <dd>
 
-**sort:** `Optional<String>` — Sort by name, ascending (+) or descending (-)
+**sort:** `Optional<String>` — Sort by name. Use `+name` for ascending order or `-name` for descending order. A value without a prefix sorts in descending order.
     
 </dd>
 </dl>
@@ -15782,7 +15967,7 @@ client.triage().issues().list(
 <dl>
 <dd>
 
-**severity:** `Optional<TriageSeverity>` — Filter issues by severity. Repeat the parameter (`severity=CRITICAL&severity=HIGH`) to match any of several.
+**severity:** `Optional<ThreatLevel>` — Filter issues by severity. Repeat the parameter (`severity=CRITICAL&severity=HIGH`) to match any of several.
     
 </dd>
 </dl>
@@ -15798,7 +15983,7 @@ client.triage().issues().list(
 <dl>
 <dd>
 
-**sort:** `Optional<String>` — Sort field, ascending (+) or the default descending (-). severity and status order by the ranks defined on their schemas, not alphabetically. Ties are broken by issue id ascending, which makes the sort key total and is what the pagination cursor is positioned on. Changing `sort` invalidates a cursor; restart from the unparameterised request.
+**sort:** `Optional<String>` — Sort field, ascending (+) or the default descending (-). `severity` sorts from most to least severe (`CRITICAL` first, `LOW` last), so an ascending `severity` sort returns the most severe issues first. `status` sorts by the ranks defined on `TriageStatus`. Neither sorts alphabetically. Ties are broken by issue id ascending, which makes the sort key total and is what the pagination cursor is positioned on. Changing `sort` invalidates a cursor; restart from the unparameterised request.
     
 </dd>
 </dl>

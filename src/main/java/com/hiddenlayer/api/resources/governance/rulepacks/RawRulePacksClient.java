@@ -38,6 +38,7 @@ public class RawRulePacksClient {
 
     /**
      * [BETA] This endpoint is not GA or Production ready and is subject to changes at any time. Breaking changes may occur.
+     * <p>Returns the latest version of each rule pack.</p>
      */
     public BaseHiddenLayerClientHttpResponse<SyncPagingIterable<RulePack>> list() {
         return list(ListRulePacksRequest.builder().build());
@@ -45,6 +46,7 @@ public class RawRulePacksClient {
 
     /**
      * [BETA] This endpoint is not GA or Production ready and is subject to changes at any time. Breaking changes may occur.
+     * <p>Returns the latest version of each rule pack.</p>
      */
     public BaseHiddenLayerClientHttpResponse<SyncPagingIterable<RulePack>> list(RequestOptions requestOptions) {
         return list(ListRulePacksRequest.builder().build(), requestOptions);
@@ -52,6 +54,7 @@ public class RawRulePacksClient {
 
     /**
      * [BETA] This endpoint is not GA or Production ready and is subject to changes at any time. Breaking changes may occur.
+     * <p>Returns the latest version of each rule pack.</p>
      */
     public BaseHiddenLayerClientHttpResponse<SyncPagingIterable<RulePack>> list(ListRulePacksRequest request) {
         return list(request, null);
@@ -59,6 +62,7 @@ public class RawRulePacksClient {
 
     /**
      * [BETA] This endpoint is not GA or Production ready and is subject to changes at any time. Breaking changes may occur.
+     * <p>Returns the latest version of each rule pack.</p>
      */
     public BaseHiddenLayerClientHttpResponse<SyncPagingIterable<RulePack>> list(
             ListRulePacksRequest request, RequestOptions requestOptions) {

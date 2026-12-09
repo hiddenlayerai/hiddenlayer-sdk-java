@@ -12,7 +12,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.hiddenlayer.api.core.ObjectMappers;
-import com.hiddenlayer.api.types.RuleSetDetails;
+import com.hiddenlayer.api.types.RuleSetRequest;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -24,12 +24,12 @@ import org.jetbrains.annotations.NotNull;
 public final class UpdateRuleSetsRequest {
     private final Optional<String> ifUnmodifiedSince;
 
-    private final RuleSetDetails body;
+    private final RuleSetRequest body;
 
     private final Map<String, Object> additionalProperties;
 
     private UpdateRuleSetsRequest(
-            Optional<String> ifUnmodifiedSince, RuleSetDetails body, Map<String, Object> additionalProperties) {
+            Optional<String> ifUnmodifiedSince, RuleSetRequest body, Map<String, Object> additionalProperties) {
         this.ifUnmodifiedSince = ifUnmodifiedSince;
         this.body = body;
         this.additionalProperties = additionalProperties;
@@ -49,7 +49,7 @@ public final class UpdateRuleSetsRequest {
     }
 
     @JsonProperty("body")
-    public RuleSetDetails getBody() {
+    public RuleSetRequest getBody() {
         return body;
     }
 
@@ -83,7 +83,7 @@ public final class UpdateRuleSetsRequest {
     }
 
     public interface BodyStage {
-        _FinalStage body(@NotNull RuleSetDetails body);
+        _FinalStage body(@NotNull RuleSetRequest body);
 
         Builder from(UpdateRuleSetsRequest other);
     }
@@ -110,7 +110,7 @@ public final class UpdateRuleSetsRequest {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder implements BodyStage, _FinalStage {
-        private RuleSetDetails body;
+        private RuleSetRequest body;
 
         private Optional<String> ifUnmodifiedSince = Optional.empty();
 
@@ -127,7 +127,7 @@ public final class UpdateRuleSetsRequest {
 
         @java.lang.Override
         @JsonSetter("body")
-        public _FinalStage body(@NotNull RuleSetDetails body) {
+        public _FinalStage body(@NotNull RuleSetRequest body) {
             this.body = Objects.requireNonNull(body, "body must not be null");
             return this;
         }

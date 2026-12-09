@@ -5,33 +5,34 @@ package com.hiddenlayer.api.types;
 
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.hiddenlayer.api.core.Nullable;
-import com.hiddenlayer.api.core.NullableNonemptyFilter;
 import com.hiddenlayer.api.core.ObjectMappers;
 import java.time.OffsetDateTime;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import org.jetbrains.annotations.NotNull;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
 @JsonDeserialize(builder = GetProjectItem.Builder.class)
-public final class GetProjectItem implements IGetProjectItem, IProjectId, IProjectAlias {
+public final class GetProjectItem implements IProjectId {
+    private final Optional<String> projectId;
+
+    private final String projectAlias;
+
+    private final ProjectDetailsEscalationDetails escalationDetails;
+
     private final boolean monitorMode;
 
-    private final Optional<Map<String, String>> tags;
+    private final boolean isDefault;
 
     private final Optional<Map<String, String>> systemAnnotations;
-
-    private final Optional<List<AssetId>> assets;
 
     private final Optional<OffsetDateTime> createdAt;
 
@@ -53,21 +54,17 @@ public final class GetProjectItem implements IGetProjectItem, IProjectId, IProje
 
     private final Optional<Boolean> isEditable;
 
-    private final Optional<ProjectDetailsEscalationDetails> escalationDetails;
-
-    private final Optional<ProjectDetailsRiskLevel> riskLevel;
-
-    private final Optional<String> projectId;
-
-    private final Optional<String> projectAlias;
+    private final Optional<ProjectRiskLevel> riskLevel;
 
     private final Map<String, Object> additionalProperties;
 
     private GetProjectItem(
+            Optional<String> projectId,
+            String projectAlias,
+            ProjectDetailsEscalationDetails escalationDetails,
             boolean monitorMode,
-            Optional<Map<String, String>> tags,
+            boolean isDefault,
             Optional<Map<String, String>> systemAnnotations,
-            Optional<List<AssetId>> assets,
             Optional<OffsetDateTime> createdAt,
             Optional<String> createdBy,
             Optional<OffsetDateTime> modifiedAt,
@@ -78,15 +75,14 @@ public final class GetProjectItem implements IGetProjectItem, IProjectId, IProje
             Optional<String> policyPackId,
             Optional<ProjectPolicyPack> policyPack,
             Optional<Boolean> isEditable,
-            Optional<ProjectDetailsEscalationDetails> escalationDetails,
-            Optional<ProjectDetailsRiskLevel> riskLevel,
-            Optional<String> projectId,
-            Optional<String> projectAlias,
+            Optional<ProjectRiskLevel> riskLevel,
             Map<String, Object> additionalProperties) {
+        this.projectId = projectId;
+        this.projectAlias = projectAlias;
+        this.escalationDetails = escalationDetails;
         this.monitorMode = monitorMode;
-        this.tags = tags;
+        this.isDefault = isDefault;
         this.systemAnnotations = systemAnnotations;
-        this.assets = assets;
         this.createdAt = createdAt;
         this.createdBy = createdBy;
         this.modifiedAt = modifiedAt;
@@ -97,142 +93,8 @@ public final class GetProjectItem implements IGetProjectItem, IProjectId, IProje
         this.policyPackId = policyPackId;
         this.policyPack = policyPack;
         this.isEditable = isEditable;
-        this.escalationDetails = escalationDetails;
         this.riskLevel = riskLevel;
-        this.projectId = projectId;
-        this.projectAlias = projectAlias;
         this.additionalProperties = additionalProperties;
-    }
-
-    /**
-     * @return Enables detect-only runtime evaluation for this project without blocking or redaction.
-     * On creation, omission sets false; this setting is never inherited from the default project.
-     * On update, omission preserves the stored value; send false explicitly to disable monitor mode.
-     */
-    @JsonProperty("monitor_mode")
-    @java.lang.Override
-    public boolean getMonitorMode() {
-        return monitorMode;
-    }
-
-    /**
-     * @return Deprecated - use system_annotations to read system-assigned project metadata.
-     */
-    @JsonProperty("tags")
-    @java.lang.Override
-    public Optional<Map<String, String>> getTags() {
-        return tags;
-    }
-
-    /**
-     * @return System-assigned project metadata.
-     */
-    @JsonProperty("system_annotations")
-    @java.lang.Override
-    public Optional<Map<String, String>> getSystemAnnotations() {
-        return systemAnnotations;
-    }
-
-    @JsonProperty("assets")
-    @java.lang.Override
-    public Optional<List<AssetId>> getAssets() {
-        return assets;
-    }
-
-    @JsonProperty("created_at")
-    @java.lang.Override
-    public Optional<OffsetDateTime> getCreatedAt() {
-        return createdAt;
-    }
-
-    @JsonIgnore
-    @java.lang.Override
-    public Optional<String> getCreatedBy() {
-        if (createdBy == null) {
-            return Optional.empty();
-        }
-        return createdBy;
-    }
-
-    @JsonProperty("modified_at")
-    @java.lang.Override
-    public Optional<OffsetDateTime> getModifiedAt() {
-        return modifiedAt;
-    }
-
-    @JsonIgnore
-    @java.lang.Override
-    public Optional<String> getModifiedBy() {
-        if (modifiedBy == null) {
-            return Optional.empty();
-        }
-        return modifiedBy;
-    }
-
-    @JsonProperty("name")
-    @java.lang.Override
-    public Optional<String> getName() {
-        return name;
-    }
-
-    /**
-     * @return Deprecated - use policy_pack_id to assign a project's ruleset and policy.
-     * When creating a project, omitting this  field causes the project to inherit the default project's ruleset unless the project has a selected policy pack (in which case the policy pack takes precedence).
-     * On update, supplying this field with policy_pack_id returns 422. Otherwise, rule_set_id and policy_id replace the stored assignment, and an omitted one keeps its stored value. If the result differs from the stored ruleset and policy, the project's policy pack is removed; if it matches, the pack is kept.
-     */
-    @JsonProperty("rule_set_id")
-    @java.lang.Override
-    public Optional<String> getRuleSetId() {
-        return ruleSetId;
-    }
-
-    /**
-     * @return Deprecated - use policy_pack_id to assign a project's ruleset and policy.
-     * On creation, omission inherits the default project's policy and returns 422 if no policy is available; a selected policy pack takes precedence over this field.
-     * On update, supplying this field with policy_pack_id returns 422. Otherwise, it is applied with or without rule_set_id, as described for rule_set_id; omission preserves the current policy.
-     */
-    @JsonProperty("policy_id")
-    @java.lang.Override
-    public Optional<String> getPolicyId() {
-        return policyId;
-    }
-
-    /**
-     * @return Selecting a policy pack applies its ruleset and policy.
-     * On creation, a selected pack takes precedence over rule_set_id and policy_id. Omission inherits the default project's pack only when rule_set_id and policy_id are also omitted.
-     * On update, an explicit pack ID selects or switches packs and replaces the project's ruleset and policy with the pack's values. Supplying rule_set_id or policy_id alongside it returns 422.
-     * Supplying a rule_set_id or policy_id that differs from the stored value removes the project's pack. The tenant's default project always has a pack: when a change leaves it without one, the built-in Default pack is updated to its ruleset and policy and assigned to it, and projects assigned to the Default pack follow the same change.
-     * Omitting policy_pack_id, rule_set_id, and policy_id preserves the stored assignment.
-     */
-    @JsonProperty("policy_pack_id")
-    @java.lang.Override
-    public Optional<String> getPolicyPackId() {
-        return policyPackId;
-    }
-
-    @JsonProperty("policy_pack")
-    @java.lang.Override
-    public Optional<ProjectPolicyPack> getPolicyPack() {
-        return policyPack;
-    }
-
-    @JsonProperty("is_editable")
-    @java.lang.Override
-    public Optional<Boolean> getIsEditable() {
-        return isEditable;
-    }
-
-    @JsonProperty("escalation_details")
-    public Optional<ProjectDetailsEscalationDetails> getEscalationDetails() {
-        return escalationDetails;
-    }
-
-    /**
-     * @return Deprecated - this field will be removed. Do not send it, and do not depend on it in responses.
-     */
-    @JsonProperty("risk_level")
-    public Optional<ProjectDetailsRiskLevel> getRiskLevel() {
-        return riskLevel;
     }
 
     @JsonProperty("project_id")
@@ -242,24 +104,139 @@ public final class GetProjectItem implements IGetProjectItem, IProjectId, IProje
     }
 
     /**
-     * @return Alias to the project ID
+     * @return Alias to the project ID. An empty value means that the project has no alias.
+     * The alias cannot be the ID of a different project. On update, an omitted value removes the alias.
      */
     @JsonProperty("project_alias")
-    @java.lang.Override
-    public Optional<String> getProjectAlias() {
+    public String getProjectAlias() {
         return projectAlias;
     }
 
-    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
+    /**
+     * @return On update, an omitted object removes the stored values.
+     */
+    @JsonProperty("escalation_details")
+    public ProjectDetailsEscalationDetails getEscalationDetails() {
+        return escalationDetails;
+    }
+
+    /**
+     * @return Enables detect-only runtime evaluation for this project without blocking or redaction.
+     * On creation, omission sets false; this setting is never inherited from the default project.
+     * On update, omission preserves the stored value; send false explicitly to disable monitor mode.
+     */
+    @JsonProperty("monitor_mode")
+    public boolean getMonitorMode() {
+        return monitorMode;
+    }
+
+    /**
+     * @return In a request, <code>true</code> makes the project the default project of the tenant, and <code>false</code> has no effect.
+     * In a response, the value shows whether the project is the default project of the tenant.
+     */
+    @JsonProperty("is_default")
+    public boolean getIsDefault() {
+        return isDefault;
+    }
+
+    /**
+     * @return System-assigned project metadata.
+     */
+    @JsonProperty("system_annotations")
+    public Optional<Map<String, String>> getSystemAnnotations() {
+        return systemAnnotations;
+    }
+
+    @JsonProperty("created_at")
+    public Optional<OffsetDateTime> getCreatedAt() {
+        return createdAt;
+    }
+
+    /**
+     * @return The response omits this field when the service has no user ID for the creation.
+     */
     @JsonProperty("created_by")
-    private Optional<String> _getCreatedBy() {
+    public Optional<String> getCreatedBy() {
         return createdBy;
     }
 
-    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
+    @JsonProperty("modified_at")
+    public Optional<OffsetDateTime> getModifiedAt() {
+        return modifiedAt;
+    }
+
+    /**
+     * @return The response omits this field when the service has no user ID for the last modification.
+     */
     @JsonProperty("modified_by")
-    private Optional<String> _getModifiedBy() {
+    public Optional<String> getModifiedBy() {
         return modifiedBy;
+    }
+
+    @JsonProperty("name")
+    public Optional<String> getName() {
+        return name;
+    }
+
+    /**
+     * @return Deprecated - use policy_pack_id to assign a project's ruleset and policy.
+     * On create, an omitted value gives the ruleset of the default project. On update, an omitted value keeps the stored ruleset.
+     * A request that has <code>policy_pack_id</code> ignores this field on create. On update, it returns 422.
+     * Without <code>policy_pack_id</code>, the service assigns a policy pack that has this ruleset and the policy of the project.
+     * It uses a tenant pack or a built-in pack with the same ruleset and policy, or it creates a CUSTOM pack.
+     * For the default project, the service changes the tenant's Default pack to the ruleset and the policy.
+     * The projects that use the Default pack also get the ruleset and the policy.
+     * A ruleset that the tenant cannot read returns 400.
+     * The response omits this field when the project has no ruleset.
+     */
+    @JsonProperty("rule_set_id")
+    public Optional<String> getRuleSetId() {
+        return ruleSetId;
+    }
+
+    /**
+     * @return Deprecated - use policy_pack_id to assign a project's ruleset and policy.
+     * On create, an omitted value gives the policy of the default project. If no policy is available, the request returns 422.
+     * On update, an omitted value keeps the stored policy.
+     * A request that has <code>policy_pack_id</code> ignores this field on create. On update, it returns 422.
+     * The service assigns a policy pack for this policy and the ruleset of the project, as <code>rule_set_id</code> describes.
+     * A policy that the tenant cannot read returns 400.
+     * The response omits this field when the project has no policy.
+     */
+    @JsonProperty("policy_id")
+    public Optional<String> getPolicyId() {
+        return policyId;
+    }
+
+    /**
+     * @return The policy pack sets the ruleset and the policy of the project.
+     * On create, this field has priority over <code>rule_set_id</code> and <code>policy_id</code>. A request without the three fields gives the policy pack of the default project.
+     * On update, this field replaces the ruleset and the policy with the values of the pack. A request without the three fields keeps the stored values.
+     * A policy pack that the tenant cannot read returns 422.
+     * The response omits this field when the project has no policy pack.
+     */
+    @JsonProperty("policy_pack_id")
+    public Optional<String> getPolicyPackId() {
+        return policyPackId;
+    }
+
+    @JsonProperty("policy_pack")
+    public Optional<ProjectPolicyPack> getPolicyPack() {
+        return policyPack;
+    }
+
+    @JsonProperty("is_editable")
+    public Optional<Boolean> getIsEditable() {
+        return isEditable;
+    }
+
+    /**
+     * @return Deprecated - this field will be removed. Do not send it, and do not depend on it in responses.
+     * On update, an omitted value removes the stored value. The response omits this field when the project has no risk level.
+     */
+    @JsonProperty("risk_level")
+    public Optional<ProjectRiskLevel> getRiskLevel() {
+        return riskLevel;
     }
 
     @java.lang.Override
@@ -274,10 +251,12 @@ public final class GetProjectItem implements IGetProjectItem, IProjectId, IProje
     }
 
     private boolean equalTo(GetProjectItem other) {
-        return monitorMode == other.monitorMode
-                && tags.equals(other.tags)
+        return projectId.equals(other.projectId)
+                && projectAlias.equals(other.projectAlias)
+                && escalationDetails.equals(other.escalationDetails)
+                && monitorMode == other.monitorMode
+                && isDefault == other.isDefault
                 && systemAnnotations.equals(other.systemAnnotations)
-                && assets.equals(other.assets)
                 && createdAt.equals(other.createdAt)
                 && createdBy.equals(other.createdBy)
                 && modifiedAt.equals(other.modifiedAt)
@@ -288,19 +267,18 @@ public final class GetProjectItem implements IGetProjectItem, IProjectId, IProje
                 && policyPackId.equals(other.policyPackId)
                 && policyPack.equals(other.policyPack)
                 && isEditable.equals(other.isEditable)
-                && escalationDetails.equals(other.escalationDetails)
-                && riskLevel.equals(other.riskLevel)
-                && projectId.equals(other.projectId)
-                && projectAlias.equals(other.projectAlias);
+                && riskLevel.equals(other.riskLevel);
     }
 
     @java.lang.Override
     public int hashCode() {
         return Objects.hash(
+                this.projectId,
+                this.projectAlias,
+                this.escalationDetails,
                 this.monitorMode,
-                this.tags,
+                this.isDefault,
                 this.systemAnnotations,
-                this.assets,
                 this.createdAt,
                 this.createdBy,
                 this.modifiedAt,
@@ -311,10 +289,7 @@ public final class GetProjectItem implements IGetProjectItem, IProjectId, IProje
                 this.policyPackId,
                 this.policyPack,
                 this.isEditable,
-                this.escalationDetails,
-                this.riskLevel,
-                this.projectId,
-                this.projectAlias);
+                this.riskLevel);
     }
 
     @java.lang.Override
@@ -322,8 +297,25 @@ public final class GetProjectItem implements IGetProjectItem, IProjectId, IProje
         return ObjectMappers.stringify(this);
     }
 
-    public static MonitorModeStage builder() {
+    public static ProjectAliasStage builder() {
         return new Builder();
+    }
+
+    public interface ProjectAliasStage {
+        /**
+         * <p>Alias to the project ID. An empty value means that the project has no alias.
+         * The alias cannot be the ID of a different project. On update, an omitted value removes the alias.</p>
+         */
+        EscalationDetailsStage projectAlias(@NotNull String projectAlias);
+
+        Builder from(GetProjectItem other);
+    }
+
+    public interface EscalationDetailsStage {
+        /**
+         * <p>On update, an omitted object removes the stored values.</p>
+         */
+        MonitorModeStage escalationDetails(@NotNull ProjectDetailsEscalationDetails escalationDetails);
     }
 
     public interface MonitorModeStage {
@@ -332,9 +324,15 @@ public final class GetProjectItem implements IGetProjectItem, IProjectId, IProje
          * On creation, omission sets false; this setting is never inherited from the default project.
          * On update, omission preserves the stored value; send false explicitly to disable monitor mode.</p>
          */
-        _FinalStage monitorMode(boolean monitorMode);
+        IsDefaultStage monitorMode(boolean monitorMode);
+    }
 
-        Builder from(GetProjectItem other);
+    public interface IsDefaultStage {
+        /**
+         * <p>In a request, <code>true</code> makes the project the default project of the tenant, and <code>false</code> has no effect.
+         * In a response, the value shows whether the project is the default project of the tenant.</p>
+         */
+        _FinalStage isDefault(boolean isDefault);
     }
 
     public interface _FinalStage {
@@ -344,12 +342,9 @@ public final class GetProjectItem implements IGetProjectItem, IProjectId, IProje
 
         _FinalStage additionalProperties(Map<String, Object> additionalProperties);
 
-        /**
-         * <p>Deprecated - use system_annotations to read system-assigned project metadata.</p>
-         */
-        _FinalStage tags(Optional<Map<String, String>> tags);
+        _FinalStage projectId(Optional<String> projectId);
 
-        _FinalStage tags(Map<String, String> tags);
+        _FinalStage projectId(String projectId);
 
         /**
          * <p>System-assigned project metadata.</p>
@@ -358,29 +353,27 @@ public final class GetProjectItem implements IGetProjectItem, IProjectId, IProje
 
         _FinalStage systemAnnotations(Map<String, String> systemAnnotations);
 
-        _FinalStage assets(Optional<List<AssetId>> assets);
-
-        _FinalStage assets(List<AssetId> assets);
-
         _FinalStage createdAt(Optional<OffsetDateTime> createdAt);
 
         _FinalStage createdAt(OffsetDateTime createdAt);
 
+        /**
+         * <p>The response omits this field when the service has no user ID for the creation.</p>
+         */
         _FinalStage createdBy(Optional<String> createdBy);
 
         _FinalStage createdBy(String createdBy);
-
-        _FinalStage createdBy(Nullable<String> createdBy);
 
         _FinalStage modifiedAt(Optional<OffsetDateTime> modifiedAt);
 
         _FinalStage modifiedAt(OffsetDateTime modifiedAt);
 
+        /**
+         * <p>The response omits this field when the service has no user ID for the last modification.</p>
+         */
         _FinalStage modifiedBy(Optional<String> modifiedBy);
 
         _FinalStage modifiedBy(String modifiedBy);
-
-        _FinalStage modifiedBy(Nullable<String> modifiedBy);
 
         _FinalStage name(Optional<String> name);
 
@@ -388,8 +381,14 @@ public final class GetProjectItem implements IGetProjectItem, IProjectId, IProje
 
         /**
          * <p>Deprecated - use policy_pack_id to assign a project's ruleset and policy.
-         * When creating a project, omitting this  field causes the project to inherit the default project's ruleset unless the project has a selected policy pack (in which case the policy pack takes precedence).
-         * On update, supplying this field with policy_pack_id returns 422. Otherwise, rule_set_id and policy_id replace the stored assignment, and an omitted one keeps its stored value. If the result differs from the stored ruleset and policy, the project's policy pack is removed; if it matches, the pack is kept.</p>
+         * On create, an omitted value gives the ruleset of the default project. On update, an omitted value keeps the stored ruleset.
+         * A request that has <code>policy_pack_id</code> ignores this field on create. On update, it returns 422.
+         * Without <code>policy_pack_id</code>, the service assigns a policy pack that has this ruleset and the policy of the project.
+         * It uses a tenant pack or a built-in pack with the same ruleset and policy, or it creates a CUSTOM pack.
+         * For the default project, the service changes the tenant's Default pack to the ruleset and the policy.
+         * The projects that use the Default pack also get the ruleset and the policy.
+         * A ruleset that the tenant cannot read returns 400.
+         * The response omits this field when the project has no ruleset.</p>
          */
         _FinalStage ruleSetId(Optional<String> ruleSetId);
 
@@ -397,19 +396,23 @@ public final class GetProjectItem implements IGetProjectItem, IProjectId, IProje
 
         /**
          * <p>Deprecated - use policy_pack_id to assign a project's ruleset and policy.
-         * On creation, omission inherits the default project's policy and returns 422 if no policy is available; a selected policy pack takes precedence over this field.
-         * On update, supplying this field with policy_pack_id returns 422. Otherwise, it is applied with or without rule_set_id, as described for rule_set_id; omission preserves the current policy.</p>
+         * On create, an omitted value gives the policy of the default project. If no policy is available, the request returns 422.
+         * On update, an omitted value keeps the stored policy.
+         * A request that has <code>policy_pack_id</code> ignores this field on create. On update, it returns 422.
+         * The service assigns a policy pack for this policy and the ruleset of the project, as <code>rule_set_id</code> describes.
+         * A policy that the tenant cannot read returns 400.
+         * The response omits this field when the project has no policy.</p>
          */
         _FinalStage policyId(Optional<String> policyId);
 
         _FinalStage policyId(String policyId);
 
         /**
-         * <p>Selecting a policy pack applies its ruleset and policy.
-         * On creation, a selected pack takes precedence over rule_set_id and policy_id. Omission inherits the default project's pack only when rule_set_id and policy_id are also omitted.
-         * On update, an explicit pack ID selects or switches packs and replaces the project's ruleset and policy with the pack's values. Supplying rule_set_id or policy_id alongside it returns 422.
-         * Supplying a rule_set_id or policy_id that differs from the stored value removes the project's pack. The tenant's default project always has a pack: when a change leaves it without one, the built-in Default pack is updated to its ruleset and policy and assigned to it, and projects assigned to the Default pack follow the same change.
-         * Omitting policy_pack_id, rule_set_id, and policy_id preserves the stored assignment.</p>
+         * <p>The policy pack sets the ruleset and the policy of the project.
+         * On create, this field has priority over <code>rule_set_id</code> and <code>policy_id</code>. A request without the three fields gives the policy pack of the default project.
+         * On update, this field replaces the ruleset and the policy with the values of the pack. A request without the three fields keeps the stored values.
+         * A policy pack that the tenant cannot read returns 422.
+         * The response omits this field when the project has no policy pack.</p>
          */
         _FinalStage policyPackId(Optional<String> policyPackId);
 
@@ -423,40 +426,27 @@ public final class GetProjectItem implements IGetProjectItem, IProjectId, IProje
 
         _FinalStage isEditable(Boolean isEditable);
 
-        _FinalStage escalationDetails(Optional<ProjectDetailsEscalationDetails> escalationDetails);
-
-        _FinalStage escalationDetails(ProjectDetailsEscalationDetails escalationDetails);
-
         /**
-         * <p>Deprecated - this field will be removed. Do not send it, and do not depend on it in responses.</p>
+         * <p>Deprecated - this field will be removed. Do not send it, and do not depend on it in responses.
+         * On update, an omitted value removes the stored value. The response omits this field when the project has no risk level.</p>
          */
-        _FinalStage riskLevel(Optional<ProjectDetailsRiskLevel> riskLevel);
+        _FinalStage riskLevel(Optional<ProjectRiskLevel> riskLevel);
 
-        _FinalStage riskLevel(ProjectDetailsRiskLevel riskLevel);
-
-        _FinalStage projectId(Optional<String> projectId);
-
-        _FinalStage projectId(String projectId);
-
-        /**
-         * <p>Alias to the project ID</p>
-         */
-        _FinalStage projectAlias(Optional<String> projectAlias);
-
-        _FinalStage projectAlias(String projectAlias);
+        _FinalStage riskLevel(ProjectRiskLevel riskLevel);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public static final class Builder implements MonitorModeStage, _FinalStage {
+    public static final class Builder
+            implements ProjectAliasStage, EscalationDetailsStage, MonitorModeStage, IsDefaultStage, _FinalStage {
+        private String projectAlias;
+
+        private ProjectDetailsEscalationDetails escalationDetails;
+
         private boolean monitorMode;
 
-        private Optional<String> projectAlias = Optional.empty();
+        private boolean isDefault;
 
-        private Optional<String> projectId = Optional.empty();
-
-        private Optional<ProjectDetailsRiskLevel> riskLevel = Optional.empty();
-
-        private Optional<ProjectDetailsEscalationDetails> escalationDetails = Optional.empty();
+        private Optional<ProjectRiskLevel> riskLevel = Optional.empty();
 
         private Optional<Boolean> isEditable = Optional.empty();
 
@@ -478,11 +468,9 @@ public final class GetProjectItem implements IGetProjectItem, IProjectId, IProje
 
         private Optional<OffsetDateTime> createdAt = Optional.empty();
 
-        private Optional<List<AssetId>> assets = Optional.empty();
-
         private Optional<Map<String, String>> systemAnnotations = Optional.empty();
 
-        private Optional<Map<String, String>> tags = Optional.empty();
+        private Optional<String> projectId = Optional.empty();
 
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -490,10 +478,12 @@ public final class GetProjectItem implements IGetProjectItem, IProjectId, IProje
 
         @java.lang.Override
         public Builder from(GetProjectItem other) {
+            projectId(other.getProjectId());
+            projectAlias(other.getProjectAlias());
+            escalationDetails(other.getEscalationDetails());
             monitorMode(other.getMonitorMode());
-            tags(other.getTags());
+            isDefault(other.getIsDefault());
             systemAnnotations(other.getSystemAnnotations());
-            assets(other.getAssets());
             createdAt(other.getCreatedAt());
             createdBy(other.getCreatedBy());
             modifiedAt(other.getModifiedAt());
@@ -504,10 +494,30 @@ public final class GetProjectItem implements IGetProjectItem, IProjectId, IProje
             policyPackId(other.getPolicyPackId());
             policyPack(other.getPolicyPack());
             isEditable(other.getIsEditable());
-            escalationDetails(other.getEscalationDetails());
             riskLevel(other.getRiskLevel());
-            projectId(other.getProjectId());
-            projectAlias(other.getProjectAlias());
+            return this;
+        }
+
+        /**
+         * <p>Alias to the project ID. An empty value means that the project has no alias.
+         * The alias cannot be the ID of a different project. On update, an omitted value removes the alias.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        @JsonSetter("project_alias")
+        public EscalationDetailsStage projectAlias(@NotNull String projectAlias) {
+            this.projectAlias = Objects.requireNonNull(projectAlias, "projectAlias must not be null");
+            return this;
+        }
+
+        /**
+         * <p>On update, an omitted object removes the stored values.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        @JsonSetter("escalation_details")
+        public MonitorModeStage escalationDetails(@NotNull ProjectDetailsEscalationDetails escalationDetails) {
+            this.escalationDetails = Objects.requireNonNull(escalationDetails, "escalationDetails must not be null");
             return this;
         }
 
@@ -519,74 +529,42 @@ public final class GetProjectItem implements IGetProjectItem, IProjectId, IProje
          */
         @java.lang.Override
         @JsonSetter("monitor_mode")
-        public _FinalStage monitorMode(boolean monitorMode) {
+        public IsDefaultStage monitorMode(boolean monitorMode) {
             this.monitorMode = monitorMode;
             return this;
         }
 
         /**
-         * <p>Alias to the project ID</p>
+         * <p>In a request, <code>true</code> makes the project the default project of the tenant, and <code>false</code> has no effect.
+         * In a response, the value shows whether the project is the default project of the tenant.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
-        public _FinalStage projectAlias(String projectAlias) {
-            this.projectAlias = Optional.ofNullable(projectAlias);
+        @JsonSetter("is_default")
+        public _FinalStage isDefault(boolean isDefault) {
+            this.isDefault = isDefault;
             return this;
         }
 
         /**
-         * <p>Alias to the project ID</p>
-         */
-        @java.lang.Override
-        @JsonSetter(value = "project_alias", nulls = Nulls.SKIP)
-        public _FinalStage projectAlias(Optional<String> projectAlias) {
-            this.projectAlias = projectAlias;
-            return this;
-        }
-
-        @java.lang.Override
-        public _FinalStage projectId(String projectId) {
-            this.projectId = Optional.ofNullable(projectId);
-            return this;
-        }
-
-        @java.lang.Override
-        @JsonSetter(value = "project_id", nulls = Nulls.SKIP)
-        public _FinalStage projectId(Optional<String> projectId) {
-            this.projectId = projectId;
-            return this;
-        }
-
-        /**
-         * <p>Deprecated - this field will be removed. Do not send it, and do not depend on it in responses.</p>
+         * <p>Deprecated - this field will be removed. Do not send it, and do not depend on it in responses.
+         * On update, an omitted value removes the stored value. The response omits this field when the project has no risk level.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
-        public _FinalStage riskLevel(ProjectDetailsRiskLevel riskLevel) {
+        public _FinalStage riskLevel(ProjectRiskLevel riskLevel) {
             this.riskLevel = Optional.ofNullable(riskLevel);
             return this;
         }
 
         /**
-         * <p>Deprecated - this field will be removed. Do not send it, and do not depend on it in responses.</p>
+         * <p>Deprecated - this field will be removed. Do not send it, and do not depend on it in responses.
+         * On update, an omitted value removes the stored value. The response omits this field when the project has no risk level.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "risk_level", nulls = Nulls.SKIP)
-        public _FinalStage riskLevel(Optional<ProjectDetailsRiskLevel> riskLevel) {
+        public _FinalStage riskLevel(Optional<ProjectRiskLevel> riskLevel) {
             this.riskLevel = riskLevel;
-            return this;
-        }
-
-        @java.lang.Override
-        public _FinalStage escalationDetails(ProjectDetailsEscalationDetails escalationDetails) {
-            this.escalationDetails = Optional.ofNullable(escalationDetails);
-            return this;
-        }
-
-        @java.lang.Override
-        @JsonSetter(value = "escalation_details", nulls = Nulls.SKIP)
-        public _FinalStage escalationDetails(Optional<ProjectDetailsEscalationDetails> escalationDetails) {
-            this.escalationDetails = escalationDetails;
             return this;
         }
 
@@ -617,11 +595,11 @@ public final class GetProjectItem implements IGetProjectItem, IProjectId, IProje
         }
 
         /**
-         * <p>Selecting a policy pack applies its ruleset and policy.
-         * On creation, a selected pack takes precedence over rule_set_id and policy_id. Omission inherits the default project's pack only when rule_set_id and policy_id are also omitted.
-         * On update, an explicit pack ID selects or switches packs and replaces the project's ruleset and policy with the pack's values. Supplying rule_set_id or policy_id alongside it returns 422.
-         * Supplying a rule_set_id or policy_id that differs from the stored value removes the project's pack. The tenant's default project always has a pack: when a change leaves it without one, the built-in Default pack is updated to its ruleset and policy and assigned to it, and projects assigned to the Default pack follow the same change.
-         * Omitting policy_pack_id, rule_set_id, and policy_id preserves the stored assignment.</p>
+         * <p>The policy pack sets the ruleset and the policy of the project.
+         * On create, this field has priority over <code>rule_set_id</code> and <code>policy_id</code>. A request without the three fields gives the policy pack of the default project.
+         * On update, this field replaces the ruleset and the policy with the values of the pack. A request without the three fields keeps the stored values.
+         * A policy pack that the tenant cannot read returns 422.
+         * The response omits this field when the project has no policy pack.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -631,11 +609,11 @@ public final class GetProjectItem implements IGetProjectItem, IProjectId, IProje
         }
 
         /**
-         * <p>Selecting a policy pack applies its ruleset and policy.
-         * On creation, a selected pack takes precedence over rule_set_id and policy_id. Omission inherits the default project's pack only when rule_set_id and policy_id are also omitted.
-         * On update, an explicit pack ID selects or switches packs and replaces the project's ruleset and policy with the pack's values. Supplying rule_set_id or policy_id alongside it returns 422.
-         * Supplying a rule_set_id or policy_id that differs from the stored value removes the project's pack. The tenant's default project always has a pack: when a change leaves it without one, the built-in Default pack is updated to its ruleset and policy and assigned to it, and projects assigned to the Default pack follow the same change.
-         * Omitting policy_pack_id, rule_set_id, and policy_id preserves the stored assignment.</p>
+         * <p>The policy pack sets the ruleset and the policy of the project.
+         * On create, this field has priority over <code>rule_set_id</code> and <code>policy_id</code>. A request without the three fields gives the policy pack of the default project.
+         * On update, this field replaces the ruleset and the policy with the values of the pack. A request without the three fields keeps the stored values.
+         * A policy pack that the tenant cannot read returns 422.
+         * The response omits this field when the project has no policy pack.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "policy_pack_id", nulls = Nulls.SKIP)
@@ -646,8 +624,12 @@ public final class GetProjectItem implements IGetProjectItem, IProjectId, IProje
 
         /**
          * <p>Deprecated - use policy_pack_id to assign a project's ruleset and policy.
-         * On creation, omission inherits the default project's policy and returns 422 if no policy is available; a selected policy pack takes precedence over this field.
-         * On update, supplying this field with policy_pack_id returns 422. Otherwise, it is applied with or without rule_set_id, as described for rule_set_id; omission preserves the current policy.</p>
+         * On create, an omitted value gives the policy of the default project. If no policy is available, the request returns 422.
+         * On update, an omitted value keeps the stored policy.
+         * A request that has <code>policy_pack_id</code> ignores this field on create. On update, it returns 422.
+         * The service assigns a policy pack for this policy and the ruleset of the project, as <code>rule_set_id</code> describes.
+         * A policy that the tenant cannot read returns 400.
+         * The response omits this field when the project has no policy.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -658,8 +640,12 @@ public final class GetProjectItem implements IGetProjectItem, IProjectId, IProje
 
         /**
          * <p>Deprecated - use policy_pack_id to assign a project's ruleset and policy.
-         * On creation, omission inherits the default project's policy and returns 422 if no policy is available; a selected policy pack takes precedence over this field.
-         * On update, supplying this field with policy_pack_id returns 422. Otherwise, it is applied with or without rule_set_id, as described for rule_set_id; omission preserves the current policy.</p>
+         * On create, an omitted value gives the policy of the default project. If no policy is available, the request returns 422.
+         * On update, an omitted value keeps the stored policy.
+         * A request that has <code>policy_pack_id</code> ignores this field on create. On update, it returns 422.
+         * The service assigns a policy pack for this policy and the ruleset of the project, as <code>rule_set_id</code> describes.
+         * A policy that the tenant cannot read returns 400.
+         * The response omits this field when the project has no policy.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "policy_id", nulls = Nulls.SKIP)
@@ -670,8 +656,14 @@ public final class GetProjectItem implements IGetProjectItem, IProjectId, IProje
 
         /**
          * <p>Deprecated - use policy_pack_id to assign a project's ruleset and policy.
-         * When creating a project, omitting this  field causes the project to inherit the default project's ruleset unless the project has a selected policy pack (in which case the policy pack takes precedence).
-         * On update, supplying this field with policy_pack_id returns 422. Otherwise, rule_set_id and policy_id replace the stored assignment, and an omitted one keeps its stored value. If the result differs from the stored ruleset and policy, the project's policy pack is removed; if it matches, the pack is kept.</p>
+         * On create, an omitted value gives the ruleset of the default project. On update, an omitted value keeps the stored ruleset.
+         * A request that has <code>policy_pack_id</code> ignores this field on create. On update, it returns 422.
+         * Without <code>policy_pack_id</code>, the service assigns a policy pack that has this ruleset and the policy of the project.
+         * It uses a tenant pack or a built-in pack with the same ruleset and policy, or it creates a CUSTOM pack.
+         * For the default project, the service changes the tenant's Default pack to the ruleset and the policy.
+         * The projects that use the Default pack also get the ruleset and the policy.
+         * A ruleset that the tenant cannot read returns 400.
+         * The response omits this field when the project has no ruleset.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -682,8 +674,14 @@ public final class GetProjectItem implements IGetProjectItem, IProjectId, IProje
 
         /**
          * <p>Deprecated - use policy_pack_id to assign a project's ruleset and policy.
-         * When creating a project, omitting this  field causes the project to inherit the default project's ruleset unless the project has a selected policy pack (in which case the policy pack takes precedence).
-         * On update, supplying this field with policy_pack_id returns 422. Otherwise, rule_set_id and policy_id replace the stored assignment, and an omitted one keeps its stored value. If the result differs from the stored ruleset and policy, the project's policy pack is removed; if it matches, the pack is kept.</p>
+         * On create, an omitted value gives the ruleset of the default project. On update, an omitted value keeps the stored ruleset.
+         * A request that has <code>policy_pack_id</code> ignores this field on create. On update, it returns 422.
+         * Without <code>policy_pack_id</code>, the service assigns a policy pack that has this ruleset and the policy of the project.
+         * It uses a tenant pack or a built-in pack with the same ruleset and policy, or it creates a CUSTOM pack.
+         * For the default project, the service changes the tenant's Default pack to the ruleset and the policy.
+         * The projects that use the Default pack also get the ruleset and the policy.
+         * A ruleset that the tenant cannot read returns 400.
+         * The response omits this field when the project has no ruleset.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "rule_set_id", nulls = Nulls.SKIP)
@@ -705,24 +703,19 @@ public final class GetProjectItem implements IGetProjectItem, IProjectId, IProje
             return this;
         }
 
-        @java.lang.Override
-        public _FinalStage modifiedBy(Nullable<String> modifiedBy) {
-            if (modifiedBy.isNull()) {
-                this.modifiedBy = null;
-            } else if (modifiedBy.isEmpty()) {
-                this.modifiedBy = Optional.empty();
-            } else {
-                this.modifiedBy = Optional.of(modifiedBy.get());
-            }
-            return this;
-        }
-
+        /**
+         * <p>The response omits this field when the service has no user ID for the last modification.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
         @java.lang.Override
         public _FinalStage modifiedBy(String modifiedBy) {
             this.modifiedBy = Optional.ofNullable(modifiedBy);
             return this;
         }
 
+        /**
+         * <p>The response omits this field when the service has no user ID for the last modification.</p>
+         */
         @java.lang.Override
         @JsonSetter(value = "modified_by", nulls = Nulls.SKIP)
         public _FinalStage modifiedBy(Optional<String> modifiedBy) {
@@ -743,24 +736,19 @@ public final class GetProjectItem implements IGetProjectItem, IProjectId, IProje
             return this;
         }
 
-        @java.lang.Override
-        public _FinalStage createdBy(Nullable<String> createdBy) {
-            if (createdBy.isNull()) {
-                this.createdBy = null;
-            } else if (createdBy.isEmpty()) {
-                this.createdBy = Optional.empty();
-            } else {
-                this.createdBy = Optional.of(createdBy.get());
-            }
-            return this;
-        }
-
+        /**
+         * <p>The response omits this field when the service has no user ID for the creation.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
         @java.lang.Override
         public _FinalStage createdBy(String createdBy) {
             this.createdBy = Optional.ofNullable(createdBy);
             return this;
         }
 
+        /**
+         * <p>The response omits this field when the service has no user ID for the creation.</p>
+         */
         @java.lang.Override
         @JsonSetter(value = "created_by", nulls = Nulls.SKIP)
         public _FinalStage createdBy(Optional<String> createdBy) {
@@ -778,19 +766,6 @@ public final class GetProjectItem implements IGetProjectItem, IProjectId, IProje
         @JsonSetter(value = "created_at", nulls = Nulls.SKIP)
         public _FinalStage createdAt(Optional<OffsetDateTime> createdAt) {
             this.createdAt = createdAt;
-            return this;
-        }
-
-        @java.lang.Override
-        public _FinalStage assets(List<AssetId> assets) {
-            this.assets = Optional.ofNullable(assets);
-            return this;
-        }
-
-        @java.lang.Override
-        @JsonSetter(value = "assets", nulls = Nulls.SKIP)
-        public _FinalStage assets(Optional<List<AssetId>> assets) {
-            this.assets = assets;
             return this;
         }
 
@@ -814,33 +789,28 @@ public final class GetProjectItem implements IGetProjectItem, IProjectId, IProje
             return this;
         }
 
-        /**
-         * <p>Deprecated - use system_annotations to read system-assigned project metadata.</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
         @java.lang.Override
-        public _FinalStage tags(Map<String, String> tags) {
-            this.tags = Optional.ofNullable(tags);
+        public _FinalStage projectId(String projectId) {
+            this.projectId = Optional.ofNullable(projectId);
             return this;
         }
 
-        /**
-         * <p>Deprecated - use system_annotations to read system-assigned project metadata.</p>
-         */
         @java.lang.Override
-        @JsonSetter(value = "tags", nulls = Nulls.SKIP)
-        public _FinalStage tags(Optional<Map<String, String>> tags) {
-            this.tags = tags;
+        @JsonSetter(value = "project_id", nulls = Nulls.SKIP)
+        public _FinalStage projectId(Optional<String> projectId) {
+            this.projectId = projectId;
             return this;
         }
 
         @java.lang.Override
         public GetProjectItem build() {
             return new GetProjectItem(
+                    projectId,
+                    projectAlias,
+                    escalationDetails,
                     monitorMode,
-                    tags,
+                    isDefault,
                     systemAnnotations,
-                    assets,
                     createdAt,
                     createdBy,
                     modifiedAt,
@@ -851,19 +821,18 @@ public final class GetProjectItem implements IGetProjectItem, IProjectId, IProje
                     policyPackId,
                     policyPack,
                     isEditable,
-                    escalationDetails,
                     riskLevel,
-                    projectId,
-                    projectAlias,
                     additionalProperties);
         }
 
         @JsonAnySetter
         private void putAdditionalPropertyFromJson(String key, Object value) {
-            if (key.equalsIgnoreCase("monitor_mode")
-                    || key.equalsIgnoreCase("tags")
+            if (key.equalsIgnoreCase("project_id")
+                    || key.equalsIgnoreCase("project_alias")
+                    || key.equalsIgnoreCase("escalation_details")
+                    || key.equalsIgnoreCase("monitor_mode")
+                    || key.equalsIgnoreCase("is_default")
                     || key.equalsIgnoreCase("system_annotations")
-                    || key.equalsIgnoreCase("assets")
                     || key.equalsIgnoreCase("created_at")
                     || key.equalsIgnoreCase("created_by")
                     || key.equalsIgnoreCase("modified_at")
@@ -874,10 +843,7 @@ public final class GetProjectItem implements IGetProjectItem, IProjectId, IProje
                     || key.equalsIgnoreCase("policy_pack_id")
                     || key.equalsIgnoreCase("policy_pack")
                     || key.equalsIgnoreCase("is_editable")
-                    || key.equalsIgnoreCase("escalation_details")
-                    || key.equalsIgnoreCase("risk_level")
-                    || key.equalsIgnoreCase("project_id")
-                    || key.equalsIgnoreCase("project_alias")) {
+                    || key.equalsIgnoreCase("risk_level")) {
                 return;
             }
             this.additionalProperties.put(key, value);

@@ -13,7 +13,9 @@ import com.hiddenlayer.api.resources.compliance.rulesets.requests.ListRuleSetsRe
 import com.hiddenlayer.api.resources.compliance.rulesets.requests.UpdateRuleSetsRequest;
 import com.hiddenlayer.api.resources.compliance.rulesets.settings.SettingsClient;
 import com.hiddenlayer.api.types.GetRuleSetItem;
-import com.hiddenlayer.api.types.RuleSetDetails;
+import com.hiddenlayer.api.types.RuleSetId;
+import com.hiddenlayer.api.types.RuleSetRequest;
+import java.util.Map;
 import java.util.function.Supplier;
 
 public class RuleSetsClient {
@@ -36,27 +38,55 @@ public class RuleSetsClient {
         return this.rawClient;
     }
 
+    /**
+     * <ul>
+     * <li><strong>Without <code>feature=pagination</code></strong>: the response contains a maximum of 1000 rulesets. The service ignores <code>limit</code>, <code>page_size</code>, and <code>cursor</code>.</li>
+     * <li><strong>With <code>feature=pagination</code></strong>: the response contains one page of rulesets.</li>
+     * <li><strong>Default ruleset</strong>: without a <code>name</code> filter, the first item is the ruleset of the default project. This ruleset can be a built-in ruleset. The list contains no other built-in ruleset.</li>
+     * </ul>
+     */
     public SyncPagingIterable<GetRuleSetItem> list() {
         return this.rawClient.list().body();
     }
 
+    /**
+     * <ul>
+     * <li><strong>Without <code>feature=pagination</code></strong>: the response contains a maximum of 1000 rulesets. The service ignores <code>limit</code>, <code>page_size</code>, and <code>cursor</code>.</li>
+     * <li><strong>With <code>feature=pagination</code></strong>: the response contains one page of rulesets.</li>
+     * <li><strong>Default ruleset</strong>: without a <code>name</code> filter, the first item is the ruleset of the default project. This ruleset can be a built-in ruleset. The list contains no other built-in ruleset.</li>
+     * </ul>
+     */
     public SyncPagingIterable<GetRuleSetItem> list(RequestOptions requestOptions) {
         return this.rawClient.list(requestOptions).body();
     }
 
+    /**
+     * <ul>
+     * <li><strong>Without <code>feature=pagination</code></strong>: the response contains a maximum of 1000 rulesets. The service ignores <code>limit</code>, <code>page_size</code>, and <code>cursor</code>.</li>
+     * <li><strong>With <code>feature=pagination</code></strong>: the response contains one page of rulesets.</li>
+     * <li><strong>Default ruleset</strong>: without a <code>name</code> filter, the first item is the ruleset of the default project. This ruleset can be a built-in ruleset. The list contains no other built-in ruleset.</li>
+     * </ul>
+     */
     public SyncPagingIterable<GetRuleSetItem> list(ListRuleSetsRequest request) {
         return this.rawClient.list(request).body();
     }
 
+    /**
+     * <ul>
+     * <li><strong>Without <code>feature=pagination</code></strong>: the response contains a maximum of 1000 rulesets. The service ignores <code>limit</code>, <code>page_size</code>, and <code>cursor</code>.</li>
+     * <li><strong>With <code>feature=pagination</code></strong>: the response contains one page of rulesets.</li>
+     * <li><strong>Default ruleset</strong>: without a <code>name</code> filter, the first item is the ruleset of the default project. This ruleset can be a built-in ruleset. The list contains no other built-in ruleset.</li>
+     * </ul>
+     */
     public SyncPagingIterable<GetRuleSetItem> list(ListRuleSetsRequest request, RequestOptions requestOptions) {
         return this.rawClient.list(request, requestOptions).body();
     }
 
-    public GetRuleSetItem create(RuleSetDetails request) {
+    public RuleSetId create(RuleSetRequest request) {
         return this.rawClient.create(request).body();
     }
 
-    public GetRuleSetItem create(RuleSetDetails request, RequestOptions requestOptions) {
+    public RuleSetId create(RuleSetRequest request, RequestOptions requestOptions) {
         return this.rawClient.create(request, requestOptions).body();
     }
 
@@ -76,36 +106,60 @@ public class RuleSetsClient {
         return this.rawClient.get(id, request, requestOptions).body();
     }
 
-    public void update(String id, RuleSetDetails body) {
-        this.rawClient.update(id, body).body();
+    /**
+     * Returns the ruleset ID. The update replaces <code>name</code>, <code>description</code>, and <code>tags</code>, so an omitted <code>description</code> or <code>tags</code> becomes empty.
+     */
+    public RuleSetId update(String id, RuleSetRequest body) {
+        return this.rawClient.update(id, body).body();
     }
 
-    public void update(String id, RuleSetDetails body, RequestOptions requestOptions) {
-        this.rawClient.update(id, body, requestOptions).body();
+    /**
+     * Returns the ruleset ID. The update replaces <code>name</code>, <code>description</code>, and <code>tags</code>, so an omitted <code>description</code> or <code>tags</code> becomes empty.
+     */
+    public RuleSetId update(String id, RuleSetRequest body, RequestOptions requestOptions) {
+        return this.rawClient.update(id, body, requestOptions).body();
     }
 
-    public void update(String id, UpdateRuleSetsRequest request) {
-        this.rawClient.update(id, request).body();
+    /**
+     * Returns the ruleset ID. The update replaces <code>name</code>, <code>description</code>, and <code>tags</code>, so an omitted <code>description</code> or <code>tags</code> becomes empty.
+     */
+    public RuleSetId update(String id, UpdateRuleSetsRequest request) {
+        return this.rawClient.update(id, request).body();
     }
 
-    public void update(String id, UpdateRuleSetsRequest request, RequestOptions requestOptions) {
-        this.rawClient.update(id, request, requestOptions).body();
+    /**
+     * Returns the ruleset ID. The update replaces <code>name</code>, <code>description</code>, and <code>tags</code>, so an omitted <code>description</code> or <code>tags</code> becomes empty.
+     */
+    public RuleSetId update(String id, UpdateRuleSetsRequest request, RequestOptions requestOptions) {
+        return this.rawClient.update(id, request, requestOptions).body();
     }
 
-    public void delete(String id) {
-        this.rawClient.delete(id).body();
+    /**
+     * Also deletes each policy pack of the tenant that contains the ruleset. A ruleset ID that does not exist returns 200.
+     */
+    public Map<String, Object> delete(String id) {
+        return this.rawClient.delete(id).body();
     }
 
-    public void delete(String id, RequestOptions requestOptions) {
-        this.rawClient.delete(id, requestOptions).body();
+    /**
+     * Also deletes each policy pack of the tenant that contains the ruleset. A ruleset ID that does not exist returns 200.
+     */
+    public Map<String, Object> delete(String id, RequestOptions requestOptions) {
+        return this.rawClient.delete(id, requestOptions).body();
     }
 
-    public void delete(String id, DeleteRuleSetsRequest request) {
-        this.rawClient.delete(id, request).body();
+    /**
+     * Also deletes each policy pack of the tenant that contains the ruleset. A ruleset ID that does not exist returns 200.
+     */
+    public Map<String, Object> delete(String id, DeleteRuleSetsRequest request) {
+        return this.rawClient.delete(id, request).body();
     }
 
-    public void delete(String id, DeleteRuleSetsRequest request, RequestOptions requestOptions) {
-        this.rawClient.delete(id, request, requestOptions).body();
+    /**
+     * Also deletes each policy pack of the tenant that contains the ruleset. A ruleset ID that does not exist returns 200.
+     */
+    public Map<String, Object> delete(String id, DeleteRuleSetsRequest request, RequestOptions requestOptions) {
+        return this.rawClient.delete(id, request, requestOptions).body();
     }
 
     public SettingsClient settings() {
