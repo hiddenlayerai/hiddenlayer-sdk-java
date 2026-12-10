@@ -135,12 +135,6 @@ public final class SessionSearchFilters {
 
     /**
      * @return Filter by project. Takes an object with a single <code>in</code> operator.
-     * <ul>
-     * <li><strong>IDs only:</strong> unlike <code>GET /detection/v2/sessions/detection-count</code>, which also matches
-     * project aliases, this filter matches project IDs exactly.</li>
-     * <li><strong>Scopes a <code>project_name</code> sort:</strong> when both are used, the sort value is drawn only from
-     * the projects listed here, so a session matching on one project is not ordered by another.</li>
-     * </ul>
      */
     @JsonProperty("project_id")
     public Optional<SessionSearchFiltersProjectId> getProjectId() {
@@ -425,12 +419,6 @@ public final class SessionSearchFilters {
 
         /**
          * <p>Filter by project. Takes an object with a single <code>in</code> operator.</p>
-         * <ul>
-         * <li><strong>IDs only:</strong> unlike <code>GET /detection/v2/sessions/detection-count</code>, which also matches
-         * project aliases, this filter matches project IDs exactly.</li>
-         * <li><strong>Scopes a <code>project_name</code> sort:</strong> when both are used, the sort value is drawn only from
-         * the projects listed here, so a session matching on one project is not ordered by another.</li>
-         * </ul>
          */
         @JsonSetter(value = "project_id", nulls = Nulls.SKIP)
         public Builder projectId(Optional<SessionSearchFiltersProjectId> projectId) {
