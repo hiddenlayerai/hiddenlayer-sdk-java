@@ -32,7 +32,6 @@ import com.hiddenlayer.api.resources.evaluations.redteamv2.requests.ListRedTeamV
 import com.hiddenlayer.api.resources.evaluations.redteamv2.requests.NextActionRedTeamV2Request;
 import com.hiddenlayer.api.resources.evaluations.redteamv2.requests.RedTeamTargetResponse;
 import com.hiddenlayer.api.resources.evaluations.redteamv2.requests.StatusRedTeamV2Request;
-import com.hiddenlayer.api.types.ProblemDetailsV2;
 import com.hiddenlayer.api.types.RedTeamCreateRunRequest;
 import com.hiddenlayer.api.types.RedTeamNextAction;
 import com.hiddenlayer.api.types.RedTeamRun;
@@ -331,7 +330,7 @@ public class AsyncRawRedTeamV2Client {
                                 return;
                             case 413:
                                 future.completeExceptionally(new ContentTooLargeError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ProblemDetailsV2.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 422:
@@ -461,7 +460,7 @@ public class AsyncRawRedTeamV2Client {
                                 return;
                             case 413:
                                 future.completeExceptionally(new ContentTooLargeError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ProblemDetailsV2.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 422:

@@ -5,6 +5,7 @@ package com.hiddenlayer.api.resources.governance;
 
 import com.hiddenlayer.api.core.ClientOptions;
 import com.hiddenlayer.api.core.Suppliers;
+import com.hiddenlayer.api.resources.governance.detectionrules.AsyncDetectionRulesClient;
 import com.hiddenlayer.api.resources.governance.evaluations.AsyncEvaluationsClient;
 import com.hiddenlayer.api.resources.governance.licenses.AsyncLicensesClient;
 import com.hiddenlayer.api.resources.governance.policypacks.AsyncPolicyPacksClient;
@@ -21,6 +22,8 @@ public class AsyncGovernanceClient {
 
     protected final Supplier<AsyncRuleSetsClient> ruleSetsClient;
 
+    protected final Supplier<AsyncDetectionRulesClient> detectionRulesClient;
+
     protected final Supplier<AsyncPolicyPacksClient> policyPacksClient;
 
     protected final Supplier<AsyncRulePacksClient> rulePacksClient;
@@ -30,6 +33,7 @@ public class AsyncGovernanceClient {
         this.evaluationsClient = Suppliers.memoize(() -> new AsyncEvaluationsClient(clientOptions));
         this.licensesClient = Suppliers.memoize(() -> new AsyncLicensesClient(clientOptions));
         this.ruleSetsClient = Suppliers.memoize(() -> new AsyncRuleSetsClient(clientOptions));
+        this.detectionRulesClient = Suppliers.memoize(() -> new AsyncDetectionRulesClient(clientOptions));
         this.policyPacksClient = Suppliers.memoize(() -> new AsyncPolicyPacksClient(clientOptions));
         this.rulePacksClient = Suppliers.memoize(() -> new AsyncRulePacksClient(clientOptions));
     }
@@ -44,6 +48,10 @@ public class AsyncGovernanceClient {
 
     public AsyncRuleSetsClient ruleSets() {
         return this.ruleSetsClient.get();
+    }
+
+    public AsyncDetectionRulesClient detectionRules() {
+        return this.detectionRulesClient.get();
     }
 
     public AsyncPolicyPacksClient policyPacks() {

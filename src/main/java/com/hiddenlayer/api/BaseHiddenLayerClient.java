@@ -10,6 +10,7 @@ import com.hiddenlayer.api.resources.assetinventory.AssetInventoryClient;
 import com.hiddenlayer.api.resources.audit.AuditClient;
 import com.hiddenlayer.api.resources.compliance.ComplianceClient;
 import com.hiddenlayer.api.resources.credentials.CredentialsClient;
+import com.hiddenlayer.api.resources.detection.DetectionClient;
 import com.hiddenlayer.api.resources.eularesponses.EulaResponsesClient;
 import com.hiddenlayer.api.resources.evaluations.EvaluationsClient;
 import com.hiddenlayer.api.resources.governance.GovernanceClient;
@@ -22,6 +23,7 @@ import com.hiddenlayer.api.resources.models.ModelsClient;
 import com.hiddenlayer.api.resources.oauth2.Oauth2Client;
 import com.hiddenlayer.api.resources.permissions.PermissionsClient;
 import com.hiddenlayer.api.resources.promptanalyzer.PromptAnalyzerClient;
+import com.hiddenlayer.api.resources.reporting.ReportingClient;
 import com.hiddenlayer.api.resources.roles.RolesClient;
 import com.hiddenlayer.api.resources.runtime.RuntimeClient;
 import com.hiddenlayer.api.resources.scanindices.ScanIndicesClient;
@@ -68,6 +70,8 @@ public class BaseHiddenLayerClient implements AutoCloseable {
 
     protected final Supplier<ComplianceClient> complianceClient;
 
+    protected final Supplier<DetectionClient> detectionClient;
+
     protected final Supplier<EvaluationsClient> evaluationsClient;
 
     protected final Supplier<GovernanceClient> governanceClient;
@@ -79,6 +83,8 @@ public class BaseHiddenLayerClient implements AutoCloseable {
     protected final Supplier<MitreClient> mitreClient;
 
     protected final Supplier<ModelIntelClient> modelIntelClient;
+
+    protected final Supplier<ReportingClient> reportingClient;
 
     protected final Supplier<ScanIndicesClient> scanIndicesClient;
 
@@ -106,12 +112,14 @@ public class BaseHiddenLayerClient implements AutoCloseable {
         this.assetInventoryClient = Suppliers.memoize(() -> new AssetInventoryClient(clientOptions));
         this.auditClient = Suppliers.memoize(() -> new AuditClient(clientOptions));
         this.complianceClient = Suppliers.memoize(() -> new ComplianceClient(clientOptions));
+        this.detectionClient = Suppliers.memoize(() -> new DetectionClient(clientOptions));
         this.evaluationsClient = Suppliers.memoize(() -> new EvaluationsClient(clientOptions));
         this.governanceClient = Suppliers.memoize(() -> new GovernanceClient(clientOptions));
         this.integrationsClient = Suppliers.memoize(() -> new IntegrationsClient(clientOptions));
         this.metricsClient = Suppliers.memoize(() -> new MetricsClient(clientOptions));
         this.mitreClient = Suppliers.memoize(() -> new MitreClient(clientOptions));
         this.modelIntelClient = Suppliers.memoize(() -> new ModelIntelClient(clientOptions));
+        this.reportingClient = Suppliers.memoize(() -> new ReportingClient(clientOptions));
         this.scanIndicesClient = Suppliers.memoize(() -> new ScanIndicesClient(clientOptions));
         this.scansClient = Suppliers.memoize(() -> new ScansClient(clientOptions));
         this.supplyChainClient = Suppliers.memoize(() -> new SupplyChainClient(clientOptions));
@@ -182,6 +190,10 @@ public class BaseHiddenLayerClient implements AutoCloseable {
         return this.complianceClient.get();
     }
 
+    public DetectionClient detection() {
+        return this.detectionClient.get();
+    }
+
     public EvaluationsClient evaluations() {
         return this.evaluationsClient.get();
     }
@@ -204,6 +216,10 @@ public class BaseHiddenLayerClient implements AutoCloseable {
 
     public ModelIntelClient modelIntel() {
         return this.modelIntelClient.get();
+    }
+
+    public ReportingClient reporting() {
+        return this.reportingClient.get();
     }
 
     public ScanIndicesClient scanIndices() {

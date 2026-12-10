@@ -36,8 +36,7 @@ public class AsyncPolicyPacksClient {
     }
 
     /**
-     * [BETA] This endpoint is not GA or Production ready and is subject to changes at any time. Breaking changes may occur.
-     * <p>Returns pack summaries without <code>settings</code> or <code>detection_rules</code>. To read those, get the policy pack by ID.</p>
+     * Returns pack summaries without <code>settings</code> or <code>detection_rules</code>. To read those, get the policy pack by ID.
      */
     public CompletableFuture<SyncPagingIterable<PolicyPackSummary>> list() {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<SyncPagingIterable<PolicyPackSummary>>> rawFuture =
@@ -53,8 +52,7 @@ public class AsyncPolicyPacksClient {
     }
 
     /**
-     * [BETA] This endpoint is not GA or Production ready and is subject to changes at any time. Breaking changes may occur.
-     * <p>Returns pack summaries without <code>settings</code> or <code>detection_rules</code>. To read those, get the policy pack by ID.</p>
+     * Returns pack summaries without <code>settings</code> or <code>detection_rules</code>. To read those, get the policy pack by ID.
      */
     public CompletableFuture<SyncPagingIterable<PolicyPackSummary>> list(RequestOptions requestOptions) {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<SyncPagingIterable<PolicyPackSummary>>> rawFuture =
@@ -70,8 +68,7 @@ public class AsyncPolicyPacksClient {
     }
 
     /**
-     * [BETA] This endpoint is not GA or Production ready and is subject to changes at any time. Breaking changes may occur.
-     * <p>Returns pack summaries without <code>settings</code> or <code>detection_rules</code>. To read those, get the policy pack by ID.</p>
+     * Returns pack summaries without <code>settings</code> or <code>detection_rules</code>. To read those, get the policy pack by ID.
      */
     public CompletableFuture<SyncPagingIterable<PolicyPackSummary>> list(ListPolicyPacksRequest request) {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<SyncPagingIterable<PolicyPackSummary>>> rawFuture =
@@ -87,8 +84,7 @@ public class AsyncPolicyPacksClient {
     }
 
     /**
-     * [BETA] This endpoint is not GA or Production ready and is subject to changes at any time. Breaking changes may occur.
-     * <p>Returns pack summaries without <code>settings</code> or <code>detection_rules</code>. To read those, get the policy pack by ID.</p>
+     * Returns pack summaries without <code>settings</code> or <code>detection_rules</code>. To read those, get the policy pack by ID.
      */
     public CompletableFuture<SyncPagingIterable<PolicyPackSummary>> list(
             ListPolicyPacksRequest request, RequestOptions requestOptions) {
@@ -105,8 +101,7 @@ public class AsyncPolicyPacksClient {
     }
 
     /**
-     * [BETA] This endpoint is not GA or Production ready and is subject to changes at any time. Breaking changes may occur.
-     * <p>Creates a custom policy pack from the rule packs, individual rules, redaction configuration, and settings in the request.</p>
+     * Creates a custom policy pack from the rule packs, individual rules, redaction configuration, and settings in the request.
      */
     public CompletableFuture<PolicyPack> create(PolicyPackWriteRequest request) {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<PolicyPack>> rawFuture = this.rawClient.create(request);
@@ -120,8 +115,7 @@ public class AsyncPolicyPacksClient {
     }
 
     /**
-     * [BETA] This endpoint is not GA or Production ready and is subject to changes at any time. Breaking changes may occur.
-     * <p>Creates a custom policy pack from the rule packs, individual rules, redaction configuration, and settings in the request.</p>
+     * Creates a custom policy pack from the rule packs, individual rules, redaction configuration, and settings in the request.
      */
     public CompletableFuture<PolicyPack> create(PolicyPackWriteRequest request, RequestOptions requestOptions) {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<PolicyPack>> rawFuture =
@@ -136,8 +130,7 @@ public class AsyncPolicyPacksClient {
     }
 
     /**
-     * [BETA] This endpoint is not GA or Production ready and is subject to changes at any time. Breaking changes may occur.
-     * <p>To apply the recommendation, set the returned <code>id</code> as the project's <code>policy_pack_id</code>.</p>
+     * To apply the recommendation, set the returned <code>id</code> as the project's <code>policy_pack_id</code>.
      */
     public CompletableFuture<PolicyPackRecommendation> recommendations(PolicyPackRecommendationRequest request) {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<PolicyPackRecommendation>> rawFuture =
@@ -152,8 +145,7 @@ public class AsyncPolicyPacksClient {
     }
 
     /**
-     * [BETA] This endpoint is not GA or Production ready and is subject to changes at any time. Breaking changes may occur.
-     * <p>To apply the recommendation, set the returned <code>id</code> as the project's <code>policy_pack_id</code>.</p>
+     * To apply the recommendation, set the returned <code>id</code> as the project's <code>policy_pack_id</code>.
      */
     public CompletableFuture<PolicyPackRecommendation> recommendations(
             PolicyPackRecommendationRequest request, RequestOptions requestOptions) {
@@ -168,9 +160,6 @@ public class AsyncPolicyPacksClient {
         return future;
     }
 
-    /**
-     * [BETA] This endpoint is not GA or Production ready and is subject to changes at any time. Breaking changes may occur.
-     */
     public CompletableFuture<PolicyPack> get(String policyPackId) {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<PolicyPack>> rawFuture = this.rawClient.get(policyPackId);
         CompletableFuture<PolicyPack> future = rawFuture.thenApply(response -> response.body());
@@ -182,9 +171,6 @@ public class AsyncPolicyPacksClient {
         return future;
     }
 
-    /**
-     * [BETA] This endpoint is not GA or Production ready and is subject to changes at any time. Breaking changes may occur.
-     */
     public CompletableFuture<PolicyPack> get(String policyPackId, RequestOptions requestOptions) {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<PolicyPack>> rawFuture =
                 this.rawClient.get(policyPackId, requestOptions);
@@ -197,9 +183,6 @@ public class AsyncPolicyPacksClient {
         return future;
     }
 
-    /**
-     * [BETA] This endpoint is not GA or Production ready and is subject to changes at any time. Breaking changes may occur.
-     */
     public CompletableFuture<PolicyPack> get(String policyPackId, GetPolicyPacksRequest request) {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<PolicyPack>> rawFuture =
                 this.rawClient.get(policyPackId, request);
@@ -212,9 +195,6 @@ public class AsyncPolicyPacksClient {
         return future;
     }
 
-    /**
-     * [BETA] This endpoint is not GA or Production ready and is subject to changes at any time. Breaking changes may occur.
-     */
     public CompletableFuture<PolicyPack> get(
             String policyPackId, GetPolicyPacksRequest request, RequestOptions requestOptions) {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<PolicyPack>> rawFuture =
@@ -229,8 +209,7 @@ public class AsyncPolicyPacksClient {
     }
 
     /**
-     * [BETA] This endpoint is not GA or Production ready and is subject to changes at any time. Breaking changes may occur.
-     * <p>Replaces the entire pack, including <code>settings</code>; omitted optional fields are cleared.</p>
+     * Replaces the entire pack, including <code>settings</code>; omitted optional fields are cleared.
      */
     public CompletableFuture<PolicyPack> update(String policyPackId, UpdatePolicyPacksRequest request) {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<PolicyPack>> rawFuture =
@@ -245,8 +224,7 @@ public class AsyncPolicyPacksClient {
     }
 
     /**
-     * [BETA] This endpoint is not GA or Production ready and is subject to changes at any time. Breaking changes may occur.
-     * <p>Replaces the entire pack, including <code>settings</code>; omitted optional fields are cleared.</p>
+     * Replaces the entire pack, including <code>settings</code>; omitted optional fields are cleared.
      */
     public CompletableFuture<PolicyPack> update(
             String policyPackId, UpdatePolicyPacksRequest request, RequestOptions requestOptions) {
@@ -262,9 +240,8 @@ public class AsyncPolicyPacksClient {
     }
 
     /**
-     * [BETA] This endpoint is not GA or Production ready and is subject to changes at any time. Breaking changes may occur.
-     * <p>Projects using the pack are moved to the pack assigned to the tenant's default project. The pack's policy, ruleset, and ruleset settings are also deleted unless another project or pack still references them.
-     * Returns 403 when the pack is HiddenLayer-authored; only custom packs can be deleted.</p>
+     * Projects using the pack are moved to the pack assigned to the tenant's default project. The pack's policy, ruleset, and ruleset settings are also deleted unless another project or pack still references them.
+     * Returns 403 when the pack is HiddenLayer-authored; only custom packs can be deleted.
      */
     public CompletableFuture<Void> delete(String policyPackId) {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> rawFuture = this.rawClient.delete(policyPackId);
@@ -278,9 +255,8 @@ public class AsyncPolicyPacksClient {
     }
 
     /**
-     * [BETA] This endpoint is not GA or Production ready and is subject to changes at any time. Breaking changes may occur.
-     * <p>Projects using the pack are moved to the pack assigned to the tenant's default project. The pack's policy, ruleset, and ruleset settings are also deleted unless another project or pack still references them.
-     * Returns 403 when the pack is HiddenLayer-authored; only custom packs can be deleted.</p>
+     * Projects using the pack are moved to the pack assigned to the tenant's default project. The pack's policy, ruleset, and ruleset settings are also deleted unless another project or pack still references them.
+     * Returns 403 when the pack is HiddenLayer-authored; only custom packs can be deleted.
      */
     public CompletableFuture<Void> delete(String policyPackId, RequestOptions requestOptions) {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> rawFuture =
@@ -295,9 +271,8 @@ public class AsyncPolicyPacksClient {
     }
 
     /**
-     * [BETA] This endpoint is not GA or Production ready and is subject to changes at any time. Breaking changes may occur.
-     * <p>Projects using the pack are moved to the pack assigned to the tenant's default project. The pack's policy, ruleset, and ruleset settings are also deleted unless another project or pack still references them.
-     * Returns 403 when the pack is HiddenLayer-authored; only custom packs can be deleted.</p>
+     * Projects using the pack are moved to the pack assigned to the tenant's default project. The pack's policy, ruleset, and ruleset settings are also deleted unless another project or pack still references them.
+     * Returns 403 when the pack is HiddenLayer-authored; only custom packs can be deleted.
      */
     public CompletableFuture<Void> delete(String policyPackId, DeletePolicyPacksRequest request) {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<Void>> rawFuture =
@@ -312,9 +287,8 @@ public class AsyncPolicyPacksClient {
     }
 
     /**
-     * [BETA] This endpoint is not GA or Production ready and is subject to changes at any time. Breaking changes may occur.
-     * <p>Projects using the pack are moved to the pack assigned to the tenant's default project. The pack's policy, ruleset, and ruleset settings are also deleted unless another project or pack still references them.
-     * Returns 403 when the pack is HiddenLayer-authored; only custom packs can be deleted.</p>
+     * Projects using the pack are moved to the pack assigned to the tenant's default project. The pack's policy, ruleset, and ruleset settings are also deleted unless another project or pack still references them.
+     * Returns 403 when the pack is HiddenLayer-authored; only custom packs can be deleted.
      */
     public CompletableFuture<Void> delete(
             String policyPackId, DeletePolicyPacksRequest request, RequestOptions requestOptions) {

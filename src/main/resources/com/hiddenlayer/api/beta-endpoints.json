@@ -97,34 +97,6 @@
   },
   {
     "method": "GET",
-    "path_pattern": "/governance/v2/policy-packs"
-  },
-  {
-    "method": "POST",
-    "path_pattern": "/governance/v2/policy-packs"
-  },
-  {
-    "method": "POST",
-    "path_pattern": "/governance/v2/policy-packs/recommendations"
-  },
-  {
-    "method": "GET",
-    "path_pattern": "/governance/v2/policy-packs/{policy_pack_id}"
-  },
-  {
-    "method": "PUT",
-    "path_pattern": "/governance/v2/policy-packs/{policy_pack_id}"
-  },
-  {
-    "method": "DELETE",
-    "path_pattern": "/governance/v2/policy-packs/{policy_pack_id}"
-  },
-  {
-    "method": "GET",
-    "path_pattern": "/governance/v2/rule-packs"
-  },
-  {
-    "method": "GET",
     "path_pattern": "/triage/v1/issues"
   },
   {

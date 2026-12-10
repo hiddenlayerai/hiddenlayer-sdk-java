@@ -4,21 +4,20 @@
 package com.hiddenlayer.api.errors;
 
 import com.hiddenlayer.api.core.HiddenLayerApiException;
-import com.hiddenlayer.api.types.ProblemDetailsV2;
 import okhttp3.Response;
 
 public final class ContentTooLargeError extends HiddenLayerApiException {
     /**
      * The body of the response that triggered the exception.
      */
-    private final ProblemDetailsV2 body;
+    private final Object body;
 
-    public ContentTooLargeError(ProblemDetailsV2 body) {
+    public ContentTooLargeError(Object body) {
         super("ContentTooLargeError", 413, body);
         this.body = body;
     }
 
-    public ContentTooLargeError(ProblemDetailsV2 body, Response rawResponse) {
+    public ContentTooLargeError(Object body, Response rawResponse) {
         super("ContentTooLargeError", 413, body, rawResponse);
         this.body = body;
     }
@@ -27,7 +26,7 @@ public final class ContentTooLargeError extends HiddenLayerApiException {
      * @return the body
      */
     @java.lang.Override
-    public ProblemDetailsV2 body() {
+    public Object body() {
         return this.body;
     }
 }
