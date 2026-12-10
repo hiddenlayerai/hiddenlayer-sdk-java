@@ -27,32 +27,28 @@ public class RulePacksClient {
     }
 
     /**
-     * [BETA] This endpoint is not GA or Production ready and is subject to changes at any time. Breaking changes may occur.
-     * <p>Returns the latest version of each rule pack.</p>
+     * Returns the latest version of each rule pack.
      */
     public SyncPagingIterable<RulePack> list() {
         return this.rawClient.list().body();
     }
 
     /**
-     * [BETA] This endpoint is not GA or Production ready and is subject to changes at any time. Breaking changes may occur.
-     * <p>Returns the latest version of each rule pack.</p>
+     * Returns the latest version of each rule pack.
      */
     public SyncPagingIterable<RulePack> list(RequestOptions requestOptions) {
         return this.rawClient.list(requestOptions).body();
     }
 
     /**
-     * [BETA] This endpoint is not GA or Production ready and is subject to changes at any time. Breaking changes may occur.
-     * <p>Returns the latest version of each rule pack.</p>
+     * Returns the latest version of each rule pack.
      */
     public SyncPagingIterable<RulePack> list(ListRulePacksRequest request) {
         return this.rawClient.list(request).body();
     }
 
     /**
-     * [BETA] This endpoint is not GA or Production ready and is subject to changes at any time. Breaking changes may occur.
-     * <p>Returns the latest version of each rule pack.</p>
+     * Returns the latest version of each rule pack.
      */
     public SyncPagingIterable<RulePack> list(ListRulePacksRequest request, RequestOptions requestOptions) {
         return this.rawClient.list(request, requestOptions).body();

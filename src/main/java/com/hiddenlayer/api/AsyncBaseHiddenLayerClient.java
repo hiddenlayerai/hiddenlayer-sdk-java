@@ -10,6 +10,7 @@ import com.hiddenlayer.api.resources.assetinventory.AsyncAssetInventoryClient;
 import com.hiddenlayer.api.resources.audit.AsyncAuditClient;
 import com.hiddenlayer.api.resources.compliance.AsyncComplianceClient;
 import com.hiddenlayer.api.resources.credentials.AsyncCredentialsClient;
+import com.hiddenlayer.api.resources.detection.AsyncDetectionClient;
 import com.hiddenlayer.api.resources.eularesponses.AsyncEulaResponsesClient;
 import com.hiddenlayer.api.resources.evaluations.AsyncEvaluationsClient;
 import com.hiddenlayer.api.resources.governance.AsyncGovernanceClient;
@@ -22,6 +23,7 @@ import com.hiddenlayer.api.resources.models.AsyncModelsClient;
 import com.hiddenlayer.api.resources.oauth2.AsyncOauth2Client;
 import com.hiddenlayer.api.resources.permissions.AsyncPermissionsClient;
 import com.hiddenlayer.api.resources.promptanalyzer.AsyncPromptAnalyzerClient;
+import com.hiddenlayer.api.resources.reporting.AsyncReportingClient;
 import com.hiddenlayer.api.resources.roles.AsyncRolesClient;
 import com.hiddenlayer.api.resources.runtime.AsyncRuntimeClient;
 import com.hiddenlayer.api.resources.scanindices.AsyncScanIndicesClient;
@@ -68,6 +70,8 @@ public class AsyncBaseHiddenLayerClient implements AutoCloseable {
 
     protected final Supplier<AsyncComplianceClient> complianceClient;
 
+    protected final Supplier<AsyncDetectionClient> detectionClient;
+
     protected final Supplier<AsyncEvaluationsClient> evaluationsClient;
 
     protected final Supplier<AsyncGovernanceClient> governanceClient;
@@ -79,6 +83,8 @@ public class AsyncBaseHiddenLayerClient implements AutoCloseable {
     protected final Supplier<AsyncMitreClient> mitreClient;
 
     protected final Supplier<AsyncModelIntelClient> modelIntelClient;
+
+    protected final Supplier<AsyncReportingClient> reportingClient;
 
     protected final Supplier<AsyncScanIndicesClient> scanIndicesClient;
 
@@ -106,12 +112,14 @@ public class AsyncBaseHiddenLayerClient implements AutoCloseable {
         this.assetInventoryClient = Suppliers.memoize(() -> new AsyncAssetInventoryClient(clientOptions));
         this.auditClient = Suppliers.memoize(() -> new AsyncAuditClient(clientOptions));
         this.complianceClient = Suppliers.memoize(() -> new AsyncComplianceClient(clientOptions));
+        this.detectionClient = Suppliers.memoize(() -> new AsyncDetectionClient(clientOptions));
         this.evaluationsClient = Suppliers.memoize(() -> new AsyncEvaluationsClient(clientOptions));
         this.governanceClient = Suppliers.memoize(() -> new AsyncGovernanceClient(clientOptions));
         this.integrationsClient = Suppliers.memoize(() -> new AsyncIntegrationsClient(clientOptions));
         this.metricsClient = Suppliers.memoize(() -> new AsyncMetricsClient(clientOptions));
         this.mitreClient = Suppliers.memoize(() -> new AsyncMitreClient(clientOptions));
         this.modelIntelClient = Suppliers.memoize(() -> new AsyncModelIntelClient(clientOptions));
+        this.reportingClient = Suppliers.memoize(() -> new AsyncReportingClient(clientOptions));
         this.scanIndicesClient = Suppliers.memoize(() -> new AsyncScanIndicesClient(clientOptions));
         this.scansClient = Suppliers.memoize(() -> new AsyncScansClient(clientOptions));
         this.supplyChainClient = Suppliers.memoize(() -> new AsyncSupplyChainClient(clientOptions));
@@ -182,6 +190,10 @@ public class AsyncBaseHiddenLayerClient implements AutoCloseable {
         return this.complianceClient.get();
     }
 
+    public AsyncDetectionClient detection() {
+        return this.detectionClient.get();
+    }
+
     public AsyncEvaluationsClient evaluations() {
         return this.evaluationsClient.get();
     }
@@ -204,6 +216,10 @@ public class AsyncBaseHiddenLayerClient implements AutoCloseable {
 
     public AsyncModelIntelClient modelIntel() {
         return this.modelIntelClient.get();
+    }
+
+    public AsyncReportingClient reporting() {
+        return this.reportingClient.get();
     }
 
     public AsyncScanIndicesClient scanIndices() {

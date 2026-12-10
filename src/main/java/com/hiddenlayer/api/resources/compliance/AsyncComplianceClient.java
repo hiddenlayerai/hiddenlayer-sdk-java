@@ -6,6 +6,7 @@ package com.hiddenlayer.api.resources.compliance;
 import com.hiddenlayer.api.core.ClientOptions;
 import com.hiddenlayer.api.core.Suppliers;
 import com.hiddenlayer.api.resources.compliance.projects.AsyncProjectsClient;
+import com.hiddenlayer.api.resources.compliance.projectsearches.AsyncProjectSearchesClient;
 import com.hiddenlayer.api.resources.compliance.rulesets.AsyncRuleSetsClient;
 import java.util.function.Supplier;
 
@@ -14,16 +15,23 @@ public class AsyncComplianceClient {
 
     protected final Supplier<AsyncProjectsClient> projectsClient;
 
+    protected final Supplier<AsyncProjectSearchesClient> projectSearchesClient;
+
     protected final Supplier<AsyncRuleSetsClient> ruleSetsClient;
 
     public AsyncComplianceClient(ClientOptions clientOptions) {
         this.clientOptions = clientOptions;
         this.projectsClient = Suppliers.memoize(() -> new AsyncProjectsClient(clientOptions));
+        this.projectSearchesClient = Suppliers.memoize(() -> new AsyncProjectSearchesClient(clientOptions));
         this.ruleSetsClient = Suppliers.memoize(() -> new AsyncRuleSetsClient(clientOptions));
     }
 
     public AsyncProjectsClient projects() {
         return this.projectsClient.get();
+    }
+
+    public AsyncProjectSearchesClient projectSearches() {
+        return this.projectSearchesClient.get();
     }
 
     public AsyncRuleSetsClient ruleSets() {

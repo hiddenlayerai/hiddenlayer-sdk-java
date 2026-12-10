@@ -5,6 +5,7 @@ package com.hiddenlayer.api.resources.governance;
 
 import com.hiddenlayer.api.core.ClientOptions;
 import com.hiddenlayer.api.core.Suppliers;
+import com.hiddenlayer.api.resources.governance.detectionrules.DetectionRulesClient;
 import com.hiddenlayer.api.resources.governance.evaluations.EvaluationsClient;
 import com.hiddenlayer.api.resources.governance.licenses.LicensesClient;
 import com.hiddenlayer.api.resources.governance.policypacks.PolicyPacksClient;
@@ -21,6 +22,8 @@ public class GovernanceClient {
 
     protected final Supplier<RuleSetsClient> ruleSetsClient;
 
+    protected final Supplier<DetectionRulesClient> detectionRulesClient;
+
     protected final Supplier<PolicyPacksClient> policyPacksClient;
 
     protected final Supplier<RulePacksClient> rulePacksClient;
@@ -30,6 +33,7 @@ public class GovernanceClient {
         this.evaluationsClient = Suppliers.memoize(() -> new EvaluationsClient(clientOptions));
         this.licensesClient = Suppliers.memoize(() -> new LicensesClient(clientOptions));
         this.ruleSetsClient = Suppliers.memoize(() -> new RuleSetsClient(clientOptions));
+        this.detectionRulesClient = Suppliers.memoize(() -> new DetectionRulesClient(clientOptions));
         this.policyPacksClient = Suppliers.memoize(() -> new PolicyPacksClient(clientOptions));
         this.rulePacksClient = Suppliers.memoize(() -> new RulePacksClient(clientOptions));
     }
@@ -44,6 +48,10 @@ public class GovernanceClient {
 
     public RuleSetsClient ruleSets() {
         return this.ruleSetsClient.get();
+    }
+
+    public DetectionRulesClient detectionRules() {
+        return this.detectionRulesClient.get();
     }
 
     public PolicyPacksClient policyPacks() {

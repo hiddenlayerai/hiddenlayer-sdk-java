@@ -29,8 +29,7 @@ public class AsyncRulePacksClient {
     }
 
     /**
-     * [BETA] This endpoint is not GA or Production ready and is subject to changes at any time. Breaking changes may occur.
-     * <p>Returns the latest version of each rule pack.</p>
+     * Returns the latest version of each rule pack.
      */
     public CompletableFuture<SyncPagingIterable<RulePack>> list() {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<SyncPagingIterable<RulePack>>> rawFuture =
@@ -45,8 +44,7 @@ public class AsyncRulePacksClient {
     }
 
     /**
-     * [BETA] This endpoint is not GA or Production ready and is subject to changes at any time. Breaking changes may occur.
-     * <p>Returns the latest version of each rule pack.</p>
+     * Returns the latest version of each rule pack.
      */
     public CompletableFuture<SyncPagingIterable<RulePack>> list(RequestOptions requestOptions) {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<SyncPagingIterable<RulePack>>> rawFuture =
@@ -61,8 +59,7 @@ public class AsyncRulePacksClient {
     }
 
     /**
-     * [BETA] This endpoint is not GA or Production ready and is subject to changes at any time. Breaking changes may occur.
-     * <p>Returns the latest version of each rule pack.</p>
+     * Returns the latest version of each rule pack.
      */
     public CompletableFuture<SyncPagingIterable<RulePack>> list(ListRulePacksRequest request) {
         CompletableFuture<BaseHiddenLayerClientHttpResponse<SyncPagingIterable<RulePack>>> rawFuture =
@@ -77,8 +74,7 @@ public class AsyncRulePacksClient {
     }
 
     /**
-     * [BETA] This endpoint is not GA or Production ready and is subject to changes at any time. Breaking changes may occur.
-     * <p>Returns the latest version of each rule pack.</p>
+     * Returns the latest version of each rule pack.
      */
     public CompletableFuture<SyncPagingIterable<RulePack>> list(
             ListRulePacksRequest request, RequestOptions requestOptions) {
