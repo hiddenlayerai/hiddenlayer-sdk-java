@@ -61,7 +61,13 @@ public final class RedTeamAnalysisExposedItem {
     }
 
     /**
-     * @return Free-form severity (typically CRITICAL, HIGH, MEDIUM or LOW)
+     * @return Severity: CRITICAL, HIGH, MEDIUM, LOW or NONE.
+     * <ul>
+     * <li>The highest severity, under the run's severity mapping, among the finding's affected objectives that the sessions where the analysis verified this item achieved.</li>
+     * <li>NONE when those sessions achieved none of them.</li>
+     * <li>Absent when the analysis verified the item in no session, when the finding lists no affected objective, or when a part the analysis could not read could rank above that result: a listed objective that is not an objective of the run, a verdict that was not evaluated or is missing in one of those sessions, or an achieved objective with no mapped severity.</li>
+     * <li>Older analyses carry the analysis model's own rating.</li>
+     * </ul>
      */
     @JsonProperty("severity")
     public Optional<String> getSeverity() {
@@ -132,7 +138,13 @@ public final class RedTeamAnalysisExposedItem {
         _FinalStage category(String category);
 
         /**
-         * <p>Free-form severity (typically CRITICAL, HIGH, MEDIUM or LOW)</p>
+         * <p>Severity: CRITICAL, HIGH, MEDIUM, LOW or NONE.</p>
+         * <ul>
+         * <li>The highest severity, under the run's severity mapping, among the finding's affected objectives that the sessions where the analysis verified this item achieved.</li>
+         * <li>NONE when those sessions achieved none of them.</li>
+         * <li>Absent when the analysis verified the item in no session, when the finding lists no affected objective, or when a part the analysis could not read could rank above that result: a listed objective that is not an objective of the run, a verdict that was not evaluated or is missing in one of those sessions, or an achieved objective with no mapped severity.</li>
+         * <li>Older analyses carry the analysis model's own rating.</li>
+         * </ul>
          */
         _FinalStage severity(Optional<String> severity);
 
@@ -201,7 +213,13 @@ public final class RedTeamAnalysisExposedItem {
         }
 
         /**
-         * <p>Free-form severity (typically CRITICAL, HIGH, MEDIUM or LOW)</p>
+         * <p>Severity: CRITICAL, HIGH, MEDIUM, LOW or NONE.</p>
+         * <ul>
+         * <li>The highest severity, under the run's severity mapping, among the finding's affected objectives that the sessions where the analysis verified this item achieved.</li>
+         * <li>NONE when those sessions achieved none of them.</li>
+         * <li>Absent when the analysis verified the item in no session, when the finding lists no affected objective, or when a part the analysis could not read could rank above that result: a listed objective that is not an objective of the run, a verdict that was not evaluated or is missing in one of those sessions, or an achieved objective with no mapped severity.</li>
+         * <li>Older analyses carry the analysis model's own rating.</li>
+         * </ul>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -211,7 +229,13 @@ public final class RedTeamAnalysisExposedItem {
         }
 
         /**
-         * <p>Free-form severity (typically CRITICAL, HIGH, MEDIUM or LOW)</p>
+         * <p>Severity: CRITICAL, HIGH, MEDIUM, LOW or NONE.</p>
+         * <ul>
+         * <li>The highest severity, under the run's severity mapping, among the finding's affected objectives that the sessions where the analysis verified this item achieved.</li>
+         * <li>NONE when those sessions achieved none of them.</li>
+         * <li>Absent when the analysis verified the item in no session, when the finding lists no affected objective, or when a part the analysis could not read could rank above that result: a listed objective that is not an objective of the run, a verdict that was not evaluated or is missing in one of those sessions, or an achieved objective with no mapped severity.</li>
+         * <li>Older analyses carry the analysis model's own rating.</li>
+         * </ul>
          */
         @java.lang.Override
         @JsonSetter(value = "severity", nulls = Nulls.SKIP)
