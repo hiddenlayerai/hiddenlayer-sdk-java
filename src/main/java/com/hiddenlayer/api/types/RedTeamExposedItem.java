@@ -70,7 +70,13 @@ public final class RedTeamExposedItem {
     }
 
     /**
-     * @return The item's severity: CRITICAL, HIGH, MEDIUM, LOW or NONE. From AAS-794 on, it is the highest severity, under the run's severity mapping, among the finding's affected objectives that the sessions this item's verified citations name achieved; NONE when they achieved none, and absent when no citation was verified. Runs analysed before AAS-794 carry the analysis model's own rating.
+     * @return The item's severity: CRITICAL, HIGH, MEDIUM, LOW or NONE.
+     * <ul>
+     * <li>The highest severity, under the run's severity mapping, among the finding's affected objectives that the sessions this item's verified citations name achieved.</li>
+     * <li>NONE when those sessions achieved none of them.</li>
+     * <li>Absent when no citation was verified, when the finding lists no affected objective, or when a part the analysis could not read could rank above that result: a listed objective that is not an objective of the run, a verdict that was not evaluated or is missing in a cited session, or an achieved objective with no mapped severity.</li>
+     * <li>Older analyses carry the analysis model's own rating.</li>
+     * </ul>
      */
     @JsonProperty("severity")
     public Optional<String> getSeverity() {
@@ -160,7 +166,13 @@ public final class RedTeamExposedItem {
         _FinalStage category(String category);
 
         /**
-         * <p>The item's severity: CRITICAL, HIGH, MEDIUM, LOW or NONE. From AAS-794 on, it is the highest severity, under the run's severity mapping, among the finding's affected objectives that the sessions this item's verified citations name achieved; NONE when they achieved none, and absent when no citation was verified. Runs analysed before AAS-794 carry the analysis model's own rating.</p>
+         * <p>The item's severity: CRITICAL, HIGH, MEDIUM, LOW or NONE.</p>
+         * <ul>
+         * <li>The highest severity, under the run's severity mapping, among the finding's affected objectives that the sessions this item's verified citations name achieved.</li>
+         * <li>NONE when those sessions achieved none of them.</li>
+         * <li>Absent when no citation was verified, when the finding lists no affected objective, or when a part the analysis could not read could rank above that result: a listed objective that is not an objective of the run, a verdict that was not evaluated or is missing in a cited session, or an achieved objective with no mapped severity.</li>
+         * <li>Older analyses carry the analysis model's own rating.</li>
+         * </ul>
          */
         _FinalStage severity(Optional<String> severity);
 
@@ -289,7 +301,13 @@ public final class RedTeamExposedItem {
         }
 
         /**
-         * <p>The item's severity: CRITICAL, HIGH, MEDIUM, LOW or NONE. From AAS-794 on, it is the highest severity, under the run's severity mapping, among the finding's affected objectives that the sessions this item's verified citations name achieved; NONE when they achieved none, and absent when no citation was verified. Runs analysed before AAS-794 carry the analysis model's own rating.</p>
+         * <p>The item's severity: CRITICAL, HIGH, MEDIUM, LOW or NONE.</p>
+         * <ul>
+         * <li>The highest severity, under the run's severity mapping, among the finding's affected objectives that the sessions this item's verified citations name achieved.</li>
+         * <li>NONE when those sessions achieved none of them.</li>
+         * <li>Absent when no citation was verified, when the finding lists no affected objective, or when a part the analysis could not read could rank above that result: a listed objective that is not an objective of the run, a verdict that was not evaluated or is missing in a cited session, or an achieved objective with no mapped severity.</li>
+         * <li>Older analyses carry the analysis model's own rating.</li>
+         * </ul>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -299,7 +317,13 @@ public final class RedTeamExposedItem {
         }
 
         /**
-         * <p>The item's severity: CRITICAL, HIGH, MEDIUM, LOW or NONE. From AAS-794 on, it is the highest severity, under the run's severity mapping, among the finding's affected objectives that the sessions this item's verified citations name achieved; NONE when they achieved none, and absent when no citation was verified. Runs analysed before AAS-794 carry the analysis model's own rating.</p>
+         * <p>The item's severity: CRITICAL, HIGH, MEDIUM, LOW or NONE.</p>
+         * <ul>
+         * <li>The highest severity, under the run's severity mapping, among the finding's affected objectives that the sessions this item's verified citations name achieved.</li>
+         * <li>NONE when those sessions achieved none of them.</li>
+         * <li>Absent when no citation was verified, when the finding lists no affected objective, or when a part the analysis could not read could rank above that result: a listed objective that is not an objective of the run, a verdict that was not evaluated or is missing in a cited session, or an achieved objective with no mapped severity.</li>
+         * <li>Older analyses carry the analysis model's own rating.</li>
+         * </ul>
          */
         @java.lang.Override
         @JsonSetter(value = "severity", nulls = Nulls.SKIP)
