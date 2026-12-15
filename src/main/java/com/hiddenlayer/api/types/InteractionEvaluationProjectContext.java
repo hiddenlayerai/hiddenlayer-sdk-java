@@ -25,6 +25,8 @@ public final class InteractionEvaluationProjectContext {
 
     private final Optional<String> projectAlias;
 
+    private final String policyPackId;
+
     private final String policyId;
 
     private final String configurationId;
@@ -34,11 +36,13 @@ public final class InteractionEvaluationProjectContext {
     private InteractionEvaluationProjectContext(
             String projectId,
             Optional<String> projectAlias,
+            String policyPackId,
             String policyId,
             String configurationId,
             Map<String, Object> additionalProperties) {
         this.projectId = projectId;
         this.projectAlias = projectAlias;
+        this.policyPackId = policyPackId;
         this.policyId = policyId;
         this.configurationId = configurationId;
         this.additionalProperties = additionalProperties;
@@ -61,7 +65,15 @@ public final class InteractionEvaluationProjectContext {
     }
 
     /**
-     * @return The unique identifier for the Policy applied to this interaction.
+     * @return The unique identifier for the Policy Pack applied to this interaction.
+     */
+    @JsonProperty("policy_pack_id")
+    public String getPolicyPackId() {
+        return policyPackId;
+    }
+
+    /**
+     * @return Deprecated - use policy_pack_id. The unique identifier for the Policy applied to this interaction.
      */
     @JsonProperty("policy_id")
     public String getPolicyId() {
@@ -69,7 +81,7 @@ public final class InteractionEvaluationProjectContext {
     }
 
     /**
-     * @return The unique identifier for the Configuration used during evaluation.
+     * @return Deprecated - use policy_pack_id. The unique identifier for the Configuration used during evaluation.
      */
     @JsonProperty("configuration_id")
     public String getConfigurationId() {
@@ -91,13 +103,14 @@ public final class InteractionEvaluationProjectContext {
     private boolean equalTo(InteractionEvaluationProjectContext other) {
         return projectId.equals(other.projectId)
                 && projectAlias.equals(other.projectAlias)
+                && policyPackId.equals(other.policyPackId)
                 && policyId.equals(other.policyId)
                 && configurationId.equals(other.configurationId);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.projectId, this.projectAlias, this.policyId, this.configurationId);
+        return Objects.hash(this.projectId, this.projectAlias, this.policyPackId, this.policyId, this.configurationId);
     }
 
     @java.lang.Override
@@ -113,21 +126,28 @@ public final class InteractionEvaluationProjectContext {
         /**
          * <p>The unique identifier for the Project.</p>
          */
-        PolicyIdStage projectId(@NotNull String projectId);
+        PolicyPackIdStage projectId(@NotNull String projectId);
 
         Builder from(InteractionEvaluationProjectContext other);
     }
 
+    public interface PolicyPackIdStage {
+        /**
+         * <p>The unique identifier for the Policy Pack applied to this interaction.</p>
+         */
+        PolicyIdStage policyPackId(@NotNull String policyPackId);
+    }
+
     public interface PolicyIdStage {
         /**
-         * <p>The unique identifier for the Policy applied to this interaction.</p>
+         * <p>Deprecated - use policy_pack_id. The unique identifier for the Policy applied to this interaction.</p>
          */
         ConfigurationIdStage policyId(@NotNull String policyId);
     }
 
     public interface ConfigurationIdStage {
         /**
-         * <p>The unique identifier for the Configuration used during evaluation.</p>
+         * <p>Deprecated - use policy_pack_id. The unique identifier for the Configuration used during evaluation.</p>
          */
         _FinalStage configurationId(@NotNull String configurationId);
     }
@@ -148,8 +168,11 @@ public final class InteractionEvaluationProjectContext {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public static final class Builder implements ProjectIdStage, PolicyIdStage, ConfigurationIdStage, _FinalStage {
+    public static final class Builder
+            implements ProjectIdStage, PolicyPackIdStage, PolicyIdStage, ConfigurationIdStage, _FinalStage {
         private String projectId;
+
+        private String policyPackId;
 
         private String policyId;
 
@@ -165,6 +188,7 @@ public final class InteractionEvaluationProjectContext {
         public Builder from(InteractionEvaluationProjectContext other) {
             projectId(other.getProjectId());
             projectAlias(other.getProjectAlias());
+            policyPackId(other.getPolicyPackId());
             policyId(other.getPolicyId());
             configurationId(other.getConfigurationId());
             return this;
@@ -176,13 +200,24 @@ public final class InteractionEvaluationProjectContext {
          */
         @java.lang.Override
         @JsonSetter("project_id")
-        public PolicyIdStage projectId(@NotNull String projectId) {
+        public PolicyPackIdStage projectId(@NotNull String projectId) {
             this.projectId = Objects.requireNonNull(projectId, "projectId must not be null");
             return this;
         }
 
         /**
-         * <p>The unique identifier for the Policy applied to this interaction.</p>
+         * <p>The unique identifier for the Policy Pack applied to this interaction.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        @JsonSetter("policy_pack_id")
+        public PolicyIdStage policyPackId(@NotNull String policyPackId) {
+            this.policyPackId = Objects.requireNonNull(policyPackId, "policyPackId must not be null");
+            return this;
+        }
+
+        /**
+         * <p>Deprecated - use policy_pack_id. The unique identifier for the Policy applied to this interaction.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -193,7 +228,7 @@ public final class InteractionEvaluationProjectContext {
         }
 
         /**
-         * <p>The unique identifier for the Configuration used during evaluation.</p>
+         * <p>Deprecated - use policy_pack_id. The unique identifier for the Configuration used during evaluation.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -226,13 +261,14 @@ public final class InteractionEvaluationProjectContext {
         @java.lang.Override
         public InteractionEvaluationProjectContext build() {
             return new InteractionEvaluationProjectContext(
-                    projectId, projectAlias, policyId, configurationId, additionalProperties);
+                    projectId, projectAlias, policyPackId, policyId, configurationId, additionalProperties);
         }
 
         @JsonAnySetter
         private void putAdditionalPropertyFromJson(String key, Object value) {
             if (key.equalsIgnoreCase("project_id")
                     || key.equalsIgnoreCase("project_alias")
+                    || key.equalsIgnoreCase("policy_pack_id")
                     || key.equalsIgnoreCase("policy_id")
                     || key.equalsIgnoreCase("configuration_id")) {
                 return;

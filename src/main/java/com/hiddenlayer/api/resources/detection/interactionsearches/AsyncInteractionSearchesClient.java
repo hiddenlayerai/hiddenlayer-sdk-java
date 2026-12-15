@@ -42,7 +42,7 @@ public class AsyncInteractionSearchesClient {
      * <ul>
      * <li><code>metadata.session_id</code>, <code>metadata.model</code>, <code>metadata.provider</code>, <code>metadata.requester_id</code></li>
      * <li><code>message.message_id</code>, <code>message.role</code></li>
-     * <li><code>message.evaluation.action</code>, <code>message.evaluation.policy_id</code></li>
+     * <li><code>message.evaluation.action</code>, <code>message.evaluation.policy_id</code> (deprecated)</li>
      * <li><code>message.timestamp.value</code>, <code>message.timestamp.origin</code></li>
      * </ul>
      */
@@ -73,7 +73,7 @@ public class AsyncInteractionSearchesClient {
      * <ul>
      * <li><code>metadata.session_id</code>, <code>metadata.model</code>, <code>metadata.provider</code>, <code>metadata.requester_id</code></li>
      * <li><code>message.message_id</code>, <code>message.role</code></li>
-     * <li><code>message.evaluation.action</code>, <code>message.evaluation.policy_id</code></li>
+     * <li><code>message.evaluation.action</code>, <code>message.evaluation.policy_id</code> (deprecated)</li>
      * <li><code>message.timestamp.value</code>, <code>message.timestamp.origin</code></li>
      * </ul>
      */
@@ -104,7 +104,7 @@ public class AsyncInteractionSearchesClient {
      * <ul>
      * <li><code>metadata.session_id</code>, <code>metadata.model</code>, <code>metadata.provider</code>, <code>metadata.requester_id</code></li>
      * <li><code>message.message_id</code>, <code>message.role</code></li>
-     * <li><code>message.evaluation.action</code>, <code>message.evaluation.policy_id</code></li>
+     * <li><code>message.evaluation.action</code>, <code>message.evaluation.policy_id</code> (deprecated)</li>
      * <li><code>message.timestamp.value</code>, <code>message.timestamp.origin</code></li>
      * </ul>
      */
@@ -135,7 +135,7 @@ public class AsyncInteractionSearchesClient {
      * <ul>
      * <li><code>metadata.session_id</code>, <code>metadata.model</code>, <code>metadata.provider</code>, <code>metadata.requester_id</code></li>
      * <li><code>message.message_id</code>, <code>message.role</code></li>
-     * <li><code>message.evaluation.action</code>, <code>message.evaluation.policy_id</code></li>
+     * <li><code>message.evaluation.action</code>, <code>message.evaluation.policy_id</code> (deprecated)</li>
      * <li><code>message.timestamp.value</code>, <code>message.timestamp.origin</code></li>
      * </ul>
      */

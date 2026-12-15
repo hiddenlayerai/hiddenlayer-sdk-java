@@ -34,7 +34,7 @@ public final class SessionPolicy {
     }
 
     /**
-     * @return The identifier of the policy that was applied.
+     * @return Deprecated - Policy Packs replace Policies. The identifier of the policy that was applied.
      */
     @JsonProperty("policy_id")
     public String getPolicyId() {
@@ -80,7 +80,7 @@ public final class SessionPolicy {
 
     public interface PolicyIdStage {
         /**
-         * <p>The identifier of the policy that was applied.</p>
+         * <p>Deprecated - Policy Packs replace Policies. The identifier of the policy that was applied.</p>
          */
         _FinalStage policyId(@NotNull String policyId);
 
@@ -120,7 +120,7 @@ public final class SessionPolicy {
         }
 
         /**
-         * <p>The identifier of the policy that was applied.</p>
+         * <p>Deprecated - Policy Packs replace Policies. The identifier of the policy that was applied.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override

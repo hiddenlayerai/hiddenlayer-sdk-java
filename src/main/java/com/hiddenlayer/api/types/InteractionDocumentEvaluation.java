@@ -89,7 +89,7 @@ public final class InteractionDocumentEvaluation {
     }
 
     /**
-     * @return Identifier of the policy that was applied.
+     * @return Deprecated - Policy Packs replace Policies. Identifier of the policy that was applied.
      */
     @JsonProperty("policy_id")
     public Optional<String> getPolicyId() {
@@ -243,7 +243,7 @@ public final class InteractionDocumentEvaluation {
         }
 
         /**
-         * <p>Identifier of the policy that was applied.</p>
+         * <p>Deprecated - Policy Packs replace Policies. Identifier of the policy that was applied.</p>
          */
         @JsonSetter(value = "policy_id", nulls = Nulls.SKIP)
         public Builder policyId(Optional<String> policyId) {
