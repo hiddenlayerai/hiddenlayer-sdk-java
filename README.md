@@ -147,7 +147,7 @@ A non-success status code throws a `HiddenLayerApiException`, or the subclass th
 import com.hiddenlayer.api.core.HiddenLayerApiException;
 
 try {
-    client.scans().results().retrieveSummary(scanId);
+    client.scans().results().retrieveSummary("00000000-0000-0000-0000-000000000000"); // no such scan
 } catch (HiddenLayerApiException e) {
     System.out.println(e.statusCode() + " " + e.body());
 }
