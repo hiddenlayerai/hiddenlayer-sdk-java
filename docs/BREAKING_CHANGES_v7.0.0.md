@@ -1,6 +1,6 @@
 # Breaking API Changes: v6.x → v7.0.0
 
-v7.0.0 follows changes to the API specification. The client, the scanners and every method keep their names and their places on the client. What changes: the two enum types of a Runtime evaluation's outcome are replaced, triage uses the same threat level type, the compliance project, rule set and rule set settings methods take and return other types, a policy pack's settings have another type, and the scan upload request's builder starts with another field. v7.0.0 also adds new APIs.
+v7.0.0 follows changes to the API specification. The client, the scanners and every method keep their names and their places on the client. What changes: the two enum types of a Runtime evaluation's outcome are replaced, triage uses the same threat level type, the compliance project, rule set and rule set settings methods take and return other types, a policy pack's settings have another type, and the scan upload request's builder starts with another field. `BLOCK` handling changes too: see [Runtime evaluation](#runtime-evaluation). v7.0.0 also adds new APIs.
 
 ## Contents
 
@@ -91,7 +91,7 @@ GetProjectItem project = client.compliance().projects().get(projectId);
 String alias = project.getProjectAlias();
 ```
 
-`projects().delete(...)` returns a `Map<String, Object>` where it returned nothing, and on the asynchronous client a `CompletableFuture<Map<String, Object>>` where it returned a `CompletableFuture<Void>`. The rule set and settings methods below that returned nothing change the same way.
+`projects().delete(...)` returns a `Map<String, Object>` where it returned nothing, and on the asynchronous client a `CompletableFuture<Map<String, Object>>` where it returned a `CompletableFuture<Void>`. The rule set and settings methods below that returned nothing now return the types in their tables, and on the asynchronous client a `CompletableFuture` of them.
 
 `CreateProjectsRequest` and `UpdateProjectsRequest` no longer take `tags` or `assets`, and `riskLevel` takes a `ProjectRiskLevel`, with the members `LOW`, `MEDIUM` and `HIGH`, where it took the union `ProjectDetailsRiskLevel`. Their builders gain `isDefault`, and `createdBy` and `modifiedBy` no longer take a `Nullable`. The builders are not staged, so no field has to come first.
 
@@ -156,6 +156,8 @@ On `GetRuleSetItem`, which `get` and `list` return, `getTags()` returns a `Map<S
 | `delete` | nothing | `Map<String, Object>` |
 
 `UpdateSettingsRequest` sends `If-Unmodified-Since` in place of `If-Match`: `ifMatch(...)`, which took an entity tag, is replaced by `ifUnmodifiedSince(...)`, which takes an HTTP date. `GetSettingsRequest` gains `ifNoneMatch(...)`.
+
+`settings().update(...)` throws a `ConflictError` on a 409, which the 7.0.0 documentation returns when `If-Unmodified-Since` isn't the settings' last modification time, where it threw a `PreconditionFailedError` on a 412: a `catch (PreconditionFailedError e)` still compiles but no longer catches anything. `ruleSets().delete(...)` throws a `ConflictError` on a 409, when a project uses the rule set, and no longer a `NotFoundError` on a 404: the documentation says a rule set ID that doesn't exist returns 200. `ruleSets().create(...)` no longer throws an `UnprocessableEntityError`: a 422 comes as a `HiddenLayerApiException`.
 
 ```java
 // v6.x
@@ -253,6 +255,7 @@ v7.0.0 adds `client.detection()` (interactions, saved queries, interaction and s
 - [ ] Pass a `RuleSetRequest` to `ruleSets().create(...)` and `update(...)`, and read a `RuleSetId` from them.
 - [ ] Read `getTags()` and `getSettings()` on `GetRuleSetItem` without an `Optional`, and remove `q` from `ListRuleSetsRequest`.
 - [ ] Read an `UpsertRuleSetSettingsResult` from `settings().create(...)`, replace `ifMatch` with `ifUnmodifiedSince`, and pass a `SettingsOverlay` to `overlay`.
+- [ ] Catch `ConflictError` from `settings().update(...)` in place of `PreconditionFailedError`, and from `ruleSets().delete(...)` in place of `NotFoundError`. Catch a 422 from `ruleSets().create(...)` as a `HiddenLayerApiException`.
 - [ ] Replace `SettingsDetailsWithSchema` with `SettingsDetails` where you read a policy pack's settings.
 - [ ] Set `requestingEntity` first on `MultiFileUploadRequestV3.builder()`.
 - [ ] On the asynchronous client, replace `CompletableFuture<Void>` with the new result types for the project, rule set and settings `delete` methods and the rule set and settings `update` methods.

@@ -53,7 +53,7 @@ for (ScanDetectionV3 detection : file.getDetections()) {
 }
 ```
 
-`ScanDetectionV3.builder()` no longer requires `risk`, `likelihood`, `impact`, `cwe` and `cweHref`: after `detectionId`, `ruleId`, `category`, `description` and `severity`, they are optional.
+`ScanDetectionV3.builder()` no longer requires `risk`, `likelihood`, `impact`, `cwe` and `cweHref`: after `detectionId`, `ruleId`, `category`, `description` and `severity`, they are optional. It no longer has `addOwasp(...)`, `addAllOwasp(...)`, `addCve(...)` or `addAllCve(...)`: pass the whole list to `owasp(...)` or `cve(...)`.
 
 ## File result end time
 
@@ -99,4 +99,4 @@ The builder stage is renamed too: `modelScanSeverity(...)` is `modelScannerSever
 - [ ] Unwrap the `Optional` from `getRisk()`, `getLikelihood()`, `getImpact()`, `getOwasp()`, `getCve()`, `getCwe()` and `getCweHref()` on `ScanDetectionV3`.
 - [ ] Unwrap the `Optional` from `getEndTime()` on file results.
 - [ ] Rename `getModelScanSeverity()` to `getModelScannerSeverity()` and `ModelCardV4ModelScanSeverity` to `ModelCardV4ModelScannerSeverity`, and replace `NOT_AVAILABLE` with `NO_SEVERITY`.
-- [ ] In code that builds these types, such as tests, set the fields that are now optional after the required ones, and rename `modelScanSeverity(...)`.
+- [ ] In code that builds these types, such as tests, set the fields that are now optional after the required ones, replace `addOwasp(...)` and `addCve(...)` with `owasp(...)` and `cve(...)`, and rename `modelScanSeverity(...)`.

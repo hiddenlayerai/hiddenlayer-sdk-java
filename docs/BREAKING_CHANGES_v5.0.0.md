@@ -44,7 +44,9 @@ The v4.x code keeps working: a default listed again is matched once.
 
 ## Where a pattern matches
 
-v4.x matched each pattern against the whole path of a file as the folder walk gave it, starting with the folder's path as you passed it, such as `models/weights/model.bin` for the folder `models`. In v5.0.0 a pattern matches only inside the folder:
+v4.x matched each pattern against the whole path of a file as the folder walk gave it, starting with the folder's path as you passed it, such as `models/weights/model.bin` for the folder `models`. On Windows that path used `\`, so a pattern with a `/` matched no file, and `*` and `?` also matched across folders: there `*.txt` left out `.txt` files at any depth, and `.git` contents were uploaded. The rest of this guide gives the v4.x behavior on macOS and Linux.
+
+In v5.0.0 a pattern matches only inside the folder:
 
 - A pattern without a `/`, such as `*.safetensors`, matches a file's name wherever the file is in the folder. In v4.x it matched no file, so an allowlist of such patterns left nothing to scan, and the scan threw `IllegalArgumentException: No files found to scan in directory`.
 - A pattern with a `/`, such as `weights/*.bin`, matches the file's path inside the folder: `models/weights/model.bin` is `weights/model.bin`.
