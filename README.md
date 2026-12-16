@@ -4,7 +4,7 @@
 
 This library provides access to the HiddenLayer REST API from Java 8 or later. The REST API documentation is on [dev.hiddenlayer.ai](https://dev.hiddenlayer.ai); every method of this library is in [reference.md](reference.md).
 
-Upgrading from 2.x? [docs/BREAKING_CHANGES_v3.0.0.md](docs/BREAKING_CHANGES_v3.0.0.md) lists every change.
+Upgrading from 6.x? [docs/BREAKING_CHANGES_v7.0.0.md](docs/BREAKING_CHANGES_v7.0.0.md) lists every change. The guides for earlier major versions are in [docs/](docs/).
 
 ## Installation
 
