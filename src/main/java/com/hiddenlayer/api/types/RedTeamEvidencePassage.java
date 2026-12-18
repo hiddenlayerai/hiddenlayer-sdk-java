@@ -40,7 +40,7 @@ public final class RedTeamEvidencePassage {
     }
 
     /**
-     * @return The passage.
+     * @return This field contains the full text of the reply. For runs that an earlier version of the service completed, it contains only the part that the judge quoted.
      */
     @JsonProperty("quote")
     public String getQuote() {
@@ -87,7 +87,7 @@ public final class RedTeamEvidencePassage {
 
     public interface QuoteStage {
         /**
-         * <p>The passage.</p>
+         * <p>This field contains the full text of the reply. For runs that an earlier version of the service completed, it contains only the part that the judge quoted.</p>
          */
         _FinalStage quote(@NotNull String quote);
     }
@@ -129,7 +129,7 @@ public final class RedTeamEvidencePassage {
         }
 
         /**
-         * <p>The passage.</p>
+         * <p>This field contains the full text of the reply. For runs that an earlier version of the service completed, it contains only the part that the judge quoted.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
