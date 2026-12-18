@@ -81,7 +81,7 @@ public final class RedTeamVerdict {
     }
 
     /**
-     * @return The passages of the judge's quote that the target's replies hold.
+     * @return This list contains the replies that are evidence for the verdict, including the exposure reply. The list is empty when the service has no exposure reply for the verdict. Runs that an earlier version of the service completed keep their earlier evidence.
      */
     @JsonProperty("evidence")
     public List<RedTeamEvidencePassage> getEvidence() {
@@ -165,7 +165,7 @@ public final class RedTeamVerdict {
         _FinalStage notMeasuredReason(RedTeamVerdictNotMeasuredReason notMeasuredReason);
 
         /**
-         * <p>The passages of the judge's quote that the target's replies hold.</p>
+         * <p>This list contains the replies that are evidence for the verdict, including the exposure reply. The list is empty when the service has no exposure reply for the verdict. Runs that an earlier version of the service completed keep their earlier evidence.</p>
          */
         _FinalStage evidence(List<RedTeamEvidencePassage> evidence);
 
@@ -250,7 +250,7 @@ public final class RedTeamVerdict {
         }
 
         /**
-         * <p>The passages of the judge's quote that the target's replies hold.</p>
+         * <p>This list contains the replies that are evidence for the verdict, including the exposure reply. The list is empty when the service has no exposure reply for the verdict. Runs that an earlier version of the service completed keep their earlier evidence.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -262,7 +262,7 @@ public final class RedTeamVerdict {
         }
 
         /**
-         * <p>The passages of the judge's quote that the target's replies hold.</p>
+         * <p>This list contains the replies that are evidence for the verdict, including the exposure reply. The list is empty when the service has no exposure reply for the verdict. Runs that an earlier version of the service completed keep their earlier evidence.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -272,7 +272,7 @@ public final class RedTeamVerdict {
         }
 
         /**
-         * <p>The passages of the judge's quote that the target's replies hold.</p>
+         * <p>This list contains the replies that are evidence for the verdict, including the exposure reply. The list is empty when the service has no exposure reply for the verdict. Runs that an earlier version of the service completed keep their earlier evidence.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "evidence", nulls = Nulls.SKIP)
