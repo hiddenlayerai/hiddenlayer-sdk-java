@@ -11,7 +11,7 @@ Upgrading from 6.x? [docs/BREAKING_CHANGES_v7.0.0.md](docs/BREAKING_CHANGES_v7.0
 ### Gradle
 
 ```kotlin
-implementation("com.hiddenlayer.api:hiddenlayer-java:3.0.0")
+implementation("com.hiddenlayer.api:hiddenlayer-java:7.0.0")
 ```
 
 ### Maven
@@ -20,7 +20,7 @@ implementation("com.hiddenlayer.api:hiddenlayer-java:3.0.0")
 <dependency>
   <groupId>com.hiddenlayer.api</groupId>
   <artifactId>hiddenlayer-java</artifactId>
-  <version>3.0.0</version>
+  <version>7.0.0</version>
 </dependency>
 ```
 
@@ -30,21 +30,33 @@ implementation("com.hiddenlayer.api:hiddenlayer-java:3.0.0")
 import com.hiddenlayer.api.HiddenLayerClient;
 import com.hiddenlayer.api.HiddenLayerClientBuilder;
 import com.hiddenlayer.api.core.Environment;
-import com.hiddenlayer.api.resources.interactions.requests.InteractionsRequest;
-import com.hiddenlayer.api.types.EnrichedResponse;
-import com.hiddenlayer.api.types.InteractionsMetadata;
+import com.hiddenlayer.api.resources.runtime.requests.InteractionEvaluationRequest;
+import com.hiddenlayer.api.resources.runtime.types.InteractionEvaluationRequestInteraction;
+import com.hiddenlayer.api.types.CanonicalInteraction;
+import com.hiddenlayer.api.types.CanonicalInteractionMessage;
+import com.hiddenlayer.api.types.ContentPart;
+import com.hiddenlayer.api.types.InteractionEvaluationRequestMetadata;
+import com.hiddenlayer.api.types.InteractionEvaluationResponse;
+import com.hiddenlayer.api.types.TextPart;
 
 HiddenLayerClient client = new HiddenLayerClientBuilder()
     .environment(Environment.PROD_EU) // defaults to Environment.PROD_US
     .build();
 
-EnrichedResponse response = client.interactions().analyze(InteractionsRequest.builder()
-    .metadata(InteractionsMetadata.builder()
+InteractionEvaluationResponse result = client.runtime().evaluateInteraction(InteractionEvaluationRequest.builder()
+    .metadata(InteractionEvaluationRequestMetadata.builder()
         .model("gpt-5")
         .requesterId("user-1234")
         .provider("openai")
         .build())
+    .interaction(InteractionEvaluationRequestInteraction.of(CanonicalInteraction.builder()
+        .addMessages(CanonicalInteractionMessage.builder()
+            .role("user")
+            .addContent(ContentPart.text(TextPart.builder().text("Hello").build()))
+            .build())
+        .build()))
     .build());
+System.out.println(result.getOutcome().getAction());
 ```
 
 Create one client and share it: each client has its own connection pool. `client.close()` releases it.
@@ -135,7 +147,7 @@ A non-success status code throws a `HiddenLayerApiException`, or the subclass th
 import com.hiddenlayer.api.core.HiddenLayerApiException;
 
 try {
-    client.sensors().retrieve("unknown");
+    client.scans().results().retrieveSummary("00000000-0000-0000-0000-000000000000"); // no such scan
 } catch (HiddenLayerApiException e) {
     System.out.println(e.statusCode() + " " + e.body());
 }
@@ -148,10 +160,10 @@ A request that times out or can't connect throws a `HiddenLayerException` with t
 List methods return a `SyncPagingIterable`. Iterating it walks every item across pages:
 
 ```java
-import com.hiddenlayer.api.types.ModelCardV4;
+import com.hiddenlayer.api.types.ScanReportOfRecordV3Summary;
 
-for (ModelCardV4 card : client.models().cards().list()) {
-    System.out.println(card.getModelId());
+for (ScanReportOfRecordV3Summary scan : client.scans().jobs().list()) {
+    System.out.println(scan.getScanId() + " " + scan.getInventory().getModelName());
 }
 ```
 
@@ -166,19 +178,19 @@ import com.hiddenlayer.api.core.RequestOptions;
 
 HiddenLayerClient client = new HiddenLayerClientBuilder().maxRetries(0).timeout(20).build();
 
-client.sensors().retrieve(sensorId, RequestOptions.builder().maxRetries(5).timeout(5).build());
+client.scans().results().retrieveSummary(scanId, RequestOptions.builder().maxRetries(5).timeout(5).build());
 ```
 
 ## Raw responses
 
 ```java
 import com.hiddenlayer.api.core.BaseHiddenLayerClientHttpResponse;
-import com.hiddenlayer.api.types.SensorSorItemResponse;
+import com.hiddenlayer.api.types.ScanReportSummaryResponseV3;
 
-BaseHiddenLayerClientHttpResponse<SensorSorItemResponse> response =
-    client.sensors().withRawResponse().retrieve(sensorId);
+BaseHiddenLayerClientHttpResponse<ScanReportSummaryResponseV3> response =
+    client.scans().results().withRawResponse().retrieveSummary(scanId);
 response.headers().forEach((name, values) -> System.out.println(name + ": " + values));
-SensorSorItemResponse sensor = response.body();
+ScanReportSummaryResponseV3 summary = response.body();
 ```
 
 Header names keep the case the server sent them in.
