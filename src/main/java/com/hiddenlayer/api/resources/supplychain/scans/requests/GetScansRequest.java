@@ -43,7 +43,7 @@ public final class GetScansRequest {
     }
 
     /**
-     * @return With true, returns the AIBOM that keeps threat types and rates advisories with their own severity, or the usual AIBOM for a scan saved without one. Without it, the AIBOM leaves threat types out and rates advisories <code>info</code>, as it did before threat types. Ignored when threat types are disabled. Any value other than true or false returns 400.
+     * @return With true, returns the AIBOM that keeps threat types and rates advisories with their own severity, or the usual AIBOM for a scan saved without one. Without it, the AIBOM leaves threat types out and rates advisories <code>info</code>, as it did before threat types. Applies to both the CycloneDX and the SPDX AIBOM. Ignored when threat types are disabled. Any value other than true or false returns 400.
      */
     @JsonProperty("include_threat_types")
     public Optional<Boolean> getIncludeThreatTypes() {
@@ -106,7 +106,7 @@ public final class GetScansRequest {
         }
 
         /**
-         * <p>With true, returns the AIBOM that keeps threat types and rates advisories with their own severity, or the usual AIBOM for a scan saved without one. Without it, the AIBOM leaves threat types out and rates advisories <code>info</code>, as it did before threat types. Ignored when threat types are disabled. Any value other than true or false returns 400.</p>
+         * <p>With true, returns the AIBOM that keeps threat types and rates advisories with their own severity, or the usual AIBOM for a scan saved without one. Without it, the AIBOM leaves threat types out and rates advisories <code>info</code>, as it did before threat types. Applies to both the CycloneDX and the SPDX AIBOM. Ignored when threat types are disabled. Any value other than true or false returns 400.</p>
          */
         @JsonSetter(value = "include_threat_types", nulls = Nulls.SKIP)
         public Builder includeThreatTypes(Optional<Boolean> includeThreatTypes) {
