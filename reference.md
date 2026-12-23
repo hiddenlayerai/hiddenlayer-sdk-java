@@ -18037,7 +18037,7 @@ client.supplyChain().scans().get(
 <dl>
 <dd>
 
-**includeThreatTypes:** `Optional<Boolean>` — With true, returns the AIBOM that keeps threat types and rates advisories with their own severity, or the usual AIBOM for a scan saved without one. Without it, the AIBOM leaves threat types out and rates advisories `info`, as it did before threat types. Ignored when threat types are disabled. Any value other than true or false returns 400.
+**includeThreatTypes:** `Optional<Boolean>` — With true, returns the AIBOM that keeps threat types and rates advisories with their own severity, or the usual AIBOM for a scan saved without one. Without it, the AIBOM leaves threat types out and rates advisories `info`, as it did before threat types. Applies to both the CycloneDX and the SPDX AIBOM. Ignored when threat types are disabled. Any value other than true or false returns 400.
     
 </dd>
 </dl>

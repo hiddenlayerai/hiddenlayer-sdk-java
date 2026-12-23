@@ -7,6 +7,9 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 public final class GetScansRequestAccept {
+    public static final GetScansRequestAccept APPLICATION_SPDX3JSON =
+            new GetScansRequestAccept(Value.APPLICATION_SPDX3JSON, "application/spdx3+json");
+
     public static final GetScansRequestAccept APPLICATION_VND_CYCLONEDX_JSON =
             new GetScansRequestAccept(Value.APPLICATION_VND_CYCLONEDX_JSON, "application/vnd.cyclonedx+json");
 
@@ -46,6 +49,8 @@ public final class GetScansRequestAccept {
 
     public <T> T visit(Visitor<T> visitor) {
         switch (value) {
+            case APPLICATION_SPDX3JSON:
+                return visitor.visitApplicationSpdx3Json();
             case APPLICATION_VND_CYCLONEDX_JSON:
                 return visitor.visitApplicationVndCyclonedxJson();
             case APPLICATION_JSON:
@@ -59,6 +64,8 @@ public final class GetScansRequestAccept {
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     public static GetScansRequestAccept valueOf(String value) {
         switch (value) {
+            case "application/spdx3+json":
+                return APPLICATION_SPDX3JSON;
             case "application/vnd.cyclonedx+json":
                 return APPLICATION_VND_CYCLONEDX_JSON;
             case "application/json":
@@ -71,6 +78,8 @@ public final class GetScansRequestAccept {
     public enum Value {
         APPLICATION_VND_CYCLONEDX_JSON,
 
+        APPLICATION_SPDX3JSON,
+
         APPLICATION_JSON,
 
         UNKNOWN
@@ -78,6 +87,8 @@ public final class GetScansRequestAccept {
 
     public interface Visitor<T> {
         T visitApplicationVndCyclonedxJson();
+
+        T visitApplicationSpdx3Json();
 
         T visitApplicationJson();
 
